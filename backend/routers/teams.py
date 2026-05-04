@@ -1,0 +1,150 @@
+from typing import Optional
+
+import asyncpg
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+
+import auth
+from deps import DateRange, get_pool
+
+router = APIRouter()
+
+_NO_BLACKLIST = "client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)"
+
+
+class TeamCreate(BaseModel):
+    name: str
+
+
+class MemberAdd(BaseModel):
+    agent_number: str
+    agent_name: Optional[str] = None
+
+
+@router.get("")
+async def list_teams(
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """All teams with their members."""
+    teams = await pool.fetch("SELECT id, name, created_at FROM teams ORDER BY name")
+    result = []
+    for team in teams:
+        members = await pool.fetch(
+            "SELECT agent_number, agent_name FROM team_members WHERE team_id = $1 ORDER BY agent_name",
+            team["id"],
+        )
+        result.append({**dict(team), "members": [dict(m) for m in members]})
+    return result
+
+
+@router.post("", status_code=201)
+async def create_team(
+    body: TeamCreate,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    try:
+        row = await pool.fetchrow(
+            "INSERT INTO teams (name) VALUES ($1) RETURNING id, name, created_at",
+            body.name,
+        )
+        return {**dict(row), "members": []}
+    except asyncpg.UniqueViolationError:
+        raise HTTPException(status_code=409, detail="Team name already exists")
+
+
+@router.put("/{team_id}")
+async def update_team(
+    team_id: int,
+    body: TeamCreate,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    row = await pool.fetchrow(
+        "UPDATE teams SET name = $1 WHERE id = $2 RETURNING id, name",
+        body.name, team_id,
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="Team not found")
+    return dict(row)
+
+
+@router.delete("/{team_id}", status_code=204)
+async def delete_team(
+    team_id: int,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    result = await pool.execute("DELETE FROM teams WHERE id = $1", team_id)
+    if result == "DELETE 0":
+        raise HTTPException(status_code=404, detail="Team not found")
+
+
+@router.post("/{team_id}/members", status_code=201)
+async def add_member(
+    team_id: int,
+    body: MemberAdd,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    exists = await pool.fetchval("SELECT id FROM teams WHERE id = $1", team_id)
+    if not exists:
+        raise HTTPException(status_code=404, detail="Team not found")
+
+    await pool.execute(
+        """
+        INSERT INTO team_members (team_id, agent_number, agent_name)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (team_id, agent_number) DO UPDATE SET agent_name = EXCLUDED.agent_name
+        """,
+        team_id, body.agent_number, body.agent_name,
+    )
+    return {"team_id": team_id, "agent_number": body.agent_number, "agent_name": body.agent_name}
+
+
+@router.delete("/{team_id}/members/{agent_number}", status_code=204)
+async def remove_member(
+    team_id: int,
+    agent_number: str,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    result = await pool.execute(
+        "DELETE FROM team_members WHERE team_id = $1 AND agent_number = $2",
+        team_id, agent_number,
+    )
+    if result == "DELETE 0":
+        raise HTTPException(status_code=404, detail="Member not found in team")
+
+
+@router.get("/campaigns")
+async def campaign_performance(
+    dates: DateRange = Depends(),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Campaign performance breakdown for the Teams > Campaigns tab."""
+    rows = await pool.fetch(
+        f"""
+        SELECT
+            campaign_name,
+            COUNT(*)                                                        AS calls,
+            COUNT(*) FILTER (WHERE status = 'connected')                    AS connected,
+            ROUND(
+                COUNT(*) FILTER (WHERE status = 'connected') * 100.0
+                / NULLIF(COUNT(*), 0), 1
+            )                                                               AS connect_rate,
+            COALESCE(SUM(talk_time), 0)                                     AS talk_time,
+            COUNT(DISTINCT agent_number)                                    AS agents,
+            COUNT(DISTINCT client_number)                                   AS unique_leads
+        FROM calls
+        WHERE start_time::date BETWEEN $1 AND $2
+          AND campaign_name IS NOT NULL
+          AND {_NO_BLACKLIST}
+        GROUP BY campaign_name
+        ORDER BY calls DESC
+        """,
+        dates.from_date, dates.to_date,
+    )
+    return [dict(r) for r in rows]

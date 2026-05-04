@@ -1,0 +1,478 @@
+2026-05-03 15:30:01,777 INFO __main__ logging in to smartflo to acquire token
+2026-05-03 15:30:02,404 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 15:30:02,405 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 15:30:02,405 INFO __main__ fetching records (window=30 min)
+2026-05-03 15:30:02,406 INFO client fetching 2026-05-03 15:00:02 → 2026-05-03 15:30:02
+2026-05-03 15:30:02,792 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-03%2015%3A00%3A02&to_date=2026-05-03%2015%3A30%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 15:30:02,793 INFO client page=1 fetched=2 total=2
+2026-05-03 15:30:02,794 INFO __main__ transforming 2 records
+2026-05-03 15:30:02,800 INFO __main__ upserting to database
+2026-05-03 15:30:02,852 INFO db upserted 2 records
+2026-05-03 15:30:02,852 INFO __main__ done
+2026-05-03 15:45:01,369 INFO __main__ logging in to smartflo to acquire token
+2026-05-03 15:45:02,479 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 15:45:02,481 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 15:45:02,481 INFO __main__ fetching records (window=30 min)
+2026-05-03 15:45:02,481 INFO client fetching 2026-05-03 15:15:02 → 2026-05-03 15:45:02
+2026-05-03 15:45:03,678 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-03%2015%3A15%3A02&to_date=2026-05-03%2015%3A45%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 15:45:03,680 INFO client page=1 fetched=4 total=4
+2026-05-03 15:45:03,680 INFO __main__ transforming 4 records
+2026-05-03 15:45:03,688 INFO __main__ upserting to database
+2026-05-03 15:45:03,739 INFO db upserted 4 records
+2026-05-03 15:45:03,740 INFO __main__ done
+2026-05-03 16:00:01,111 INFO __main__ logging in to smartflo to acquire token
+2026-05-03 16:00:02,147 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 16:00:02,149 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 16:00:02,149 INFO __main__ fetching records (window=30 min)
+2026-05-03 16:00:02,149 INFO client fetching 2026-05-03 15:30:02 → 2026-05-03 16:00:02
+2026-05-03 16:00:02,689 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-03%2015%3A30%3A02&to_date=2026-05-03%2016%3A00%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 16:00:02,690 INFO client page=1 fetched=5 total=5
+2026-05-03 16:00:02,690 INFO __main__ transforming 5 records
+2026-05-03 16:00:02,700 INFO __main__ upserting to database
+2026-05-03 16:00:02,755 INFO db upserted 5 records
+2026-05-03 16:00:02,755 INFO __main__ done
+2026-05-03 16:15:00,975 INFO __main__ logging in to smartflo to acquire token
+2026-05-03 16:15:01,602 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 16:15:01,603 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 16:15:01,603 INFO __main__ fetching records (window=30 min)
+2026-05-03 16:15:01,603 INFO client fetching 2026-05-03 15:45:01 → 2026-05-03 16:15:01
+2026-05-03 16:15:02,399 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-03%2015%3A45%3A01&to_date=2026-05-03%2016%3A15%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 16:15:02,401 INFO client page=1 fetched=8 total=8
+2026-05-03 16:15:02,402 INFO __main__ transforming 8 records
+2026-05-03 16:15:02,409 INFO __main__ upserting to database
+2026-05-03 16:15:02,470 INFO db upserted 8 records
+2026-05-03 16:15:02,470 INFO __main__ done
+2026-05-03 16:30:00,865 INFO __main__ logging in to smartflo to acquire token
+2026-05-03 16:30:02,099 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 16:30:02,100 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 16:30:02,100 INFO __main__ fetching records (window=30 min)
+2026-05-03 16:30:02,100 INFO client fetching 2026-05-03 16:00:02 → 2026-05-03 16:30:02
+2026-05-03 16:30:02,605 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-03%2016%3A00%3A02&to_date=2026-05-03%2016%3A30%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 16:30:02,607 INFO client page=1 fetched=10 total=10
+2026-05-03 16:30:02,607 INFO __main__ transforming 10 records
+2026-05-03 16:30:02,616 INFO __main__ upserting to database
+2026-05-03 16:30:02,687 INFO db upserted 10 records
+2026-05-03 16:30:02,687 INFO __main__ done
+2026-05-03 16:45:25,681 INFO __main__ logging in to smartflo to acquire token
+2026-05-03 16:45:26,549 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 16:45:26,550 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 16:45:26,550 INFO __main__ fetching records (window=30 min)
+2026-05-03 16:45:26,551 INFO client fetching 2026-05-03 16:15:26 → 2026-05-03 16:45:26
+2026-05-03 16:45:27,910 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-03%2016%3A15%3A26&to_date=2026-05-03%2016%3A45%3A26&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 16:45:27,911 INFO client page=1 fetched=5 total=5
+2026-05-03 16:45:27,912 INFO __main__ transforming 5 records
+2026-05-03 16:45:27,920 INFO __main__ upserting to database
+2026-05-03 16:45:28,134 INFO db upserted 5 records
+2026-05-03 16:45:28,134 INFO __main__ done
+2026-05-03 17:30:01,377 INFO __main__ logging in to smartflo to acquire token
+2026-05-03 17:30:10,607 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 17:30:10,609 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 17:30:10,609 INFO __main__ fetching records (window=30 min)
+2026-05-03 17:30:10,609 INFO client fetching 2026-05-03 17:00:10 → 2026-05-03 17:30:10
+2026-05-03 17:30:11,913 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-03%2017%3A00%3A10&to_date=2026-05-03%2017%3A30%3A10&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 17:30:11,913 INFO client page=1 fetched=0 total=0
+2026-05-03 17:30:11,914 INFO __main__ no records in window, exiting
+2026-05-03 17:45:01,416 INFO __main__ logging in to smartflo to acquire token
+2026-05-03 17:45:04,044 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 17:45:04,046 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 17:45:04,047 INFO __main__ fetching records (window=30 min)
+2026-05-03 17:45:04,047 INFO client fetching 2026-05-03 17:15:04 → 2026-05-03 17:45:04
+2026-05-03 17:45:04,361 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-03%2017%3A15%3A04&to_date=2026-05-03%2017%3A45%3A04&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 17:45:04,362 INFO client page=1 fetched=0 total=0
+2026-05-03 17:45:04,363 INFO __main__ no records in window, exiting
+2026-05-03 21:52:36,085 INFO __main__ logging in to smartflo to acquire token
+2026-05-03 21:52:40,194 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 21:52:40,195 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 21:52:40,195 INFO __main__ fetching records (window=30 min)
+2026-05-03 21:52:40,196 INFO client fetching 2026-05-03 21:22:40 → 2026-05-03 21:52:40
+2026-05-03 21:52:40,930 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-03%2021%3A22%3A40&to_date=2026-05-03%2021%3A52%3A40&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 21:52:40,931 INFO client page=1 fetched=0 total=0
+2026-05-03 21:52:40,932 INFO __main__ no records in window, exiting
+2026-05-03 23:45:25,974 INFO __main__ logging in to smartflo to acquire token
+2026-05-03 23:45:27,358 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 23:45:27,360 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 23:45:27,360 INFO __main__ fetching records (window=30 min)
+2026-05-03 23:45:27,361 INFO client fetching 2026-05-03 23:15:27 → 2026-05-03 23:45:27
+2026-05-03 23:45:28,085 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-03%2023%3A15%3A27&to_date=2026-05-03%2023%3A45%3A27&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 23:45:28,086 INFO client page=1 fetched=0 total=0
+2026-05-03 23:45:28,086 INFO __main__ no records in window, exiting
+2026-05-04 04:01:16,057 INFO __main__ logging in to smartflo to acquire token
+2026-05-04 04:01:17,262 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-04 04:01:17,264 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-04 04:01:17,264 INFO __main__ fetching records (window=30 min)
+2026-05-04 04:01:17,264 INFO client fetching 2026-05-04 03:31:17 → 2026-05-04 04:01:17
+2026-05-04 04:01:17,629 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2003%3A31%3A17&to_date=2026-05-04%2004%3A01%3A17&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-04 04:01:17,630 INFO client page=1 fetched=0 total=0
+2026-05-04 04:01:17,631 INFO __main__ no records in window, exiting
+2026-05-04 07:15:00,741 INFO __main__ logging in to smartflo to acquire token
+Traceback (most recent call last):
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 69, in map_httpcore_exceptions
+    yield
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 233, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection.py", line 156, in _connect
+    stream = stream.start_tls(**kwargs)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_backends/sync.py", line 170, in start_tls
+    raise exc
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py", line 135, in __exit__
+    self.gen.throw(type, value, traceback)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: _ssl.c:1112: The handshake operation timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/zebarizwi/Callyser/ingestion/main.py", line 50, in <module>
+    main()
+  File "/Users/zebarizwi/Callyser/ingestion/main.py", line 26, in main
+    token = client.get_token(cfg.smartflo_email, cfg.smartflo_password, cfg.base_url)
+  File "/Users/zebarizwi/Callyser/ingestion/client.py", line 19, in get_token
+    response = httpx.post(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_api.py", line 319, in post
+    return request(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_api.py", line 106, in request
+    return client.request(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 827, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 1015, in _send_single_request
+    response = transport.handle_request(request)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 233, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py", line 135, in __exit__
+    self.gen.throw(type, value, traceback)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 86, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: _ssl.c:1112: The handshake operation timed out
+2026-05-04 12:15:01,074 INFO __main__ logging in to smartflo to acquire token
+2026-05-04 12:15:02,360 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-04 12:15:02,361 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-04 12:15:02,362 INFO __main__ fetching records (window=30 min)
+2026-05-04 12:15:02,362 INFO client fetching 2026-05-04 11:45:02 → 2026-05-04 12:15:02
+2026-05-04 12:15:04,650 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-04 12:15:05,730 INFO client page=1 fetched=100 total=100
+2026-05-04 12:15:07,117 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-05-04 12:15:07,745 INFO client page=2 fetched=100 total=200
+2026-05-04 12:15:09,012 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-05-04 12:15:09,406 INFO client page=3 fetched=100 total=300
+2026-05-04 12:15:10,766 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-05-04 12:15:11,030 INFO client page=4 fetched=100 total=400
+2026-05-04 12:15:12,464 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=5 "HTTP/1.1 200 OK"
+2026-05-04 12:15:12,699 INFO client page=5 fetched=100 total=500
+2026-05-04 12:15:13,581 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=6 "HTTP/1.1 200 OK"
+2026-05-04 12:15:13,778 INFO client page=6 fetched=100 total=600
+2026-05-04 12:15:14,629 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=7 "HTTP/1.1 200 OK"
+2026-05-04 12:15:15,059 INFO client page=7 fetched=100 total=700
+2026-05-04 12:15:16,212 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=8 "HTTP/1.1 200 OK"
+2026-05-04 12:15:16,617 INFO client page=8 fetched=100 total=800
+2026-05-04 12:15:18,155 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=9 "HTTP/1.1 200 OK"
+2026-05-04 12:15:18,410 INFO client page=9 fetched=100 total=900
+2026-05-04 12:15:19,313 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=10 "HTTP/1.1 200 OK"
+2026-05-04 12:15:19,484 INFO client page=10 fetched=100 total=1000
+2026-05-04 12:15:20,404 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2011%3A45%3A02&to_date=2026-05-04%2012%3A15%3A02&limit=100&page=11 "HTTP/1.1 200 OK"
+2026-05-04 12:15:20,506 INFO client page=11 fetched=19 total=1019
+2026-05-04 12:15:20,509 INFO __main__ transforming 1019 records
+2026-05-04 12:15:20,549 INFO __main__ upserting to database
+2026-05-04 12:15:20,964 INFO db upserted 1019 records
+2026-05-04 12:15:20,965 INFO __main__ done
+2026-05-04 12:30:00,603 INFO __main__ logging in to smartflo to acquire token
+2026-05-04 12:30:01,209 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-04 12:30:01,210 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-04 12:30:01,211 INFO __main__ fetching records (window=30 min)
+2026-05-04 12:30:01,211 INFO client fetching 2026-05-04 12:00:01 → 2026-05-04 12:30:01
+2026-05-04 12:30:02,260 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A00%3A01&to_date=2026-05-04%2012%3A30%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-04 12:30:02,612 INFO client page=1 fetched=100 total=100
+2026-05-04 12:30:03,910 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A00%3A01&to_date=2026-05-04%2012%3A30%3A01&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-05-04 12:30:04,175 INFO client page=2 fetched=100 total=200
+2026-05-04 12:30:05,565 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A00%3A01&to_date=2026-05-04%2012%3A30%3A01&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-05-04 12:30:05,718 INFO client page=3 fetched=100 total=300
+2026-05-04 12:30:06,608 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A00%3A01&to_date=2026-05-04%2012%3A30%3A01&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-05-04 12:30:06,736 INFO client page=4 fetched=100 total=400
+2026-05-04 12:30:07,657 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A00%3A01&to_date=2026-05-04%2012%3A30%3A01&limit=100&page=5 "HTTP/1.1 200 OK"
+2026-05-04 12:30:07,812 INFO client page=5 fetched=100 total=500
+2026-05-04 12:30:08,722 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A00%3A01&to_date=2026-05-04%2012%3A30%3A01&limit=100&page=6 "HTTP/1.1 200 OK"
+2026-05-04 12:30:08,821 INFO client page=6 fetched=100 total=600
+2026-05-04 12:30:09,652 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A00%3A01&to_date=2026-05-04%2012%3A30%3A01&limit=100&page=7 "HTTP/1.1 200 OK"
+2026-05-04 12:30:09,730 INFO client page=7 fetched=100 total=700
+2026-05-04 12:30:11,359 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A00%3A01&to_date=2026-05-04%2012%3A30%3A01&limit=100&page=8 "HTTP/1.1 200 OK"
+2026-05-04 12:30:11,428 INFO client page=8 fetched=100 total=800
+2026-05-04 12:30:12,300 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A00%3A01&to_date=2026-05-04%2012%3A30%3A01&limit=100&page=9 "HTTP/1.1 200 OK"
+2026-05-04 12:30:12,368 INFO client page=9 fetched=100 total=900
+2026-05-04 12:30:13,068 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A00%3A01&to_date=2026-05-04%2012%3A30%3A01&limit=100&page=10 "HTTP/1.1 200 OK"
+2026-05-04 12:30:13,071 INFO client page=10 fetched=22 total=922
+2026-05-04 12:30:13,072 INFO __main__ transforming 922 records
+2026-05-04 12:30:13,108 INFO __main__ upserting to database
+2026-05-04 12:30:13,441 INFO db upserted 922 records
+2026-05-04 12:30:13,442 INFO __main__ done
+2026-05-04 12:45:01,007 INFO __main__ logging in to smartflo to acquire token
+2026-05-04 12:45:01,744 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-04 12:45:01,746 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-04 12:45:01,746 INFO __main__ fetching records (window=30 min)
+2026-05-04 12:45:01,746 INFO client fetching 2026-05-04 12:15:01 → 2026-05-04 12:45:01
+2026-05-04 12:45:03,014 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A15%3A01&to_date=2026-05-04%2012%3A45%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-04 12:45:03,209 INFO client page=1 fetched=100 total=100
+2026-05-04 12:45:04,676 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A15%3A01&to_date=2026-05-04%2012%3A45%3A01&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-05-04 12:45:05,488 INFO client page=2 fetched=100 total=200
+2026-05-04 12:45:06,928 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A15%3A01&to_date=2026-05-04%2012%3A45%3A01&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-05-04 12:45:07,507 INFO client page=3 fetched=100 total=300
+2026-05-04 12:45:08,442 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A15%3A01&to_date=2026-05-04%2012%3A45%3A01&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-05-04 12:45:08,563 INFO client page=4 fetched=100 total=400
+2026-05-04 12:45:09,489 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A15%3A01&to_date=2026-05-04%2012%3A45%3A01&limit=100&page=5 "HTTP/1.1 200 OK"
+2026-05-04 12:45:09,582 INFO client page=5 fetched=100 total=500
+2026-05-04 12:45:10,540 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A15%3A01&to_date=2026-05-04%2012%3A45%3A01&limit=100&page=6 "HTTP/1.1 200 OK"
+2026-05-04 12:45:10,624 INFO client page=6 fetched=100 total=600
+2026-05-04 12:45:11,946 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A15%3A01&to_date=2026-05-04%2012%3A45%3A01&limit=100&page=7 "HTTP/1.1 200 OK"
+2026-05-04 12:45:12,186 INFO client page=7 fetched=100 total=700
+2026-05-04 12:45:13,785 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A15%3A01&to_date=2026-05-04%2012%3A45%3A01&limit=100&page=8 "HTTP/1.1 200 OK"
+2026-05-04 12:45:13,966 INFO client page=8 fetched=100 total=800
+2026-05-04 12:45:14,734 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A15%3A01&to_date=2026-05-04%2012%3A45%3A01&limit=100&page=9 "HTTP/1.1 200 OK"
+2026-05-04 12:45:14,811 INFO client page=9 fetched=43 total=843
+2026-05-04 12:45:14,811 INFO __main__ transforming 843 records
+2026-05-04 12:45:14,843 INFO __main__ upserting to database
+2026-05-04 12:45:15,222 INFO db upserted 843 records
+2026-05-04 12:45:15,223 INFO __main__ done
+2026-05-04 13:00:00,695 INFO __main__ logging in to smartflo to acquire token
+2026-05-04 13:00:01,707 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-04 13:00:01,709 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-04 13:00:01,709 INFO __main__ fetching records (window=30 min)
+2026-05-04 13:00:01,710 INFO client fetching 2026-05-04 12:30:01 → 2026-05-04 13:00:01
+2026-05-04 13:00:03,008 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A30%3A01&to_date=2026-05-04%2013%3A00%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-04 13:00:03,462 INFO client page=1 fetched=100 total=100
+2026-05-04 13:00:04,421 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A30%3A01&to_date=2026-05-04%2013%3A00%3A01&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-05-04 13:00:04,795 INFO client page=2 fetched=100 total=200
+2026-05-04 13:00:05,807 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A30%3A01&to_date=2026-05-04%2013%3A00%3A01&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-05-04 13:00:06,002 INFO client page=3 fetched=100 total=300
+2026-05-04 13:00:06,869 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A30%3A01&to_date=2026-05-04%2013%3A00%3A01&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-05-04 13:00:07,027 INFO client page=4 fetched=100 total=400
+2026-05-04 13:00:08,181 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A30%3A01&to_date=2026-05-04%2013%3A00%3A01&limit=100&page=5 "HTTP/1.1 200 OK"
+2026-05-04 13:00:08,292 INFO client page=5 fetched=100 total=500
+2026-05-04 13:00:09,161 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A30%3A01&to_date=2026-05-04%2013%3A00%3A01&limit=100&page=6 "HTTP/1.1 200 OK"
+2026-05-04 13:00:09,264 INFO client page=6 fetched=100 total=600
+2026-05-04 13:00:10,122 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A30%3A01&to_date=2026-05-04%2013%3A00%3A01&limit=100&page=7 "HTTP/1.1 200 OK"
+2026-05-04 13:00:10,219 INFO client page=7 fetched=100 total=700
+2026-05-04 13:00:11,395 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A30%3A01&to_date=2026-05-04%2013%3A00%3A01&limit=100&page=8 "HTTP/1.1 200 OK"
+2026-05-04 13:00:11,519 INFO client page=8 fetched=100 total=800
+2026-05-04 13:00:12,460 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A30%3A01&to_date=2026-05-04%2013%3A00%3A01&limit=100&page=9 "HTTP/1.1 200 OK"
+2026-05-04 13:00:12,540 INFO client page=9 fetched=65 total=865
+2026-05-04 13:00:12,542 INFO __main__ transforming 865 records
+2026-05-04 13:00:12,578 INFO __main__ upserting to database
+2026-05-04 13:00:12,784 INFO db upserted 865 records
+2026-05-04 13:00:12,785 INFO __main__ done
+2026-05-04 13:15:01,152 INFO __main__ logging in to smartflo to acquire token
+2026-05-04 13:15:01,760 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-04 13:15:01,761 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-04 13:15:01,761 INFO __main__ fetching records (window=30 min)
+2026-05-04 13:15:01,761 INFO client fetching 2026-05-04 12:45:01 → 2026-05-04 13:15:01
+2026-05-04 13:15:02,785 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A45%3A01&to_date=2026-05-04%2013%3A15%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-04 13:15:03,177 INFO client page=1 fetched=100 total=100
+2026-05-04 13:15:04,016 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A45%3A01&to_date=2026-05-04%2013%3A15%3A01&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-05-04 13:15:04,274 INFO client page=2 fetched=100 total=200
+2026-05-04 13:15:05,719 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A45%3A01&to_date=2026-05-04%2013%3A15%3A01&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-05-04 13:15:05,902 INFO client page=3 fetched=100 total=300
+2026-05-04 13:15:06,790 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A45%3A01&to_date=2026-05-04%2013%3A15%3A01&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-05-04 13:15:06,934 INFO client page=4 fetched=100 total=400
+2026-05-04 13:15:07,810 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2012%3A45%3A01&to_date=2026-05-04%2013%3A15%3A01&limit=100&page=5 "HTTP/1.1 200 OK"
+2026-05-04 13:15:07,850 INFO client page=5 fetched=41 total=441
+2026-05-04 13:15:07,851 INFO __main__ transforming 441 records
+2026-05-04 13:15:07,872 INFO __main__ upserting to database
+2026-05-04 13:15:08,179 INFO db upserted 441 records
+2026-05-04 13:15:08,179 INFO __main__ done
+2026-05-04 13:30:01,061 INFO __main__ logging in to smartflo to acquire token
+2026-05-04 13:30:01,728 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-04 13:30:01,729 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-04 13:30:01,729 INFO __main__ fetching records (window=30 min)
+2026-05-04 13:30:01,729 INFO client fetching 2026-05-04 13:00:01 → 2026-05-04 13:30:01
+2026-05-04 13:30:02,526 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2013%3A00%3A01&to_date=2026-05-04%2013%3A30%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-04 13:30:02,564 INFO client page=1 fetched=25 total=25
+2026-05-04 13:30:02,565 INFO __main__ transforming 25 records
+2026-05-04 13:30:02,571 INFO __main__ upserting to database
+2026-05-04 13:30:02,650 INFO db upserted 25 records
+2026-05-04 13:30:02,650 INFO __main__ done
+2026-05-04 13:48:21,650 INFO __main__ logging in to smartflo to acquire token
+Traceback (most recent call last):
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 69, in map_httpcore_exceptions
+    yield
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 233, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection.py", line 156, in _connect
+    stream = stream.start_tls(**kwargs)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_backends/sync.py", line 170, in start_tls
+    raise exc
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py", line 135, in __exit__
+    self.gen.throw(type, value, traceback)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: _ssl.c:1112: The handshake operation timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/zebarizwi/Callyser/ingestion/main.py", line 50, in <module>
+    main()
+  File "/Users/zebarizwi/Callyser/ingestion/main.py", line 26, in main
+    token = client.get_token(cfg.smartflo_email, cfg.smartflo_password, cfg.base_url)
+  File "/Users/zebarizwi/Callyser/ingestion/client.py", line 19, in get_token
+    response = httpx.post(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_api.py", line 319, in post
+    return request(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_api.py", line 106, in request
+    return client.request(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 827, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 1015, in _send_single_request
+    response = transport.handle_request(request)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 233, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py", line 135, in __exit__
+    self.gen.throw(type, value, traceback)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 86, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: _ssl.c:1112: The handshake operation timed out
+2026-05-04 14:00:01,002 INFO __main__ logging in to smartflo to acquire token
+2026-05-04 14:00:01,810 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-04 14:00:01,812 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-04 14:00:01,812 INFO __main__ fetching records (window=30 min)
+2026-05-04 14:00:01,813 INFO client fetching 2026-05-04 13:30:01 → 2026-05-04 14:00:01
+2026-05-04 14:00:03,732 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2013%3A30%3A01&to_date=2026-05-04%2014%3A00%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-04 14:00:04,126 INFO client page=1 fetched=100 total=100
+2026-05-04 14:00:05,063 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2013%3A30%3A01&to_date=2026-05-04%2014%3A00%3A01&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-05-04 14:00:05,320 INFO client page=2 fetched=100 total=200
+2026-05-04 14:00:06,677 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2013%3A30%3A01&to_date=2026-05-04%2014%3A00%3A01&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-05-04 14:00:06,882 INFO client page=3 fetched=100 total=300
+2026-05-04 14:00:07,840 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2013%3A30%3A01&to_date=2026-05-04%2014%3A00%3A01&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-05-04 14:00:07,950 INFO client page=4 fetched=95 total=395
+2026-05-04 14:00:07,951 INFO __main__ transforming 395 records
+2026-05-04 14:00:07,975 INFO __main__ upserting to database
+2026-05-04 14:00:08,198 INFO db upserted 395 records
+2026-05-04 14:00:08,198 INFO __main__ done
+2026-05-04 14:20:24,325 INFO __main__ logging in to smartflo to acquire token
+Traceback (most recent call last):
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 69, in map_httpcore_exceptions
+    yield
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 233, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_backends/sync.py", line 215, in connect_tcp
+    sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py", line 135, in __exit__
+    self.gen.throw(type, value, traceback)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: [Errno 8] nodename nor servname provided, or not known
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/zebarizwi/Callyser/ingestion/main.py", line 50, in <module>
+    main()
+  File "/Users/zebarizwi/Callyser/ingestion/main.py", line 26, in main
+    token = client.get_token(cfg.smartflo_email, cfg.smartflo_password, cfg.base_url)
+  File "/Users/zebarizwi/Callyser/ingestion/client.py", line 19, in get_token
+    response = httpx.post(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_api.py", line 319, in post
+    return request(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_api.py", line 106, in request
+    return client.request(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 827, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_client.py", line 1015, in _send_single_request
+    response = transport.handle_request(request)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 233, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py", line 135, in __exit__
+    self.gen.throw(type, value, traceback)
+  File "/Users/zebarizwi/Library/Python/3.9/lib/python/site-packages/httpx/_transports/default.py", line 86, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: [Errno 8] nodename nor servname provided, or not known
+2026-05-04 14:30:01,436 INFO __main__ logging in to smartflo to acquire token
+2026-05-04 14:30:02,065 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-04 14:30:02,067 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-04 14:30:02,067 INFO __main__ fetching records (window=30 min)
+2026-05-04 14:30:02,067 INFO client fetching 2026-05-04 14:00:02 → 2026-05-04 14:30:02
+2026-05-04 14:30:03,552 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-04 14:30:03,660 INFO client page=1 fetched=100 total=100
+2026-05-04 14:30:04,564 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-05-04 14:30:04,607 INFO client page=2 fetched=100 total=200
+2026-05-04 14:30:05,999 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-05-04 14:30:06,014 INFO client page=3 fetched=100 total=300
+2026-05-04 14:30:07,044 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-05-04 14:30:07,564 INFO client page=4 fetched=100 total=400
+2026-05-04 14:30:08,584 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=5 "HTTP/1.1 200 OK"
+2026-05-04 14:30:08,694 INFO client page=5 fetched=100 total=500
+2026-05-04 14:30:09,911 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=6 "HTTP/1.1 200 OK"
+2026-05-04 14:30:10,022 INFO client page=6 fetched=100 total=600
+2026-05-04 14:30:10,935 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=7 "HTTP/1.1 200 OK"
+2026-05-04 14:30:11,046 INFO client page=7 fetched=100 total=700
+2026-05-04 14:30:11,967 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=8 "HTTP/1.1 200 OK"
+2026-05-04 14:30:12,074 INFO client page=8 fetched=100 total=800
+2026-05-04 14:30:13,300 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=9 "HTTP/1.1 200 OK"
+2026-05-04 14:30:13,412 INFO client page=9 fetched=100 total=900
+2026-05-04 14:30:14,450 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=10 "HTTP/1.1 200 OK"
+2026-05-04 14:30:14,563 INFO client page=10 fetched=100 total=1000
+2026-05-04 14:30:15,864 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=11 "HTTP/1.1 200 OK"
+2026-05-04 14:30:16,011 INFO client page=11 fetched=100 total=1100
+2026-05-04 14:30:16,979 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=12 "HTTP/1.1 200 OK"
+2026-05-04 14:30:17,207 INFO client page=12 fetched=100 total=1200
+2026-05-04 14:30:18,453 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=13 "HTTP/1.1 200 OK"
+2026-05-04 14:30:18,651 INFO client page=13 fetched=100 total=1300
+2026-05-04 14:30:20,050 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=14 "HTTP/1.1 200 OK"
+2026-05-04 14:30:20,194 INFO client page=14 fetched=100 total=1400
+2026-05-04 14:30:21,349 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=15 "HTTP/1.1 200 OK"
+2026-05-04 14:30:21,497 INFO client page=15 fetched=100 total=1500
+2026-05-04 14:30:22,445 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=16 "HTTP/1.1 200 OK"
+2026-05-04 14:30:22,650 INFO client page=16 fetched=100 total=1600
+2026-05-04 14:30:24,040 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=17 "HTTP/1.1 200 OK"
+2026-05-04 14:30:24,232 INFO client page=17 fetched=100 total=1700
+2026-05-04 14:30:25,167 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=18 "HTTP/1.1 200 OK"
+2026-05-04 14:30:25,346 INFO client page=18 fetched=100 total=1800
+2026-05-04 14:30:26,513 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=19 "HTTP/1.1 200 OK"
+2026-05-04 14:30:26,625 INFO client page=19 fetched=100 total=1900
+2026-05-04 14:30:27,576 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-04%2014%3A00%3A02&to_date=2026-05-04%2014%3A30%3A02&limit=100&page=20 "HTTP/1.1 200 OK"
+2026-05-04 14:30:27,689 INFO client page=20 fetched=98 total=1998
+2026-05-04 14:30:27,690 INFO __main__ transforming 1998 records
+2026-05-04 14:30:27,770 INFO __main__ upserting to database
+2026-05-04 14:30:28,301 INFO db upserted 1998 records
+2026-05-04 14:30:28,302 INFO __main__ done

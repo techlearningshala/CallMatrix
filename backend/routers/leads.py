@@ -1,0 +1,92 @@
+from typing import Optional
+
+import asyncpg
+from fastapi import APIRouter, Depends, Query
+
+import auth
+from deps import DateRange, get_pool
+
+router = APIRouter()
+
+_NO_BLACKLIST = "client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)"
+
+
+@router.get("")
+async def lead_engagement(
+    dates: DateRange = Depends(),
+    search: Optional[str] = Query(default=None, description="Search by phone number"),
+    sort_by: str = Query(default="calls"),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=50, le=200),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Lead engagement table — one row per unique client number."""
+    valid_sorts = {"calls", "talk_time", "connected", "last_contact", "reps"}
+    order_col = sort_by if sort_by in valid_sorts else "calls"
+    order_dir = "ASC" if order_col == "last_contact" else "DESC"
+    offset = (page - 1) * limit
+
+    rows = await pool.fetch(
+        f"""
+        SELECT
+            client_number,
+            COUNT(*)                                            AS calls,
+            COUNT(*) FILTER (WHERE status = 'connected')       AS connected,
+            COALESCE(SUM(talk_time), 0)                        AS talk_time,
+            ROUND(AVG(call_duration))                          AS avg_duration,
+            COUNT(DISTINCT agent_number)                       AS reps,
+            MIN(start_time::date)                              AS first_contact,
+            MAX(start_time::date)                              AS last_contact
+        FROM calls
+        WHERE start_time::date BETWEEN $1 AND $2
+          AND {_NO_BLACKLIST}
+          AND ($3::text IS NULL OR client_number ILIKE '%' || $3 || '%')
+        GROUP BY client_number
+        ORDER BY {order_col} {order_dir}
+        LIMIT $4 OFFSET $5
+        """,
+        dates.from_date, dates.to_date, search, limit, offset,
+    )
+
+    total = await pool.fetchval(
+        f"""
+        SELECT COUNT(DISTINCT client_number) FROM calls
+        WHERE start_time::date BETWEEN $1 AND $2
+          AND {_NO_BLACKLIST}
+          AND ($3::text IS NULL OR client_number ILIKE '%' || $3 || '%')
+        """,
+        dates.from_date, dates.to_date, search,
+    )
+
+    # Summary KPI cards above the table
+    summary = await pool.fetchrow(
+        f"""
+        SELECT
+            COUNT(DISTINCT client_number)                           AS total_leads,
+            ROUND(AVG(talk_time))                                   AS avg_talk_time,
+            ROUND(AVG(call_count), 1)                               AS avg_calls_per_lead,
+            COUNT(*) FILTER (WHERE rep_count > 1)                   AS multi_rep_leads
+        FROM (
+            SELECT
+                client_number,
+                SUM(talk_time)        AS talk_time,
+                COUNT(*)              AS call_count,
+                COUNT(DISTINCT agent_number) AS rep_count
+            FROM calls
+            WHERE start_time::date BETWEEN $1 AND $2
+              AND {_NO_BLACKLIST}
+              AND ($3::text IS NULL OR client_number ILIKE '%' || $3 || '%')
+            GROUP BY client_number
+        ) sub
+        """,
+        dates.from_date, dates.to_date, search,
+    )
+
+    return {
+        "summary": dict(summary),
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "results": [dict(r) for r in rows],
+    }

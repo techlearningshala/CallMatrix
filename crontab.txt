@@ -1,0 +1,11 @@
+# Callyser ingestion cron jobs — install with:
+#   crontab /Users/zebarizwi/Callyser/crontab.txt
+
+LOGDIR=/Users/zebarizwi/Callyser/logs
+INGESTION=/Users/zebarizwi/Callyser/ingestion
+
+# Live sync — every 15 minutes, last 60-minute window
+*/15 * * * *  $INGESTION/run-live.sh >> $LOGDIR/live.log 2>&1
+
+# Nightly reconciliation — 2 AM IST, re-fetches yesterday
+0 2 * * *  $INGESTION/run-backfill.sh --from "$(date -v-1d +%Y-%m-%d)" --to "$(date -v-1d +%Y-%m-%d)" >> $LOGDIR/nightly.log 2>&1

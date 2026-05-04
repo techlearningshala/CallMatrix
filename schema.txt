@@ -1,0 +1,194 @@
+{
+  "count": 406,
+  "limit": 20,
+  "size": 20,
+  "page": 1,
+  "results": [    
+     {
+      "id": "663c6bc92b66f80b611f8f40",
+      "call_id": "1715235734.129662",
+      "uuid": "48e0d4fbe3ad9",
+      "direction": "inbound",
+      "description": "Call answered",
+      "detailed_description": null,
+      "status": "answered",
+      "blocked_number_id": null,
+      "recording_url": "https://cloudphone.tatateleservices.com/file/recording?callId=1715235734.129662&type=rec&token=d48061c8381229980fa3dbac677add32",
+      "service": "Dialer",
+      "date": "2024-05-09",
+      "time": "11:52:14",
+      "end_stamp": "2024-05-09 11:53:02",
+      "broadcast_id": null,
+      "dtmf_input": null,
+      "call_duration": 48,
+      "answered_seconds": 31,
+      "minutes_consumed": 0,
+      "charges": 0,
+      "department_name": null,
+      "agent_number": "Extension-06047530219",
+      "agent_number_with_prefix": "Extension-06047530219",
+      "agent_name": "Parag Yadav",
+      "client_number": "919650134255",
+      "did_number": "+918069651170",
+      "reason": "disconnected_by_caller",
+      "hangup_cause": "Normal clearing",
+      "notes": null,
+      "contact_details": {
+        "id": 35866918,
+        "field_0": "+919650134255",
+        "field_1": "parag"
+      },
+      "missed_agents": [],
+      "call_flow": [
+        {
+          "type": "init",
+          "value": "1715235734.129662",
+          "time": 1715235734.438,
+          "readableTime": "09-05-2024 11:52:14"
+        },
+        {
+          "app_data": "test parag dialer",
+          "app_id": "53273",
+          "app_name": "Dialer Campaign",
+          "dept_dialst": "Answered",
+          "id": "10060",
+          "name": "AHMM",
+          "ringst": 1,
+          "time": 1715235734.438,
+          "type": "Inbound Queue",
+          "readableTime": "09-05-2024 11:52:14"
+        },
+        {
+          "type": "Customer",
+          "dialst": "Answered",
+          "time": 1715235734.541,
+          "readableTime": "09-05-2024 11:52:14"
+        },
+        {
+          "type": "Agent",
+          "id": "05047530422",
+          "name": "Parag Yadav",
+          "num": "Extension-06047530219",
+          "dialst": "Dialed",
+          "app_id": 53273,
+          "time": 1715235747.393,
+          "readableTime": "09-05-2024 11:52:27"
+        },
+        {
+          "type": "Agent",
+          "id": "05047530422",
+          "name": "Parag Yadav",
+          "num": "Extension-06047530219",
+          "dialst": "Answered",
+          "app_id": 53273,
+          "time": 1715235751.901,
+          "readableTime": "09-05-2024 11:52:31"
+        },
+        {
+          "type": "Agent-Hangup",
+          "id": "05047530422",
+          "name": "Parag Yadav",
+          "time": 1715235782.812,
+          "readableTime": "09-05-2024 11:53:02"
+        },
+        {
+          "type": "Hangup",
+          "time": 1715235782.812,
+          "readableTime": "09-05-2024 11:53:02"
+        }
+      ],
+      "accountid": "Shrish.test",
+      "agent_ring_time": "N.A.",
+      "circle": {
+        "operator": "Airtel India",
+        "circle": "Delhi"
+      },
+      "agent_hangup_data": [
+        {
+          "id": "05047530422",
+          "name": "Parag Yadav(Extension-06047530219)",
+          "timegroup_id": null,
+          "timegroup_name": null,
+          "disposition": "ANSWERED",
+          "time": 1715235747.393,
+          "readableTime": "09-05-2024 11:52:27"
+        }
+      ],
+      "transfer_missed_agent": [],
+      "call_hint": "dialer",
+      "support_api_call": false,
+      "lead_id": "62415995212bae083f1e4592",
+      "is_incoming_from_broadcast": false,
+      "caller_id_num": "+919650134255",
+      "sip_agent_ids": null,
+      "dialer_call_details": {
+        "customer_ring_time": 0,
+        "call_wait_time": 18,
+        "agent_talk_time": 30,
+        "total_hold_duration": null,
+        "hold_count": null,
+        "disposition_id": null,
+        "total_call_duration": 48,
+        "disposition_name": "Undisposed",
+        "disposition_code": "UNDIS",
+        "hangup_cause": 16,
+        "sub_disposition_id": null,
+        "sub_disposition_name": null,
+        "sub_disposition_code": null,
+        "call_type": "inbound",
+        "dialin_enabled": null,
+        "dialout_enabled": true,
+        "campaign_id": 53273,
+        "campaign_name": "test parag dialer",
+        "list_id": "149897",
+        "list_name": "test parag",
+        "extension_dialer": true,
+        "dialer_queue_details": [
+          {
+            "queue_details": {
+              "app_data": "test parag dialer",
+              "app_id": "53273",
+              "app_name": "Dialer Campaign",
+              "dept_dialst": "Answered",
+              "id": "10060",
+              "name": "AHMM",
+              "ringst": 1,
+              "time": 1715235734.438,
+              "type": "Inbound Queue",
+              "readableTime": "09-05-2024 11:52:14"
+            },
+            "missed_by": [],
+            "answered_by": {
+              "type": "Agent",
+              "id": "05047530422",
+              "name": "Parag Yadav",
+              "num": "Extension-06047530219",
+              "dialst": "Answered",
+              "app_id": 53273,
+              "time": 1715235751.901,
+              "readableTime": "09-05-2024 11:52:31"
+            }
+          }
+        ],
+        "dialer_queue_transfer_details": [],
+        "inbound_queue": "AHMM",
+        "is_short_call": "No",
+        "sla_status": "Call answered outside SLA",
+        "feedback_rating": null,
+        "feedback_recording_type": null,
+        "disposition_duration": 0,
+        "first_call_resolution": "No",
+        "agent_call_duration": "Parag Yadav: 31",
+        "agents_call_details": {
+          "05047530422": {
+            "hold_duration": 0,
+            "hold_count": 0
+          }
+        }
+      },
+      "custom_status": null,
+      "voicemail_recording": false,
+      "aws_call_recording_identifier": "4a2085b89941a442783d7d79414ac3bd"
+    },.......
+  ]
+}

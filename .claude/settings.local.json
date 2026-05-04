@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:docs.smartflo.tatatelebusiness.com)",
+      "Bash(docker info *)",
+      "Bash(pip3 show *)",
+      "Bash(docker compose *)",
+      "Bash(docker exec *)",
+      "Bash(SMARTFLO_EMAIL=OR164890 SMARTFLO_PASSWORD=\"Learning@2017\" SMARTFLO_BASE_URL=https://api-smartflo.tatateleservices.com DATABASE_URL=postgresql://callyser:callyser@localhost:5432/callyser PAGE_LIMIT=100 python3 backfill.py --from 2026-04-26 --to 2026-04-30)"
+    ]
+  }
+}

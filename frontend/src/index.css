@@ -1,0 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent-soft: rgba(255, 107, 157, 0.10);
+  --accent-glow: rgba(255, 107, 157, 0.20);
+  --positive-soft: rgba(16, 185, 129, 0.10);
+  --negative-soft: rgba(239, 68, 68, 0.10);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #F8F7F4;
+  color: #1A1A2E;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thin native-style scrollbars */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #E5E4DF; }
+::-webkit-scrollbar-thumb { background: #9CA3AF; border-radius: 2px; }
+
+/* Table row hover — used on all data tables */
+.data-table tbody tr {
+  transition: background 150ms ease;
+}
+.data-table tbody tr:hover {
+  background: #F1F0ED;
+}

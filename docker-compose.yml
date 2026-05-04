@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: callyser
+      POSTGRES_USER: callyser
+      POSTGRES_PASSWORD: callyser
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - callyser_db_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://callyser:callyser@db:5432/callyser
+      PRODUCTIVE_THRESHOLD: "60"
+      # Auth — set SKIP_AUTH=false once firebase-credentials.json is in place
+      SKIP_AUTH: "false"
+      FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase-credentials
+    volumes:
+      # Mount your downloaded service account JSON — do not commit this file
+      - ./firebase-credentials.json:/run/secrets/firebase-credentials:ro
+    depends_on:
+      - db
+
+volumes:
+  callyser_db_data:

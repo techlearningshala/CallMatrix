@@ -1,0 +1,9 @@
+2026-05-03 15:07:44,284 INFO httpx HTTP Request: POST https://api-smartflo.tatateleservices.com/v1/auth/login "HTTP/1.1 200 OK"
+2026-05-03 15:07:44,286 INFO client smartflo token acquired (expires_in=3600s)
+2026-05-03 15:07:44,286 INFO __main__ === backfilling 2026-04-26 ===
+2026-05-03 15:07:44,287 INFO client fetching 2026-04-26 00:00:00 → 2026-04-26 23:59:59
+2026-05-03 15:07:45,457 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-04-26%2000%3A00%3A00&to_date=2026-04-26%2023%3A59%3A59&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-03 15:07:45,533 INFO client page=1 fetched=78 total=78
+2026-05-03 15:07:45,602 INFO db upserted 78 records
+2026-05-03 15:07:45,602 INFO __main__ day=2026-04-26 upserted=78
+2026-05-03 15:07:45,603 INFO __main__ backfill complete
