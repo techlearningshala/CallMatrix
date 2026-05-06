@@ -21,38 +21,31 @@ async def leaderboard(
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    """Full employee leaderboard with sortable columns."""
     valid_sorts = {"calls", "talk_time", "connect_rate", "productive", "unique_leads"}
     order = sort_by if sort_by in valid_sorts else "calls"
-
-    rows = await pool.fetch(
-        f"""
+    sql = f"""
         SELECT
             agent_name,
-            agent_number,
-            COUNT(*)                                                        AS calls,
-            COUNT(*) FILTER (WHERE direction = 'outbound')                  AS outgoing,
-            COUNT(*) FILTER (WHERE direction = 'inbound')                   AS incoming,
-            COUNT(*) FILTER (WHERE status = 'connected')                    AS connected,
-            ROUND(
-                COUNT(*) FILTER (WHERE status = 'connected') * 100.0
-                / NULLIF(COUNT(*), 0), 1
-            )                                                               AS connect_rate,
-            COALESCE(SUM(talk_time), 0)                                     AS talk_time,
-            ROUND(AVG(call_duration) FILTER (WHERE status = 'connected'))   AS avg_duration,
-            COUNT(*) FILTER (WHERE talk_time > $3)                          AS productive,
-            COUNT(DISTINCT client_number)                                   AS unique_leads,
-            COUNT(DISTINCT start_time::date)                                AS active_days
+            STRING_AGG(DISTINCT agent_number, ', ') AS agent_number,
+            COUNT(*) AS calls,
+            COUNT(*) FILTER (WHERE direction = 'outbound') AS outgoing,
+            COUNT(*) FILTER (WHERE direction = 'inbound') AS incoming,
+            COUNT(*) FILTER (WHERE status = 'connected') AS connected,
+            ROUND(COUNT(*) FILTER (WHERE status = 'connected') * 100.0 / NULLIF(COUNT(*), 0), 1) AS connect_rate,
+            COALESCE(SUM(talk_time), 0) AS talk_time,
+            ROUND(AVG(call_duration) FILTER (WHERE status = 'connected')) AS avg_duration,
+            COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
+            COUNT(DISTINCT client_number) AS unique_leads,
+            COUNT(DISTINCT start_time::date) AS active_days
         FROM calls
         WHERE start_time::date BETWEEN $1 AND $2
           AND {_NO_BLACKLIST}
           AND ($4::text IS NULL OR LOWER(agent_name) LIKE '%' || LOWER($4) || '%')
           AND ($5::text IS NULL OR campaign_name = $5)
-        GROUP BY agent_name, agent_number
+        GROUP BY agent_name
         ORDER BY {order} DESC
-        """,
-        dates.from_date, dates.to_date, productive_threshold, search, campaign,
-    )
+    """
+    rows = await pool.fetch(sql, dates.from_date, dates.to_date, productive_threshold, search, campaign)
     return [dict(r) for r in rows]
 
 
@@ -64,37 +57,30 @@ async def employee_profile(
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    """Individual employee KPI cards and team membership."""
-    row = await pool.fetchrow(
-        f"""
+    sql = f"""
         SELECT
             agent_name,
-            agent_number,
-            COUNT(*)                                                        AS total_calls,
-            COUNT(*) FILTER (WHERE direction = 'outbound')                  AS outgoing,
-            COUNT(*) FILTER (WHERE direction = 'inbound')                   AS incoming,
-            COUNT(*) FILTER (WHERE status = 'missed')                       AS missed,
-            COUNT(*) FILTER (WHERE status = 'connected')                    AS connected,
-            ROUND(
-                COUNT(*) FILTER (WHERE status = 'connected') * 100.0
-                / NULLIF(COUNT(*), 0), 1
-            )                                                               AS connect_rate,
-            COALESCE(SUM(talk_time), 0)                                     AS talk_time,
-            ROUND(AVG(call_duration) FILTER (WHERE status = 'connected'))   AS avg_duration,
-            COUNT(*) FILTER (WHERE talk_time > $3)                          AS productive,
-            COUNT(DISTINCT client_number)                                   AS unique_leads,
-            COUNT(DISTINCT start_time::date)                                AS active_days
+            STRING_AGG(DISTINCT agent_number, ', ') AS agent_number,
+            COUNT(*) AS total_calls,
+            COUNT(*) FILTER (WHERE direction = 'outbound') AS outgoing,
+            COUNT(*) FILTER (WHERE direction = 'inbound') AS incoming,
+            COUNT(*) FILTER (WHERE status = 'missed') AS missed,
+            COUNT(*) FILTER (WHERE status = 'connected') AS connected,
+            ROUND(COUNT(*) FILTER (WHERE status = 'connected') * 100.0 / NULLIF(COUNT(*), 0), 1) AS connect_rate,
+            COALESCE(SUM(talk_time), 0) AS talk_time,
+            ROUND(AVG(call_duration) FILTER (WHERE status = 'connected')) AS avg_duration,
+            COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
+            COUNT(DISTINCT client_number) AS unique_leads,
+            COUNT(DISTINCT start_time::date) AS active_days
         FROM calls
-        WHERE agent_number = $1
+        WHERE agent_name = (SELECT agent_name FROM calls WHERE agent_number = $1 LIMIT 1)
           AND start_time::date BETWEEN $2 AND $4
           AND {_NO_BLACKLIST}
-        GROUP BY agent_name, agent_number
-        """,
-        agent_number, dates.from_date, productive_threshold, dates.to_date,
-    )
+        GROUP BY agent_name
+    """
+    row = await pool.fetchrow(sql, agent_number, dates.from_date, productive_threshold, dates.to_date)
     if not row:
         raise HTTPException(status_code=404, detail="Employee not found")
-
     teams = await pool.fetch(
         "SELECT t.id, t.name FROM teams t JOIN team_members tm ON t.id = tm.team_id WHERE tm.agent_number = $1",
         agent_number,
@@ -109,23 +95,20 @@ async def employee_activity(
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    """Daily call activity chart for one employee."""
-    rows = await pool.fetch(
-        f"""
+    sql = f"""
         SELECT
-            start_time::date                                        AS day,
-            COUNT(*) FILTER (WHERE direction = 'outbound')         AS outgoing,
-            COUNT(*) FILTER (WHERE direction = 'inbound')          AS incoming,
-            COUNT(*) FILTER (WHERE status = 'connected')           AS connected
+            start_time::date AS day,
+            COUNT(*) FILTER (WHERE direction = 'outbound') AS outgoing,
+            COUNT(*) FILTER (WHERE direction = 'inbound') AS incoming,
+            COUNT(*) FILTER (WHERE status = 'connected') AS connected
         FROM calls
-        WHERE agent_number = $1
+        WHERE agent_name = (SELECT agent_name FROM calls WHERE agent_number = $1 LIMIT 1)
           AND start_time::date BETWEEN $2 AND $3
           AND {_NO_BLACKLIST}
         GROUP BY day
         ORDER BY day
-        """,
-        agent_number, dates.from_date, dates.to_date,
-    )
+    """
+    rows = await pool.fetch(sql, agent_number, dates.from_date, dates.to_date)
     return [dict(r) for r in rows]
 
 
@@ -138,30 +121,24 @@ async def employee_calls(
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    """Paginated call history for one employee."""
     offset = (page - 1) * limit
-
-    rows = await pool.fetch(
-        f"""
+    sql = f"""
         SELECT
             call_id, client_number, direction, status, disposition,
             start_time, call_duration, talk_time, campaign_name, recording_url
         FROM calls
-        WHERE agent_number = $1
+        WHERE agent_name = (SELECT agent_name FROM calls WHERE agent_number = $1 LIMIT 1)
           AND start_time::date BETWEEN $2 AND $3
           AND {_NO_BLACKLIST}
         ORDER BY start_time DESC
         LIMIT $4 OFFSET $5
-        """,
-        agent_number, dates.from_date, dates.to_date, limit, offset,
-    )
-    total = await pool.fetchval(
-        f"""
+    """
+    rows = await pool.fetch(sql, agent_number, dates.from_date, dates.to_date, limit, offset)
+    total_sql = f"""
         SELECT COUNT(*) FROM calls
-        WHERE agent_number = $1
+        WHERE agent_name = (SELECT agent_name FROM calls WHERE agent_number = $1 LIMIT 1)
           AND start_time::date BETWEEN $2 AND $3
           AND {_NO_BLACKLIST}
-        """,
-        agent_number, dates.from_date, dates.to_date,
-    )
+    """
+    total = await pool.fetchval(total_sql, agent_number, dates.from_date, dates.to_date)
     return {"total": total, "page": page, "limit": limit, "results": [dict(r) for r in rows]}

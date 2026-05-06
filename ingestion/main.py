@@ -1,3 +1,7 @@
+from dotenv import load_dotenv
+load_dotenv(r"C:\CallMatrix\.env")
+
+
 import logging
 import sys
 

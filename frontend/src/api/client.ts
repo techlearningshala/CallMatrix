@@ -1,12 +1,7 @@
-import { auth } from "../lib/firebase";
-
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 async function headers(): Promise<Record<string, string>> {
-  const user = auth.currentUser;
-  if (!user) throw new Error("Not authenticated");
-  const token = await user.getIdToken();
-  return { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  return { "Content-Type": "application/json" };
 }
 
 export async function get<T>(path: string, params?: Record<string, string | number>): Promise<T> {

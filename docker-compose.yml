@@ -10,6 +10,11 @@ services:
     volumes:
       - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
       - callyser_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U callyser"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   backend:
     build: ./backend
@@ -18,14 +23,10 @@ services:
     environment:
       DATABASE_URL: postgresql://callyser:callyser@db:5432/callyser
       PRODUCTIVE_THRESHOLD: "60"
-      # Auth — set SKIP_AUTH=false once firebase-credentials.json is in place
-      SKIP_AUTH: "false"
-      FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase-credentials
-    volumes:
-      # Mount your downloaded service account JSON — do not commit this file
-      - ./firebase-credentials.json:/run/secrets/firebase-credentials:ro
+      SKIP_AUTH: "true"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
 volumes:
   callyser_db_data:

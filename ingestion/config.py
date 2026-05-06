@@ -23,7 +23,7 @@ def load() -> Config:
             "SMARTFLO_BASE_URL",
             "https://api-smartflo.tatateleservices.com",
         ),
-        window_minutes=int(os.environ.get("WINDOW_MINUTES", "30")),
+        window_minutes=int(os.environ.get("WINDOW_MINUTES", "10")),
         page_limit=int(os.environ.get("PAGE_LIMIT", "100")),
         smartflo_api_key=os.environ.get("SMARTFLO_API_KEY"),
         smartflo_email=os.environ.get("SMARTFLO_EMAIL"),

@@ -1,3 +1,6 @@
+from dotenv import load_dotenv
+load_dotenv(r"C:\CallMatrix\.env")
+
 """
 Historical backfill — fetches in 2-hour chunks to stay within Smartflo's
 token TTL (1 hour) and avoid ReadTimeout on high-volume days.

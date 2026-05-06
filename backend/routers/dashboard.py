@@ -8,8 +8,8 @@ from deps import DateRange, get_pool
 
 router = APIRouter()
 
-# Applied to every analytics query — excluded numbers don't appear in any metric
 _NO_BLACKLIST = "client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)"
+_IST_DATE = "(start_time AT TIME ZONE 'Asia/Kolkata')::date"
 
 
 @router.get("/summary")
@@ -19,7 +19,6 @@ async def summary(
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    """KPI cards for the Overview tab."""
     row = await pool.fetchrow(
         f"""
         SELECT
@@ -38,7 +37,7 @@ async def summary(
                 / NULLIF(COUNT(*), 0), 1
             )                                                                  AS connect_rate
         FROM calls
-        WHERE start_time::date BETWEEN $1 AND $2
+        WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_NO_BLACKLIST}
         """,
         dates.from_date, dates.to_date, productive_threshold,
@@ -51,7 +50,6 @@ async def comparison(
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    """Today / Yesterday / Last Week side-by-side comparison."""
     today = date.today()
     yesterday = today - timedelta(days=1)
     last_week_start = today - timedelta(days=today.weekday() + 7)
@@ -76,7 +74,7 @@ async def comparison(
                 COALESCE(SUM(call_duration) FILTER (WHERE direction = 'outbound'), 0) AS outgoing_duration,
                 COUNT(*) FILTER (WHERE status = 'missed')                        AS missed
             FROM calls
-            WHERE start_time::date BETWEEN $1 AND $2
+            WHERE {_IST_DATE} BETWEEN $1 AND $2
               AND {_NO_BLACKLIST}
             """,
             from_d, to_d,
@@ -95,15 +93,14 @@ async def daily_activity(
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    """Bar chart — outgoing vs incoming calls per day."""
     rows = await pool.fetch(
         f"""
         SELECT
-            start_time::date                                    AS day,
+            {_IST_DATE}                                         AS day,
             COUNT(*) FILTER (WHERE direction = 'outbound')     AS outgoing,
             COUNT(*) FILTER (WHERE direction = 'inbound')      AS incoming
         FROM calls
-        WHERE start_time::date BETWEEN $1 AND $2
+        WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_NO_BLACKLIST}
         GROUP BY day
         ORDER BY day
@@ -121,7 +118,6 @@ async def top_performers(
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    """Top performers table on the Activity Board tab."""
     rows = await pool.fetch(
         f"""
         SELECT
@@ -138,7 +134,7 @@ async def top_performers(
             COUNT(*) FILTER (WHERE talk_time > $3)                          AS productive,
             COUNT(DISTINCT client_number)                                   AS leads
         FROM calls
-        WHERE start_time::date BETWEEN $1 AND $2
+        WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_NO_BLACKLIST}
         GROUP BY agent_name, agent_number
         ORDER BY calls DESC
@@ -155,7 +151,6 @@ async def teams_summary(
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    """Teams strip at the bottom of the overview dashboard."""
     rows = await pool.fetch(
         f"""
         SELECT
@@ -171,7 +166,7 @@ async def teams_summary(
         LEFT JOIN team_members tm ON t.id = tm.team_id
         LEFT JOIN calls c
             ON  c.agent_number = tm.agent_number
-            AND c.start_time::date BETWEEN $1 AND $2
+            AND (c.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
             AND c.client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)
         GROUP BY t.id, t.name
         ORDER BY calls DESC
