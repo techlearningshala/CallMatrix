@@ -11,6 +11,20 @@ router = APIRouter()
 _NO_BLACKLIST = "client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)"
 
 
+def _source_table(source: str) -> str:
+    if source == "smartflo":
+        return "calls"
+    if source == "callyzer":
+        return "callyzer_calls"
+    return "unified_calls"
+
+
+def _blacklist(source: str) -> str:
+    if source == "callyzer":
+        return "1=1"
+    return _NO_BLACKLIST
+
+
 @router.get("")
 async def leaderboard(
     dates: DateRange = Depends(),
@@ -18,11 +32,17 @@ async def leaderboard(
     campaign: Optional[str] = Query(default=None),
     sort_by: str = Query(default="calls"),
     productive_threshold: int = Query(default=60),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     valid_sorts = {"calls", "talk_time", "connect_rate", "productive", "unique_leads"}
     order = sort_by if sort_by in valid_sorts else "calls"
+    t     = _source_table(source)
+
+    # campaign filter only applies to smartflo (callyzer has no campaign_name)
+    campaign_filter = "AND ($5::text IS NULL OR campaign_name = $5)" if source == "smartflo" else ""
+
     sql = f"""
         SELECT
             agent_name,
@@ -37,15 +57,20 @@ async def leaderboard(
             COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
             COUNT(DISTINCT client_number) AS unique_leads,
             COUNT(DISTINCT start_time::date) AS active_days
-        FROM calls
+        FROM {t}
         WHERE start_time::date BETWEEN $1 AND $2
-          AND {_NO_BLACKLIST}
+          AND {_blacklist(source)}
           AND ($4::text IS NULL OR LOWER(agent_name) LIKE '%' || LOWER($4) || '%')
-          AND ($5::text IS NULL OR campaign_name = $5)
+          {campaign_filter}
         GROUP BY agent_name
         ORDER BY {order} DESC
     """
-    rows = await pool.fetch(sql, dates.from_date, dates.to_date, productive_threshold, search, campaign)
+
+    if source == "smartflo":
+        rows = await pool.fetch(sql, dates.from_date, dates.to_date, productive_threshold, search, campaign)
+    else:
+        rows = await pool.fetch(sql, dates.from_date, dates.to_date, productive_threshold, search)
+
     return [dict(r) for r in rows]
 
 
@@ -54,9 +79,11 @@ async def employee_profile(
     agent_number: str,
     dates: DateRange = Depends(),
     productive_threshold: int = Query(default=60),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
+    t   = _source_table(source)
     sql = f"""
         SELECT
             agent_name,
@@ -72,10 +99,10 @@ async def employee_profile(
             COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
             COUNT(DISTINCT client_number) AS unique_leads,
             COUNT(DISTINCT start_time::date) AS active_days
-        FROM calls
-        WHERE agent_name = (SELECT agent_name FROM calls WHERE agent_number = $1 LIMIT 1)
+        FROM {t}
+        WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
           AND start_time::date BETWEEN $2 AND $4
-          AND {_NO_BLACKLIST}
+          AND {_blacklist(source)}
         GROUP BY agent_name
     """
     row = await pool.fetchrow(sql, agent_number, dates.from_date, productive_threshold, dates.to_date)
@@ -92,19 +119,21 @@ async def employee_profile(
 async def employee_activity(
     agent_number: str,
     dates: DateRange = Depends(),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
+    t   = _source_table(source)
     sql = f"""
         SELECT
             start_time::date AS day,
             COUNT(*) FILTER (WHERE direction = 'outbound') AS outgoing,
             COUNT(*) FILTER (WHERE direction = 'inbound') AS incoming,
             COUNT(*) FILTER (WHERE status = 'connected') AS connected
-        FROM calls
-        WHERE agent_name = (SELECT agent_name FROM calls WHERE agent_number = $1 LIMIT 1)
+        FROM {t}
+        WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
           AND start_time::date BETWEEN $2 AND $3
-          AND {_NO_BLACKLIST}
+          AND {_blacklist(source)}
         GROUP BY day
         ORDER BY day
     """
@@ -118,27 +147,29 @@ async def employee_calls(
     dates: DateRange = Depends(),
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, le=100),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
+    t      = _source_table(source)
     offset = (page - 1) * limit
-    sql = f"""
+    sql    = f"""
         SELECT
             call_id, client_number, direction, status, disposition,
-            start_time, call_duration, talk_time, campaign_name, recording_url
-        FROM calls
-        WHERE agent_name = (SELECT agent_name FROM calls WHERE agent_number = $1 LIMIT 1)
+            start_time, call_duration, talk_time, recording_url
+        FROM {t}
+        WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
           AND start_time::date BETWEEN $2 AND $3
-          AND {_NO_BLACKLIST}
+          AND {_blacklist(source)}
         ORDER BY start_time DESC
         LIMIT $4 OFFSET $5
     """
-    rows = await pool.fetch(sql, agent_number, dates.from_date, dates.to_date, limit, offset)
+    rows      = await pool.fetch(sql, agent_number, dates.from_date, dates.to_date, limit, offset)
     total_sql = f"""
-        SELECT COUNT(*) FROM calls
-        WHERE agent_name = (SELECT agent_name FROM calls WHERE agent_number = $1 LIMIT 1)
+        SELECT COUNT(*) FROM {t}
+        WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
           AND start_time::date BETWEEN $2 AND $3
-          AND {_NO_BLACKLIST}
+          AND {_blacklist(source)}
     """
     total = await pool.fetchval(total_sql, agent_number, dates.from_date, dates.to_date)
     return {"total": total, "page": page, "limit": limit, "results": [dict(r) for r in rows]}

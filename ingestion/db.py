@@ -1,5 +1,4 @@
 import logging
-
 import psycopg2
 import psycopg2.extras
 
@@ -25,19 +24,25 @@ _UPSERT = """
         updated_at    = NOW()
 """
 
-# 17 client-supplied values + NOW() server-side for updated_at
 _TEMPLATE = "(%s,%s,%s,%s,%s, %s,%s,%s,%s, %s,%s,%s, %s,%s,%s,%s,%s, NOW())"
 
 
 def upsert(records: list[dict], dsn: str) -> None:
-    rows = [_to_row(r) for r in records]
+    # Deduplicate by call_id — keep last occurrence
+    seen = {}
+    for r in records:
+        seen[r["call_id"]] = r
+    unique = list(seen.values())
 
+    if not unique:
+        return
+
+    rows = [_to_row(r) for r in unique]
     with psycopg2.connect(dsn) as conn:
         with conn.cursor() as cur:
             psycopg2.extras.execute_values(cur, _UPSERT, rows, template=_TEMPLATE)
         conn.commit()
-
-    log.info("upserted %d records", len(rows))
+    log.info("upserted %d records (%d dupes removed)", len(rows), len(records) - len(rows))
 
 
 def _to_row(r: dict) -> tuple:

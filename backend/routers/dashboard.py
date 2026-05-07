@@ -9,16 +9,32 @@ from deps import DateRange, get_pool
 router = APIRouter()
 
 _NO_BLACKLIST = "client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)"
-_IST_DATE = "(start_time AT TIME ZONE 'Asia/Kolkata')::date"
+_IST_DATE     = "(start_time AT TIME ZONE 'Asia/Kolkata')::date"
+
+
+def _source_table(source: str) -> str:
+    if source == "smartflo":
+        return "calls"
+    if source == "callyzer":
+        return "callyzer_calls"
+    return "unified_calls"
+
+
+def _blacklist(source: str) -> str:
+    if source == "callyzer":
+        return "1=1"
+    return _NO_BLACKLIST
 
 
 @router.get("/summary")
 async def summary(
     dates: DateRange = Depends(),
     productive_threshold: int = Query(default=60),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
+    t = _source_table(source)
     row = await pool.fetchrow(
         f"""
         SELECT
@@ -31,14 +47,14 @@ async def summary(
             COALESCE(SUM(call_duration) FILTER (WHERE direction = 'inbound'), 0)  AS incoming_duration,
             COALESCE(SUM(call_duration) FILTER (WHERE direction = 'outbound'), 0) AS outgoing_duration,
             COUNT(*) FILTER (WHERE talk_time > $3)                             AS productive_calls,
-            COUNT(DISTINCT agent_number)                                       AS active_agents,
+            COUNT(DISTINCT agent_name)                                         AS active_agents,
             ROUND(
                 COUNT(*) FILTER (WHERE status = 'connected') * 100.0
                 / NULLIF(COUNT(*), 0), 1
             )                                                                  AS connect_rate
-        FROM calls
+        FROM {t}
         WHERE {_IST_DATE} BETWEEN $1 AND $2
-          AND {_NO_BLACKLIST}
+          AND {_blacklist(source)}
         """,
         dates.from_date, dates.to_date, productive_threshold,
     )
@@ -47,13 +63,15 @@ async def summary(
 
 @router.get("/comparison")
 async def comparison(
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    today = date.today()
-    yesterday = today - timedelta(days=1)
+    t               = _source_table(source)
+    today           = date.today()
+    yesterday       = today - timedelta(days=1)
     last_week_start = today - timedelta(days=today.weekday() + 7)
-    last_week_end = last_week_start + timedelta(days=6)
+    last_week_end   = last_week_start + timedelta(days=6)
 
     periods = {
         "today":     (today, today),
@@ -73,9 +91,9 @@ async def comparison(
                 COUNT(*) FILTER (WHERE direction = 'outbound')                   AS outgoing,
                 COALESCE(SUM(call_duration) FILTER (WHERE direction = 'outbound'), 0) AS outgoing_duration,
                 COUNT(*) FILTER (WHERE status = 'missed')                        AS missed
-            FROM calls
+            FROM {t}
             WHERE {_IST_DATE} BETWEEN $1 AND $2
-              AND {_NO_BLACKLIST}
+              AND {_blacklist(source)}
             """,
             from_d, to_d,
         )
@@ -90,18 +108,20 @@ async def comparison(
 @router.get("/daily-activity")
 async def daily_activity(
     dates: DateRange = Depends(),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
+    t    = _source_table(source)
     rows = await pool.fetch(
         f"""
         SELECT
             {_IST_DATE}                                         AS day,
             COUNT(*) FILTER (WHERE direction = 'outbound')     AS outgoing,
             COUNT(*) FILTER (WHERE direction = 'inbound')      AS incoming
-        FROM calls
+        FROM {t}
         WHERE {_IST_DATE} BETWEEN $1 AND $2
-          AND {_NO_BLACKLIST}
+          AND {_blacklist(source)}
         GROUP BY day
         ORDER BY day
         """,
@@ -115,14 +135,16 @@ async def top_performers(
     dates: DateRange = Depends(),
     limit: int = Query(default=10, le=50),
     productive_threshold: int = Query(default=60),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
+    t    = _source_table(source)
     rows = await pool.fetch(
         f"""
         SELECT
             agent_name,
-            agent_number,
+            STRING_AGG(DISTINCT agent_number, ', ')                         AS agent_number,
             COUNT(*)                                                        AS calls,
             COUNT(*) FILTER (WHERE status = 'connected')                    AS connected,
             ROUND(
@@ -133,10 +155,10 @@ async def top_performers(
             ROUND(AVG(call_duration) FILTER (WHERE status = 'connected'))   AS avg_duration,
             COUNT(*) FILTER (WHERE talk_time > $3)                          AS productive,
             COUNT(DISTINCT client_number)                                   AS leads
-        FROM calls
+        FROM {t}
         WHERE {_IST_DATE} BETWEEN $1 AND $2
-          AND {_NO_BLACKLIST}
-        GROUP BY agent_name, agent_number
+          AND {_blacklist(source)}
+        GROUP BY agent_name
         ORDER BY calls DESC
         LIMIT $4
         """,
@@ -148,9 +170,11 @@ async def top_performers(
 @router.get("/teams-summary")
 async def teams_summary(
     dates: DateRange = Depends(),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
+    t    = _source_table(source)
     rows = await pool.fetch(
         f"""
         SELECT
@@ -164,7 +188,7 @@ async def teams_summary(
             )                                                               AS connect_rate
         FROM teams t
         LEFT JOIN team_members tm ON t.id = tm.team_id
-        LEFT JOIN calls c
+        LEFT JOIN {t} c
             ON  c.agent_number = tm.agent_number
             AND (c.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
             AND c.client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)

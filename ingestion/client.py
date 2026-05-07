@@ -58,7 +58,7 @@ def fetch_records(
         "limit": page_limit,
     }
 
-    log.info("fetching %s → %s", base_params["from_date"], base_params["to_date"])
+    log.info("fetching %s -> %s", base_params["from_date"], base_params["to_date"])
 
     records = []
     page = 1

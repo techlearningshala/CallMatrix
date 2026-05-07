@@ -1,22 +1,24 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { get, post, del } from "./client";
 
+export type Source = "all" | "smartflo" | "callyzer";
+
 export interface DateParams { from_date: string; to_date: string; [key: string]: string | number | undefined; }
 
-export const useSummary = (dates: DateParams) =>
-  useQuery({ queryKey: ["summary", dates], queryFn: () => get<Summary>("/dashboard/summary", dates as Record<string, string | number>) });
+export const useSummary = (dates: DateParams, source: Source = "all") =>
+  useQuery({ queryKey: ["summary", dates, source], queryFn: () => get<Summary>("/dashboard/summary", { ...dates, source } as Record<string, string | number>) });
 
-export const useComparison = () =>
-  useQuery({ queryKey: ["comparison"], queryFn: () => get<Comparison>("/dashboard/comparison") });
+export const useComparison = (source: Source = "all") =>
+  useQuery({ queryKey: ["comparison", source], queryFn: () => get<Comparison>("/dashboard/comparison", { source }) });
 
-export const useDailyActivity = (dates: DateParams) =>
-  useQuery({ queryKey: ["daily-activity", dates], queryFn: () => get<DailyActivity[]>("/dashboard/daily-activity", dates as Record<string, string | number>) });
+export const useDailyActivity = (dates: DateParams, source: Source = "all") =>
+  useQuery({ queryKey: ["daily-activity", dates, source], queryFn: () => get<DailyActivity[]>("/dashboard/daily-activity", { ...dates, source } as Record<string, string | number>) });
 
-export const useTopPerformers = (dates: DateParams) =>
-  useQuery({ queryKey: ["top-performers", dates], queryFn: () => get<Performer[]>("/dashboard/top-performers", dates as Record<string, string | number>) });
+export const useTopPerformers = (dates: DateParams, source: Source = "all") =>
+  useQuery({ queryKey: ["top-performers", dates, source], queryFn: () => get<Performer[]>("/dashboard/top-performers", { ...dates, source } as Record<string, string | number>) });
 
-export const useEmployees = (dates: DateParams) =>
-  useQuery({ queryKey: ["employees", dates], queryFn: () => get<Employee[]>("/employees", dates as Record<string, string | number>) });
+export const useEmployees = (dates: DateParams, source: Source = "all") =>
+  useQuery({ queryKey: ["employees", dates, source], queryFn: () => get<Employee[]>("/employees", { ...dates, source } as Record<string, string | number>) });
 
 export const useCalls = (params: CallParams & DateParams) =>
   useQuery({
@@ -99,7 +101,7 @@ export const useRemoveBlacklist = () => {
   });
 };
 
-// ── Types ──────────────────────────────────────────────────────────────────
+// ── Types ──────────────────────────────────────────────────────────────────────
 
 export interface Summary {
   total_calls: number; incoming: number; outgoing: number;
