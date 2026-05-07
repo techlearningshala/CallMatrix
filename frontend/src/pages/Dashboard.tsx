@@ -200,7 +200,7 @@ export default function Dashboard() {
 
       {/* KPI Cards */}
       {summary.isLoading ? <Spinner /> : s && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <StatCard label="Total Calls"   value={formatNumber(s.total_calls)} />
           <StatCard label="Active Agents" value={formatNumber(s.active_agents)} />
           <StatCard label="Connect Rate"  value={pct(s.connect_rate)} />
@@ -210,7 +210,7 @@ export default function Dashboard() {
 
       {/* Inbound / Outbound / Outcomes */}
       {s && (
-        <div className="grid grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           <div className="bg-white rounded-xl border border-line p-6">
             <div className="flex items-center gap-2 mb-5">
               <PhoneIncoming size={13} className="text-faint" />
@@ -245,7 +245,7 @@ export default function Dashboard() {
       )}
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-1 grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
         <Card title="Period Comparison" sub="Today · Yesterday · Last Week">
           {comparison.isLoading ? <Spinner /> : c && (
             <table className="w-full">

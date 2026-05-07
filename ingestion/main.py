@@ -1,5 +1,5 @@
 from dotenv import load_dotenv
-load_dotenv(r"C:\CallMatrix\.env")
+load_dotenv("/var/www/Utkarsh/CallMatrix/.env")
 
 
 import logging

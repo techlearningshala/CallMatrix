@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard, Users, PhoneCall, BookUser,
-  UsersRound, Settings, LogOut,
+  UsersRound, Settings, LogOut, X,
 } from "lucide-react";
 import { useAuth } from "../lib/auth";
 
@@ -14,16 +14,19 @@ const links = [
   { to: "/settings",  icon: Settings,        label: "Settings" },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const { user, logout } = useAuth();
-
   return (
-    <aside className="fixed inset-y-0 left-0 w-56 bg-white border-r border-line flex flex-col z-30">
+    <aside className="w-56 h-full bg-white border-r border-line flex flex-col">
       {/* Logo */}
-      <div className="px-5 py-5 border-b border-line">
+      <div className="px-5 py-5 border-b border-line flex items-center justify-between">
         <img src="/logo.jpeg" alt="CallMatrix" className="h-8 w-auto object-contain" />
+        {onClose && (
+          <button onClick={onClose} className="lg:hidden text-muted">
+            <X size={18} />
+          </button>
+        )}
       </div>
-
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
         {links.map(({ to, icon: Icon, label }) => (
@@ -31,6 +34,7 @@ export default function Sidebar() {
             key={to}
             to={to}
             end={to === "/"}
+            onClick={onClose}
             style={({ isActive }) => isActive
               ? { color: "#FF6B9D", background: "rgba(255,107,157,0.10)" }
               : {}}
@@ -45,7 +49,6 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
-
       {/* User / logout */}
       <div className="px-3 py-4 border-t border-line">
         <div className="px-3 py-2 mb-1">
