@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Users, TrendingUp, Phone, Star, Download, PhoneIncoming, PhoneOutgoing, Target } from "lucide-react";
+import { Users, TrendingUp, Phone, Star, Download, PhoneIncoming, PhoneOutgoing, Target, ChevronUp, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
@@ -17,12 +17,31 @@ const SOURCE_OPTIONS: { value: Source; label: string; color: string }[] = [
 const TABS = ["Leaderboard", "Scorecard"] as const;
 type Tab = typeof TABS[number];
 
+type SortKey = "calls" | "outgoing" | "incoming" | "connected" | "connect_rate" | "talk_time" | "avg_duration" | "productive" | "unique_leads" | "score";
+type SortDir = "asc" | "desc";
+
 function MiniBar({ value, max, color = "#FF1493" }: { value: number; max: number; color?: string }) {
   const p = max > 0 ? Math.min((value / max) * 100, 100) : 0;
   return (
     <div style={{ width: "100%", height: 4, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
       <div style={{ width: `${p}%`, height: "100%", background: color, borderRadius: 2 }} />
     </div>
+  );
+}
+
+function SortableTh({ label, col, sortKey, sortDir, onSort }: { label: string; col: SortKey; sortKey: SortKey; sortDir: SortDir; onSort: (k: SortKey) => void }) {
+  const active = col === sortKey;
+  return (
+    <th onClick={() => onSort(col)}
+      style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em",
+        color: active ? "#FF1493" : "#94A3B8", textAlign: "left", whiteSpace: "nowrap", cursor: "pointer", userSelect: "none" }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 2 }}>
+        {label}
+        {active
+          ? sortDir === "asc" ? <ChevronUp size={12} color="#FF1493" /> : <ChevronDown size={12} color="#FF1493" />
+          : <span style={{ color: "#E2E8F0", fontSize: 10 }}>↕</span>}
+      </span>
+    </th>
   );
 }
 
@@ -43,18 +62,67 @@ function exportCSV(agents: any[]) {
   URL.revokeObjectURL(url);
 }
 
+function calcScore(e: any) {
+  const talkPerCallNorm = Math.min((e.talk_time / Math.max(e.calls, 1)) / 120, 1) * 100;
+  const leadsNorm = Math.min(e.unique_leads / Math.max(e.calls, 1), 1) * 100;
+  const callNorm = Math.min(e.calls / 80, 1) * 100;
+  const penalty = e.calls < 10 ? 0.4 : 1.0;
+  return Math.round(((e.connect_rate * 0.30) + (talkPerCallNorm * 0.30) + (leadsNorm * 0.20) + (callNorm * 0.20)) * penalty);
+}
+
 export default function Employees() {
   const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
   const [search, setSearch] = useState("");
   const [source, setSource] = useState<Source>("all");
   const [tab, setTab] = useState<Tab>("Leaderboard");
-  const { data, isLoading } = useEmployees(dates, source);
+  const [showFilters, setShowFilters] = useState(false);
+  const [sortKey, setSortKey] = useState<SortKey>("calls");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
 
+  const [minCalls, setMinCalls] = useState("");
+  const [maxCalls, setMaxCalls] = useState("");
+  const [minTalkTime, setMinTalkTime] = useState("");
+  const [maxTalkTime, setMaxTalkTime] = useState("");
+  const [minConnectRate, setMinConnectRate] = useState("");
+  const [maxConnectRate, setMaxConnectRate] = useState("");
+  const [minProductive, setMinProductive] = useState("");
+  const [maxProductive, setMaxProductive] = useState("");
+
+  const { data, isLoading } = useEmployees(dates, source);
   const agents = useMemo(() => (data ?? []).filter(e => e.agent_name), [data]);
-  const filtered = useMemo(() => agents.filter(e =>
-    !search || e.agent_name!.toLowerCase().includes(search.toLowerCase()) ||
-    (e.agent_number ?? "").includes(search)
-  ), [agents, search]);
+
+  const filtered = useMemo(() => {
+    let result = agents.filter(e => {
+      if (search && !e.agent_name!.toLowerCase().includes(search.toLowerCase()) && !(e.agent_number ?? "").includes(search)) return false;
+      if (minCalls && e.calls < parseInt(minCalls)) return false;
+      if (maxCalls && e.calls > parseInt(maxCalls)) return false;
+      if (minTalkTime && e.talk_time < parseInt(minTalkTime) * 60) return false;
+      if (maxTalkTime && e.talk_time > parseInt(maxTalkTime) * 60) return false;
+      if (minConnectRate && e.connect_rate < parseFloat(minConnectRate)) return false;
+      if (maxConnectRate && e.connect_rate > parseFloat(maxConnectRate)) return false;
+      if (minProductive && e.productive < parseInt(minProductive)) return false;
+      if (maxProductive && e.productive > parseInt(maxProductive)) return false;
+      return true;
+    });
+    return [...result].sort((a, b) => {
+      const av = sortKey === "score" ? calcScore(a) : (a as any)[sortKey] ?? 0;
+      const bv = sortKey === "score" ? calcScore(b) : (b as any)[sortKey] ?? 0;
+      return sortDir === "asc" ? av - bv : bv - av;
+    });
+  }, [agents, search, minCalls, maxCalls, minTalkTime, maxTalkTime, minConnectRate, maxConnectRate, minProductive, maxProductive, sortKey, sortDir]);
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) setSortDir(d => d === "asc" ? "desc" : "asc");
+    else { setSortKey(key); setSortDir("desc"); }
+  };
+
+  const resetFilters = () => {
+    setMinCalls(""); setMaxCalls(""); setMinTalkTime(""); setMaxTalkTime("");
+    setMinConnectRate(""); setMaxConnectRate(""); setMinProductive(""); setMaxProductive("");
+    setSearch("");
+  };
+
+  const hasFilters = !!(minCalls || maxCalls || minTalkTime || maxTalkTime || minConnectRate || maxConnectRate || minProductive || maxProductive);
 
   const totalCalls      = agents.reduce((s, e) => s + e.calls, 0);
   const totalIncoming   = agents.reduce((s, e) => s + e.incoming, 0);
@@ -65,13 +133,14 @@ export default function Employees() {
   const totalProductive = agents.reduce((s, e) => s + e.productive, 0);
   const avgRate         = agents.length ? agents.reduce((s, e) => s + e.connect_rate, 0) / agents.length : 0;
   const top             = agents.length ? agents.reduce((a, b) => a.calls > b.calls ? a : b) : null;
-  const maxCalls        = agents.length ? Math.max(...agents.map(e => e.calls)) : 1;
-  const maxTalk         = agents.length ? Math.max(...agents.map(e => e.talk_time)) : 1;
+  const maxCallsVal     = agents.length ? Math.max(...agents.map(e => e.calls)) : 1;
+  const maxTalkVal      = agents.length ? Math.max(...agents.map(e => e.talk_time)) : 1;
   const card: React.CSSProperties = { background: "white", borderRadius: 12, border: "1px solid #F1F5F9", padding: "16px 20px", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" };
+  const inputStyle: React.CSSProperties = { fontSize: 12, border: "1px solid #E2E8F0", borderRadius: 6, padding: "5px 8px", width: "75px", color: "#374151", outline: "none" };
 
   return (
     <Layout>
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 700, color: "#0F172A", margin: 0 }}>Employees</h1>
           <p style={{ fontSize: 13, color: "#94A3B8", marginTop: 2 }}>Performance metrics, scorecard, and analytics</p>
@@ -79,7 +148,8 @@ export default function Employees() {
         <DateFilter preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20, flexWrap: "wrap", gap: 10 }}>
+      {/* Controls */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
         <div style={{ display: "flex", gap: 2, background: "#F8FAFC", borderRadius: 8, padding: 3, border: "1px solid #E2E8F0" }}>
           {TABS.map(t => (
             <button key={t} onClick={() => setTab(t)} style={{ padding: "5px 16px", borderRadius: 6, border: "none", fontSize: 13, fontWeight: 500, cursor: "pointer",
@@ -95,6 +165,14 @@ export default function Employees() {
                 boxShadow: source === opt.value ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{opt.label}</button>
             ))}
           </div>
+          <button onClick={() => setShowFilters(f => !f)}
+            style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8,
+              border: `1px solid ${showFilters ? "#FF1493" : "#E2E8F0"}`,
+              background: showFilters ? "#FFF0F7" : "white", fontSize: 12, fontWeight: 600,
+              color: showFilters ? "#FF1493" : "#64748B", cursor: "pointer" }}>
+            <SlidersHorizontal size={13} /> Filters
+            {hasFilters && <span style={{ background: "#FF1493", color: "white", borderRadius: 10, padding: "1px 6px", fontSize: 10, marginLeft: 2 }}>ON</span>}
+          </button>
           <button onClick={() => exportCSV(filtered)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8,
             border: "1px solid #E2E8F0", background: "white", fontSize: 12, fontWeight: 600, color: "#64748B", cursor: "pointer" }}>
             <Download size={13} /> CSV
@@ -102,8 +180,41 @@ export default function Employees() {
         </div>
       </div>
 
+      {/* Filter Panel */}
+      {showFilters && (
+        <div style={{ background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0", padding: "16px 20px", marginBottom: 16, boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+            <p style={{ fontSize: 13, fontWeight: 600, color: "#0F172A", margin: 0 }}>Drill-down Filters</p>
+            {hasFilters && (
+              <button onClick={resetFilters} style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "#EF4444", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "3px 10px", cursor: "pointer", fontWeight: 600 }}>
+                <X size={11} /> Clear All
+              </button>
+            )}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 16 }}>
+            {[
+              { label: "Total Calls", unit: "calls", min: minCalls, setMin: setMinCalls, max: maxCalls, setMax: setMaxCalls },
+              { label: "Talk Time", unit: "min", min: minTalkTime, setMin: setMinTalkTime, max: maxTalkTime, setMax: setMaxTalkTime },
+              { label: "Connect Rate", unit: "%", min: minConnectRate, setMin: setMinConnectRate, max: maxConnectRate, setMax: setMaxConnectRate },
+              { label: "Productive Calls", unit: "calls", min: minProductive, setMin: setMinProductive, max: maxProductive, setMax: setMaxProductive },
+            ].map(f => (
+              <div key={f.label}>
+                <p style={{ fontSize: 11, fontWeight: 600, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>{f.label}</p>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <input type="number" placeholder={`Min ${f.unit}`} value={f.min} onChange={e => f.setMin(e.target.value)} style={inputStyle} />
+                  <span style={{ fontSize: 11, color: "#94A3B8" }}>–</span>
+                  <input type="number" placeholder={`Max ${f.unit}`} value={f.max} onChange={e => f.setMax(e.target.value)} style={inputStyle} />
+                  <span style={{ fontSize: 10, color: "#94A3B8" }}>{f.unit}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {isLoading ? <Spinner /> : (
         <>
+          {/* KPI Cards */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 12, marginBottom: 12 }}>
             {([
               { label: "Total Counsellors", value: agents.length,            icon: Users,      color: "#6366F1" },
@@ -124,16 +235,14 @@ export default function Employees() {
             ))}
           </div>
 
+          {/* Inbound / Outbound / Outcomes */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
             <div style={card}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
                 <div style={{ width: 28, height: 28, borderRadius: 7, background: "#EFF6FF", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <PhoneIncoming size={13} color="#3B82F6" />
                 </div>
-                <div>
-                  <p style={{ fontSize: 12, fontWeight: 600, color: "#0F172A", margin: 0 }}>Inbound</p>
-                  <p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>Calls received</p>
-                </div>
+                <div><p style={{ fontSize: 12, fontWeight: 600, color: "#0F172A", margin: 0 }}>Inbound</p><p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>Calls received</p></div>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Total</p><p style={{ fontSize: 20, fontWeight: 700, color: "#0F172A" }}>{formatNumber(totalIncoming)}</p></div>
@@ -145,10 +254,7 @@ export default function Employees() {
                 <div style={{ width: 28, height: 28, borderRadius: 7, background: "#FFF7ED", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <PhoneOutgoing size={13} color="#F97316" />
                 </div>
-                <div>
-                  <p style={{ fontSize: 12, fontWeight: 600, color: "#0F172A", margin: 0 }}>Outbound</p>
-                  <p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>Calls made</p>
-                </div>
+                <div><p style={{ fontSize: 12, fontWeight: 600, color: "#0F172A", margin: 0 }}>Outbound</p><p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>Calls made</p></div>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Total</p><p style={{ fontSize: 20, fontWeight: 700, color: "#0F172A" }}>{formatNumber(totalOutgoing)}</p></div>
@@ -160,10 +266,7 @@ export default function Employees() {
                 <div style={{ width: 28, height: 28, borderRadius: 7, background: "#F0FDF4", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <Target size={13} color="#10B981" />
                 </div>
-                <div>
-                  <p style={{ fontSize: 12, fontWeight: 600, color: "#0F172A", margin: 0 }}>Outcomes</p>
-                  <p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>Results summary</p>
-                </div>
+                <div><p style={{ fontSize: 12, fontWeight: 600, color: "#0F172A", margin: 0 }}>Outcomes</p><p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>Results summary</p></div>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Connected</p><p style={{ fontSize: 20, fontWeight: 700, color: "#10B981" }}>{formatNumber(totalConnected)}</p></div>
@@ -172,25 +275,34 @@ export default function Employees() {
             </div>
           </div>
 
+          {/* Table */}
           <div style={{ background: "white", borderRadius: 12, border: "1px solid #F1F5F9", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
             <div style={{ padding: "12px 16px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", gap: 10 }}>
               <input type="text" placeholder="Search by name or number..." value={search} onChange={e => setSearch(e.target.value)}
                 style={{ flex: 1, fontSize: 13, border: "1px solid #E2E8F0", borderRadius: 8, padding: "7px 12px", outline: "none", color: "#0F172A" }} />
-              <span style={{ fontSize: 12, color: "#94A3B8", whiteSpace: "nowrap" }}>{filtered.length} agents</span>
+              <span style={{ fontSize: 12, color: "#94A3B8", whiteSpace: "nowrap" }}>{filtered.length} / {agents.length} agents</span>
             </div>
             <div style={{ overflowX: "auto" }}>
               {tab === "Leaderboard" ? (
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid #F1F5F9", background: "#FAFAFA" }}>
-                      {["#","Name","Calls","Outgoing","Incoming","Connected","Connect %","Talk Time","Avg Dur","Productive","Leads"].map(h => (
-                        <th key={h} style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
-                      ))}
+                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>#</th>
+                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>Name</th>
+                      <SortableTh label="Calls"      col="calls"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Outgoing"   col="outgoing"     sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Incoming"   col="incoming"     sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Connected"  col="connected"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Connect %"  col="connect_rate" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Talk Time"  col="talk_time"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Avg Dur"    col="avg_duration" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Productive" col="productive"   sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Leads"      col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.map((e, i) => (
-                      <tr key={e.agent_number ?? i} style={{ borderBottom: "1px solid #F8FAFC" }}
+                      <tr key={`lb-${i}`} style={{ borderBottom: "1px solid #F8FAFC" }}
                         onMouseEnter={el => (el.currentTarget.style.background = "#FAFAFA")}
                         onMouseLeave={el => (el.currentTarget.style.background = "")}>
                         <td style={{ padding: "10px 12px", color: "#CBD5E1", fontSize: 12 }}>{i + 1}</td>
@@ -200,7 +312,7 @@ export default function Employees() {
                         </td>
                         <td style={{ padding: "10px 12px" }}>
                           <p style={{ fontWeight: 700, color: "#0F172A", margin: 0 }}>{formatNumber(e.calls)}</p>
-                          <MiniBar value={e.calls} max={maxCalls} color="#6366F1" />
+                          <MiniBar value={e.calls} max={maxCallsVal} color="#6366F1" />
                         </td>
                         <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatNumber(e.outgoing)}</td>
                         <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatNumber(e.incoming)}</td>
@@ -210,7 +322,7 @@ export default function Employees() {
                         </td>
                         <td style={{ padding: "10px 12px" }}>
                           <p style={{ color: "#64748B", margin: 0 }}>{formatDuration(e.talk_time)}</p>
-                          <MiniBar value={e.talk_time} max={maxTalk} color="#10B981" />
+                          <MiniBar value={e.talk_time} max={maxTalkVal} color="#10B981" />
                         </td>
                         <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatDuration(e.avg_duration ?? 0)}</td>
                         <td style={{ padding: "10px 12px", color: "#64748B" }}>{e.productive}</td>
@@ -223,25 +335,26 @@ export default function Employees() {
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid #F1F5F9", background: "#FAFAFA" }}>
-                      {["#","Name","Grade","Score","Connect Rate","Avg Duration","Talk/Call","Productive %","Leads/Call"].map(h => (
-                        <th key={h} style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
-                      ))}
+                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>#</th>
+                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>Name</th>
+                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>Grade</th>
+                      <SortableTh label="Score"        col="score"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Connect Rate" col="connect_rate" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Talk/Call"    col="talk_time"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Leads/Call"   col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Total Calls"  col="calls"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Talk Time"    col="talk_time"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                     </tr>
                   </thead>
                   <tbody>
-                    {[...filtered].sort((a, b) => {
-                      const sa = Math.round((a.connect_rate * 0.4) + (Math.min(a.productive / Math.max(a.calls, 1) * 100, 100) * 0.3) + (Math.min((a.avg_duration ?? 0) / 120, 1) * 100 * 0.2) + (Math.min(a.unique_leads / Math.max(a.calls, 1) * 100, 100) * 0.1));
-                      const sb = Math.round((b.connect_rate * 0.4) + (Math.min(b.productive / Math.max(b.calls, 1) * 100, 100) * 0.3) + (Math.min((b.avg_duration ?? 0) / 120, 1) * 100 * 0.2) + (Math.min(b.unique_leads / Math.max(b.calls, 1) * 100, 100) * 0.1));
-                      return sb - sa;
-                    }).map((e, i) => {
-                      const score = Math.round((e.connect_rate * 0.4) + (Math.min(e.productive / Math.max(e.calls, 1) * 100, 100) * 0.3) + (Math.min((e.avg_duration ?? 0) / 120, 1) * 100 * 0.2) + (Math.min(e.unique_leads / Math.max(e.calls, 1) * 100, 100) * 0.1));
+                    {filtered.map((e, i) => {
+                      const score = calcScore(e);
                       const grade = score >= 75 ? "A" : score >= 55 ? "B" : score >= 35 ? "C" : "D";
                       const gc = score >= 75 ? "#10B981" : score >= 55 ? "#3B82F6" : score >= 35 ? "#F59E0B" : "#EF4444";
                       const tpc = e.calls > 0 ? Math.round(e.talk_time / e.calls) : 0;
                       const lpc = e.calls > 0 ? (e.unique_leads / e.calls).toFixed(2) : "0.00";
-                      const prodPct = e.calls > 0 ? Math.round(e.productive / e.calls * 100) : 0;
                       return (
-                        <tr key={e.agent_number ?? i} style={{ borderBottom: "1px solid #F8FAFC" }}
+                        <tr key={`scorecard-${i}`} style={{ borderBottom: "1px solid #F8FAFC" }}
                           onMouseEnter={el => (el.currentTarget.style.background = "#FAFAFA")}
                           onMouseLeave={el => (el.currentTarget.style.background = "")}>
                           <td style={{ padding: "10px 12px", color: "#CBD5E1", fontSize: 12 }}>{i + 1}</td>
@@ -262,13 +375,19 @@ export default function Employees() {
                           </td>
                           <td style={{ padding: "10px 12px" }}>
                             <span style={{ fontWeight: 600, color: e.connect_rate >= 50 ? "#10B981" : e.connect_rate >= 20 ? "#F59E0B" : "#EF4444" }}>{pct(e.connect_rate)}</span>
+                            <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>30%</span>
                           </td>
-                          <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatDuration(e.avg_duration ?? 0)}</td>
-                          <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatDuration(tpc)}<span style={{ fontSize: 10, color: "#94A3B8" }}>/call</span></td>
-                          <td style={{ padding: "10px 12px" }}>
-                            <span style={{ color: prodPct >= 20 ? "#8B5CF6" : "#94A3B8", fontWeight: prodPct >= 20 ? 600 : 400 }}>{prodPct}%</span>
+                          <td style={{ padding: "10px 12px", color: "#64748B" }}>
+                            {formatDuration(tpc)}<span style={{ fontSize: 10, color: "#94A3B8" }}>/call</span>
+                            <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>30%</span>
                           </td>
-                          <td style={{ padding: "10px 12px", color: "#64748B" }}>{lpc}</td>
+                          <td style={{ padding: "10px 12px", color: "#64748B" }}>
+                            {lpc}<span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>20%</span>
+                          </td>
+                          <td style={{ padding: "10px 12px", color: "#64748B" }}>
+                            {formatNumber(e.calls)}<span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>20%</span>
+                          </td>
+                          <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatDuration(e.talk_time)}</td>
                         </tr>
                       );
                     })}

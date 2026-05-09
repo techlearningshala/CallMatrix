@@ -8,8 +8,8 @@ export interface DateParams { from_date: string; to_date: string; [key: string]:
 export const useSummary = (dates: DateParams, source: Source = "all") =>
   useQuery({ queryKey: ["summary", dates, source], queryFn: () => get<Summary>("/dashboard/summary", { ...dates, source } as Record<string, string | number>) });
 
-export const useComparison = (source: Source = "all") =>
-  useQuery({ queryKey: ["comparison", source], queryFn: () => get<Comparison>("/dashboard/comparison", { source }) });
+export const useComparison = (source: Source = "all", timeParams: Record<string, string> = {}) =>
+  useQuery({ queryKey: ["comparison", source, timeParams], queryFn: () => get<Comparison>("/dashboard/comparison", { source, ...timeParams }) });
 
 export const useDailyActivity = (dates: DateParams, source: Source = "all") =>
   useQuery({ queryKey: ["daily-activity", dates, source], queryFn: () => get<DailyActivity[]>("/dashboard/daily-activity", { ...dates, source } as Record<string, string | number>) });
@@ -115,6 +115,8 @@ export interface PeriodStats {
   total_calls: number; call_duration: number;
   incoming: number; incoming_duration: number;
   outgoing: number; outgoing_duration: number; missed: number;
+  connected: number; productive: number;
+  avg_outbound_duration: number; unique_clients: number;
 }
 
 export interface Comparison { today: PeriodStats; yesterday: PeriodStats; last_week: PeriodStats; }

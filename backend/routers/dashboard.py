@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from typing import Optional
 
 import asyncpg
 from fastapi import APIRouter, Depends, Query
@@ -10,6 +11,7 @@ router = APIRouter()
 
 _NO_BLACKLIST = "client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)"
 _IST_DATE     = "(start_time AT TIME ZONE 'Asia/Kolkata')::date"
+_IST_TIME     = "(start_time AT TIME ZONE 'Asia/Kolkata')::time"
 
 
 def _source_table(source: str) -> str:
@@ -26,15 +28,24 @@ def _blacklist(source: str) -> str:
     return _NO_BLACKLIST
 
 
+def _time_filter(from_time: Optional[str], to_time: Optional[str]) -> str:
+    if from_time and to_time:
+        return f"AND {_IST_TIME} BETWEEN '{from_time}' AND '{to_time}'"
+    return ""
+
+
 @router.get("/summary")
 async def summary(
     dates: DateRange = Depends(),
     productive_threshold: int = Query(default=60),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    from_time: Optional[str] = Query(default=None, description="HH:MM start time"),
+    to_time: Optional[str] = Query(default=None, description="HH:MM end time"),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t = _source_table(source)
+    tf = _time_filter(from_time, to_time)
     row = await pool.fetchrow(
         f"""
         SELECT
@@ -55,6 +66,7 @@ async def summary(
         FROM {t}
         WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_blacklist(source)}
+          {tf}
         """,
         dates.from_date, dates.to_date, productive_threshold,
     )
@@ -64,6 +76,8 @@ async def summary(
 @router.get("/comparison")
 async def comparison(
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    from_time: Optional[str] = Query(default=None),
+    to_time: Optional[str] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
@@ -72,6 +86,7 @@ async def comparison(
     yesterday       = today - timedelta(days=1)
     last_week_start = today - timedelta(days=today.weekday() + 7)
     last_week_end   = last_week_start + timedelta(days=6)
+    tf              = _time_filter(from_time, to_time)
 
     periods = {
         "today":     (today, today),
@@ -84,16 +99,21 @@ async def comparison(
         row = await pool.fetchrow(
             f"""
             SELECT
-                COUNT(*)                                                         AS total_calls,
-                COALESCE(SUM(call_duration), 0)                                  AS call_duration,
-                COUNT(*) FILTER (WHERE direction = 'inbound')                    AS incoming,
-                COALESCE(SUM(call_duration) FILTER (WHERE direction = 'inbound'), 0) AS incoming_duration,
-                COUNT(*) FILTER (WHERE direction = 'outbound')                   AS outgoing,
+                COUNT(*)                                                              AS total_calls,
+                COALESCE(SUM(call_duration), 0)                                       AS call_duration,
+                COUNT(*) FILTER (WHERE direction = 'inbound')                         AS incoming,
+                COALESCE(SUM(call_duration) FILTER (WHERE direction = 'inbound'), 0)  AS incoming_duration,
+                COUNT(*) FILTER (WHERE direction = 'outbound')                        AS outgoing,
                 COALESCE(SUM(call_duration) FILTER (WHERE direction = 'outbound'), 0) AS outgoing_duration,
-                COUNT(*) FILTER (WHERE status = 'missed')                        AS missed
+                COUNT(*) FILTER (WHERE status = 'missed')                             AS missed,
+                COUNT(*) FILTER (WHERE status = 'connected')                          AS connected,
+                COUNT(*) FILTER (WHERE talk_time > 60)                                AS productive,
+                ROUND(AVG(call_duration) FILTER (WHERE direction = 'outbound'))       AS avg_outbound_duration,
+                COUNT(DISTINCT client_number)                                         AS unique_clients
             FROM {t}
             WHERE {_IST_DATE} BETWEEN $1 AND $2
               AND {_blacklist(source)}
+              {tf}
             """,
             from_d, to_d,
         )
@@ -109,10 +129,13 @@ async def comparison(
 async def daily_activity(
     dates: DateRange = Depends(),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    from_time: Optional[str] = Query(default=None),
+    to_time: Optional[str] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    t    = _source_table(source)
+    t  = _source_table(source)
+    tf = _time_filter(from_time, to_time)
     rows = await pool.fetch(
         f"""
         SELECT
@@ -122,6 +145,7 @@ async def daily_activity(
         FROM {t}
         WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_blacklist(source)}
+          {tf}
         GROUP BY day
         ORDER BY day
         """,
@@ -136,10 +160,13 @@ async def top_performers(
     limit: int = Query(default=10, le=50),
     productive_threshold: int = Query(default=60),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    from_time: Optional[str] = Query(default=None),
+    to_time: Optional[str] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    t    = _source_table(source)
+    t  = _source_table(source)
+    tf = _time_filter(from_time, to_time)
     rows = await pool.fetch(
         f"""
         SELECT
@@ -158,6 +185,7 @@ async def top_performers(
         FROM {t}
         WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_blacklist(source)}
+          {tf}
         GROUP BY agent_name
         ORDER BY calls DESC
         LIMIT $4

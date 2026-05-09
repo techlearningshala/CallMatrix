@@ -1,110 +1,74 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
 } from "recharts";
-import { PhoneIncoming, PhoneOutgoing, PhoneMissed, RefreshCw } from "lucide-react";
+import { PhoneIncoming, PhoneOutgoing, PhoneMissed } from "lucide-react";
 import Layout from "../components/Layout";
 import StatCard from "../components/StatCard";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
 import { useSummary, useComparison, useDailyActivity, useTopPerformers } from "../api/hooks";
-import type { Source } from "../api/hooks";import { useDateRange } from "../lib/useDateRange";
+import type { Source } from "../api/hooks";
+import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatNumber, pct, connectRateColor } from "../lib/utils";
 
-const REFRESH_SECONDS = 10 * 60;
-
 const SOURCE_OPTIONS: { value: Source; label: string; color: string }[] = [
-  { value: "all",       label: "All Sources", color: "#6B7280" },
-  { value: "smartflo",  label: "Smartflo",    color: "#FF1493" },
-  { value: "callyzer",  label: "Callyzer",    color: "#0EA5E9" },
+  { value: "all",      label: "All Sources", color: "#6B7280" },
+  { value: "smartflo", label: "Smartflo",    color: "#FF1493" },
+  { value: "callyzer", label: "Callyzer",    color: "#0EA5E9" },
 ];
 
-function SourceToggle({ source, onChange }: { source: Source; onChange: (s: Source) => void }) {
+const TIME_PRESETS = [
+  { label: "All Day",   from: "", to: "" },
+  { label: "Morning",   from: "09:00", to: "12:00" },
+  { label: "Afternoon", from: "12:00", to: "17:00" },
+  { label: "Evening",   from: "17:00", to: "20:00" },
+];
+
+const COMP_ROWS = [
+  { label: "Total Calls",          key: "total_calls",           fmt: "num" },
+  { label: "Call Duration",        key: "call_duration",          fmt: "dur" },
+  { label: "Incoming",             key: "incoming",               fmt: "num" },
+  { label: "Incoming Duration",    key: "incoming_duration",      fmt: "dur" },
+  { label: "Outgoing",             key: "outgoing",               fmt: "num" },
+  { label: "Outgoing Duration",    key: "outgoing_duration",      fmt: "dur" },
+  { label: "Missed",               key: "missed",                 fmt: "num" },
+  { label: "Connected",            key: "connected",              fmt: "num" },
+  { label: "Productive (>60s)",    key: "productive",             fmt: "num" },
+  { label: "Avg Outbound Dur",     key: "avg_outbound_duration",  fmt: "dur" },
+  { label: "Unique Clients",       key: "unique_clients",         fmt: "num" },
+];
+
+function fmt(val: any, type: string) {
+  if (val == null) return "—";
+  return type === "dur" ? formatDuration(val) : formatNumber(val);
+}
+
+function Delta({ today, yesterday }: { today: number; yesterday: number }) {
+  if (!yesterday) return null;
+  const d = ((today - yesterday) / yesterday) * 100;
+  const up = d >= 0;
   return (
-    <div style={{
-      display: "flex", gap: 4,
-      background: "#F3F4F6", borderRadius: 8, padding: 4,
-    }}>
-      {SOURCE_OPTIONS.map(opt => (
-        <button
-          key={opt.value}
-          onClick={() => onChange(opt.value)}
-          style={{
-            padding: "5px 14px",
-            borderRadius: 6,
-            border: "none",
-            fontSize: 12,
-            fontWeight: 600,
-            cursor: "pointer",
-            transition: "all 0.15s",
-            background: source === opt.value ? "white" : "transparent",
-            color: source === opt.value ? opt.color : "#9CA3AF",
-            boxShadow: source === opt.value ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
-          }}
-        >
-          {opt.label}
-        </button>
-      ))}
-    </div>
+    <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 4,
+      color: up ? "#10B981" : "#EF4444",
+      background: up ? "#F0FDF4" : "#FEF2F2" }}>
+      {up ? "+" : ""}{d.toFixed(1)}%
+    </span>
   );
 }
 
-function useCountdown(seconds: number, onComplete: () => void) {
-  const [remaining, setRemaining] = useState(seconds);
-  useEffect(() => {
-    setRemaining(seconds);
-    const interval = setInterval(() => {
-      setRemaining(prev => {
-        if (prev <= 1) { onComplete(); return seconds; }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seconds]);
-  return remaining;
-}
-
-function CountdownTimer({ onRefresh }: { onRefresh: () => void }) {
-  const remaining = useCountdown(REFRESH_SECONDS, onRefresh);
-  const mins = Math.floor(remaining / 60);
-  const secs = remaining % 60;
-  const progress = ((REFRESH_SECONDS - remaining) / REFRESH_SECONDS) * 100;
-
+function SourceToggle({ source, onChange }: { source: Source; onChange: (s: Source) => void }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <div style={{ position: "relative", width: 32, height: 32 }}>
-        <svg width="32" height="32" style={{ transform: "rotate(-90deg)" }}>
-          <circle cx="16" cy="16" r="13" fill="none" stroke="#E5E7EB" strokeWidth="2.5" />
-          <circle
-            cx="16" cy="16" r="13" fill="none"
-            stroke="#FF1493" strokeWidth="2.5"
-            strokeDasharray={`${2 * Math.PI * 13}`}
-            strokeDashoffset={`${2 * Math.PI * 13 * (progress / 100)}`}
-            strokeLinecap="round"
-            style={{ transition: "stroke-dashoffset 1s linear" }}
-          />
-        </svg>
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <RefreshCw size={11} color="#FF1493" />
-        </div>
-      </div>
-      <div>
-        <p style={{ fontSize: 11, color: "#9CA3AF", lineHeight: 1 }}>Next refresh</p>
-        <p style={{ fontSize: 13, fontWeight: 600, color: "#374151", fontVariantNumeric: "tabular-nums" }}>
-          {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
-        </p>
-      </div>
-      <button
-        onClick={onRefresh}
-        style={{
-          marginLeft: 4, padding: "4px 10px", borderRadius: 6,
-          border: "1px solid #E5E7EB", background: "white",
-          fontSize: 11, color: "#6B7280", cursor: "pointer", fontWeight: 500,
-        }}
-      >
-        Refresh now
-      </button>
+    <div style={{ display: "flex", gap: 3, background: "#F3F4F6", borderRadius: 8, padding: 4 }}>
+      {SOURCE_OPTIONS.map(opt => (
+        <button key={opt.value} onClick={() => onChange(opt.value)}
+          style={{ padding: "5px 14px", borderRadius: 6, border: "none", fontSize: 12, fontWeight: 600, cursor: "pointer",
+            background: source === opt.value ? "white" : "transparent",
+            color: source === opt.value ? opt.color : "#9CA3AF",
+            boxShadow: source === opt.value ? "0 1px 3px rgba(0,0,0,0.1)" : "none" }}>
+          {opt.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -135,29 +99,26 @@ function Card({ title, sub, children }: { title: string; sub?: string; children:
   );
 }
 
-function CompRow({ label, today, yesterday, lastWeek }: {
-  label: string; today: string | number; yesterday: string | number; lastWeek: string | number;
-}) {
-  return (
-    <tr className="border-b border-line"
-      onMouseEnter={e => { (e.currentTarget as HTMLTableRowElement).style.background = "#F1F0ED"; }}
-      onMouseLeave={e => { (e.currentTarget as HTMLTableRowElement).style.background = ""; }}>
-      <td className="py-3 pl-6 text-sm text-muted">{label}</td>
-      <td className="py-3 text-sm font-semibold text-ink text-right pr-6">{today}</td>
-      <td className="py-3 text-sm text-muted text-right pr-6">{yesterday}</td>
-      <td className="py-3 text-sm text-faint text-right pr-6">{lastWeek}</td>
-    </tr>
-  );
-}
+const COL_COLORS = {
+  today:     { bg: "#FF1493", text: "white",   badge: "#FF69B4" },
+  yesterday: { bg: "#F8FAFC", text: "#334155", badge: "#64748B" },
+  lastWeek:  { bg: "#F1F5F9", text: "#64748B", badge: "#94A3B8" },
+};
 
 export default function Dashboard() {
   const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
   const [source, setSource] = useState<Source>("all");
+  const [fromTime, setFromTime] = useState("");
+  const [toTime, setToTime]   = useState("");
+  const [timePreset, setTimePreset] = useState("All Day");
 
-  const summary    = useSummary(dates, source);
-  const comparison = useComparison(source);
+  const timeParams: Record<string, string> = fromTime && toTime ? { from_time: fromTime, to_time: toTime } : {};
+
+  const summary    = useSummary({ ...dates, ...timeParams }, source);
+  const comparison = useComparison(source, timeParams);
   const activity   = useDailyActivity(dates, source);
   const performers = useTopPerformers(dates, source);
+
   const s = summary.data;
   const c = comparison.data;
 
@@ -168,34 +129,111 @@ export default function Dashboard() {
     performers.refetch();
   };
 
-  const sourceColor = SOURCE_OPTIONS.find(o => o.value === source)?.color ?? "#FF1493";
+  const handleReset = () => {
+    setFromTime(""); setToTime(""); setTimePreset("All Day");
+    applyPreset("today"); setSource("all");
+  };
+
+  const applyTimePreset = (tp: typeof TIME_PRESETS[0]) => {
+    setTimePreset(tp.label);
+    setFromTime(tp.from);
+    setToTime(tp.to);
+  };
 
   return (
     <Layout>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-ink">Dashboard</h1>
           <p className="text-sm text-muted mt-0.5">Sales Intelligence</p>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <DateFilter preset={preset} fromDate={fromDate} toDate={toDate}
-            onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
-        </div>
+        <DateFilter preset={preset} fromDate={fromDate} toDate={toDate}
+          onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
       </div>
 
-      {/* Source Toggle */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
+      {/* Controls Row */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
         <SourceToggle source={source} onChange={setSource} />
-        <span style={{
-          fontSize: 11, color: sourceColor, fontWeight: 600,
-          background: `${sourceColor}15`, padding: "3px 10px",
-          borderRadius: 20, border: `1px solid ${sourceColor}30`,
-        }}>
-          {source === "all" ? "Showing combined data from Smartflo + Callyzer" :
-           source === "smartflo" ? "Showing Smartflo data only" :
-           "Showing Callyzer data only"}
-        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 4, background: "#F3F4F6", borderRadius: 8, padding: 4 }}>
+          {TIME_PRESETS.map(tp => (
+            <button key={tp.label} onClick={() => applyTimePreset(tp)}
+              style={{ padding: "5px 12px", borderRadius: 6, border: "none", fontSize: 12, fontWeight: 600, cursor: "pointer",
+                background: timePreset === tp.label ? "white" : "transparent",
+                color: timePreset === tp.label ? "#374151" : "#9CA3AF",
+                boxShadow: timePreset === tp.label ? "0 1px 3px rgba(0,0,0,0.1)" : "none" }}>
+              {tp.label}
+            </button>
+          ))}
+          <input type="time" value={fromTime} onChange={e => { setFromTime(e.target.value); setTimePreset("Custom"); }}
+            style={{ fontSize: 11, border: "1px solid #E5E7EB", borderRadius: 6, padding: "3px 6px", color: "#374151", background: "white", marginLeft: 4 }} />
+          <span style={{ fontSize: 11, color: "#9CA3AF" }}>–</span>
+          <input type="time" value={toTime} onChange={e => { setToTime(e.target.value); setTimePreset("Custom"); }}
+            style={{ fontSize: 11, border: "1px solid #E5E7EB", borderRadius: 6, padding: "3px 6px", color: "#374151", background: "white" }} />
+        </div>
+        <button onClick={handleRefresh}
+          style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #E5E7EB", background: "white", fontSize: 12, color: "#6B7280", cursor: "pointer", fontWeight: 500 }}>
+          ↻ Refresh
+        </button>
+        <button onClick={handleReset}
+          style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #FECDD3", background: "#FFF1F2", fontSize: 12, color: "#EF4444", cursor: "pointer", fontWeight: 600 }}>
+          ✕ Reset
+        </button>
+      </div>
+
+      {/* PERIOD COMPARISON — 3 column card layout */}
+      <div style={{ marginBottom: 24 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <div>
+            <p style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: 0 }}>Period Comparison</p>
+            <p style={{ fontSize: 11, color: "#94A3B8", marginTop: 2 }}>Filters applied · Auto-refreshes every 10 min</p>
+          </div>
+        </div>
+
+        {comparison.isLoading ? <Spinner /> : c && (
+          <div style={{ display: "grid", gridTemplateColumns: "200px 1fr 1fr 1fr", gap: 0, background: "#E2E8F0", borderRadius: 12, border: "1.5px solid #E2E8F0", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+            {/* Column Headers */}
+            <div style={{ padding: "14px 16px", background: "#F8FAFC", borderBottom: "1.5px solid #E2E8F0" }}>
+              <p style={{ fontSize: 11, fontWeight: 600, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.08em", margin: 0 }}>Metric</p>
+            </div>
+            {[
+              { label: "Today", date: c.today.period.from, bg: "#FF1493", text: "white" },
+              { label: "Yesterday", date: c.yesterday.period.from, bg: "#F8FAFC", text: "#334155" },
+              { label: "Last Week", date: `${c.last_week.period.from} – ${c.last_week.period.to}`, bg: "#F1F5F9", text: "#64748B" },
+            ].map((col, ci) => (
+              <div key={col.label} style={{ padding: "14px 16px", background: col.bg, borderBottom: "1.5px solid #E2E8F0", borderRight: ci < 2 ? "1.5px solid #E2E8F0" : "none", textAlign: "right" }}>
+                <p style={{ fontSize: 12, fontWeight: 700, color: col.text, margin: 0 }}>{col.label}</p>
+                <p style={{ fontSize: 10, color: col.text === "white" ? "rgba(255,255,255,0.7)" : "#94A3B8", marginTop: 2 }}>{col.date}</p>
+              </div>
+            ))}
+
+            {/* Data Rows */}
+            {COMP_ROWS.map((row, i) => {
+              const tv = (c.today as any)[row.key];
+              const yv = (c.yesterday as any)[row.key];
+              const wv = (c.last_week as any)[row.key];
+              const isEven = i % 2 === 0;
+              const rowBg = isEven ? "white" : "#FAFAFA";
+              return (
+                <>
+                  <div key={`label-${i}`} style={{ padding: "11px 16px", background: rowBg, borderBottom: i < COMP_ROWS.length - 1 ? "1px solid #F1F5F9" : "none", borderRight: "1.5px solid #E2E8F0", display: "flex", alignItems: "center" }}>
+                    <p style={{ fontSize: 13, color: "#475569", fontWeight: 500, margin: 0 }}>{row.label}</p>
+                  </div>
+                  <div key={`today-${i}`} style={{ padding: "11px 16px", background: isEven ? "#FFF5FA" : "#FFF0F7", borderBottom: i < COMP_ROWS.length - 1 ? "1px solid #FFE4F0" : "none", borderRight: "1.5px solid #E2E8F0", textAlign: "right", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8 }}>
+                    <p style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: 0 }}>{fmt(tv, row.fmt)}</p>
+                    <Delta today={tv} yesterday={yv} />
+                  </div>
+                  <div key={`yest-${i}`} style={{ padding: "11px 16px", background: rowBg, borderBottom: i < COMP_ROWS.length - 1 ? "1px solid #F1F5F9" : "none", borderRight: "1.5px solid #E2E8F0", textAlign: "right", display: "flex", alignItems: "center", justifyContent: "flex-end" }}>
+                    <p style={{ fontSize: 13, color: "#64748B", margin: 0 }}>{fmt(yv, row.fmt)}</p>
+                  </div>
+                  <div key={`week-${i}`} style={{ padding: "11px 16px", background: rowBg, borderBottom: i < COMP_ROWS.length - 1 ? "1px solid #F1F5F9" : "none", textAlign: "right", display: "flex", alignItems: "center", justifyContent: "flex-end" }}>
+                    <p style={{ fontSize: 13, color: "#94A3B8", margin: 0 }}>{fmt(wv, row.fmt)}</p>
+                  </div>
+                </>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* KPI Cards */}
@@ -244,30 +282,8 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-        <Card title="Period Comparison" sub="Today · Yesterday · Last Week">
-          {comparison.isLoading ? <Spinner /> : c && (
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-line">
-                  <th className="py-3 pl-6 text-left" />
-                  <th className="py-3 text-xs font-semibold uppercase tracking-widest text-ink text-right pr-6">Today</th>
-                  <th className="py-3 text-xs font-semibold uppercase tracking-widest text-faint text-right pr-6">Yest.</th>
-                  <th className="py-3 text-xs font-semibold uppercase tracking-widest text-faint text-right pr-6">–7d</th>
-                </tr>
-              </thead>
-              <tbody>
-                <CompRow label="Total Calls" today={formatNumber(c.today.total_calls)} yesterday={formatNumber(c.yesterday.total_calls)} lastWeek={formatNumber(c.last_week.total_calls)} />
-                <CompRow label="Talk Time"   today={formatDuration(c.today.call_duration)} yesterday={formatDuration(c.yesterday.call_duration)} lastWeek={formatDuration(c.last_week.call_duration)} />
-                <CompRow label="Incoming"    today={formatNumber(c.today.incoming)} yesterday={formatNumber(c.yesterday.incoming)} lastWeek={formatNumber(c.last_week.incoming)} />
-                <CompRow label="Outgoing"    today={formatNumber(c.today.outgoing)} yesterday={formatNumber(c.yesterday.outgoing)} lastWeek={formatNumber(c.last_week.outgoing)} />
-                <CompRow label="Missed"      today={formatNumber(c.today.missed)} yesterday={formatNumber(c.yesterday.missed)} lastWeek={formatNumber(c.last_week.missed)} />
-              </tbody>
-            </table>
-          )}
-        </Card>
-
+      {/* Daily Activity Chart */}
+      <div className="mb-6">
         <Card title="Daily Activity">
           <div className="p-6 pt-4">
             {activity.isLoading ? <Spinner /> : (
