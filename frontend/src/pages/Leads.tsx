@@ -57,6 +57,14 @@ export default function Leads() {
         ))}
       </div>
 
+      {/* Team Filter */}
+      <div style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
+        <select value={teamId ?? ""} onChange={e => { setTeamId(e.target.value ? Number(e.target.value) : undefined); setPage(1); }}
+          style={{ fontSize: 12, border: "1px solid #E2E8F0", borderRadius: 8, padding: "6px 12px", color: teamId ? "#FF1493" : "#64748B", background: "white", cursor: "pointer", fontWeight: 500 }}>
+          <option value="">All Teams</option>
+          {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
+      </div>
       {isLoading && !data ? <Spinner /> : sum && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <StatCard label="Total Leads"     value={formatNumber(sum.total_leads)} icon={BookUser} iconColor="text-accent" />

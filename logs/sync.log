@@ -2666,3 +2666,12 @@ For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/St
 2026-05-09 11:00:03,217 INFO __main__ upserting to database
 2026-05-09 11:00:03,292 INFO db upserted 64 records (0 dupes removed)
 2026-05-09 11:00:03,292 INFO __main__ done
+2026-05-09 11:10:01,533 INFO __main__ using permanent api key
+2026-05-09 11:10:01,533 INFO __main__ fetching records (window=20 min)
+2026-05-09 11:10:01,534 INFO client fetching 2026-05-09 16:20:01 -> 2026-05-09 16:40:01
+2026-05-09 11:10:02,342 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-09+16%3A20%3A01&to_date=2026-05-09+16%3A40%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-09 11:10:02,369 INFO client page=1 fetched=90 total=90
+2026-05-09 11:10:02,369 INFO __main__ transforming 90 records
+2026-05-09 11:10:02,377 INFO __main__ upserting to database
+2026-05-09 11:10:02,440 INFO db upserted 90 records (0 dupes removed)
+2026-05-09 11:10:02,442 INFO __main__ done
