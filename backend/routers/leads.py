@@ -33,6 +33,7 @@ async def lead_engagement(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=50, le=200),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
@@ -42,6 +43,7 @@ async def lead_engagement(
     offset = (page - 1) * limit
     t = _source_table(source)
     bl = _blacklist(source)
+    team_filter = f"AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = {team_id} AND agent_name IS NOT NULL)" if team_id else ""
 
     rows = await pool.fetch(
         f"""
@@ -58,6 +60,7 @@ async def lead_engagement(
         WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
           AND {bl}
           AND ($3::text IS NULL OR client_number ILIKE '%' || $3 || '%')
+          {team_filter}
         GROUP BY client_number
         ORDER BY {order_col} {order_dir}
         LIMIT $4 OFFSET $5

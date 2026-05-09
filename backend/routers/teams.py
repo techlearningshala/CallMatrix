@@ -17,8 +17,8 @@ class TeamCreate(BaseModel):
 
 
 class MemberAdd(BaseModel):
-    agent_number: str
-    agent_name: Optional[str] = None
+    agent_name: str
+    agent_number: Optional[str] = None
 
 
 @router.get("")

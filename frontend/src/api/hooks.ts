@@ -5,8 +5,8 @@ export type Source = "all" | "smartflo" | "callyzer";
 
 export interface DateParams { from_date: string; to_date: string; [key: string]: string | number | undefined; }
 
-export const useSummary = (dates: DateParams, source: Source = "all") =>
-  useQuery({ queryKey: ["summary", dates, source], queryFn: () => get<Summary>("/dashboard/summary", { ...dates, source } as Record<string, string | number>) });
+export const useSummary = (dates: DateParams, source: Source = "all", teamId?: number) =>
+  useQuery({ queryKey: ["summary", dates, source, teamId], queryFn: () => get<Summary>("/dashboard/summary", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string | number>) });
 
 export const useComparison = (source: Source = "all", timeParams: Record<string, string> = {}) =>
   useQuery({ queryKey: ["comparison", source, timeParams], queryFn: () => get<Comparison>("/dashboard/comparison", { source, ...timeParams }) });
@@ -17,10 +17,10 @@ export const useDailyActivity = (dates: DateParams, source: Source = "all") =>
 export const useTopPerformers = (dates: DateParams, source: Source = "all") =>
   useQuery({ queryKey: ["top-performers", dates, source], queryFn: () => get<Performer[]>("/dashboard/top-performers", { ...dates, source } as Record<string, string | number>) });
 
-export const useEmployees = (dates: DateParams, source: Source = "all") =>
-  useQuery({ queryKey: ["employees", dates, source], queryFn: () => get<Employee[]>("/employees", { ...dates, source } as Record<string, string | number>) });
+export const useEmployees = (dates: DateParams, source: Source = "all", teamId?: number) =>
+  useQuery({ queryKey: ["employees", dates, source, teamId], queryFn: () => get<Employee[]>("/employees", { ...dates, source, ...(teamId ? { team_id: teamId } : {}) } as Record<string, string | number>) });
 
-export const useCalls = (params: CallParams & DateParams) =>
+export const useCalls = (params: CallParams & DateParams & { team_id?: number }) =>
   useQuery({
     queryKey: ["calls", params],
     queryFn: () => get<CallsResponse>("/calls", params as unknown as Record<string, string | number>),
@@ -38,7 +38,7 @@ export const useTeams = () =>
 export const useCreateTeam = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (name: string) => post("/teams", { name }),
+    mutationFn: (body: { name: string; parent_id?: number | null; description?: string | null }) => post("/teams", body),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["teams"] }),
   });
 };

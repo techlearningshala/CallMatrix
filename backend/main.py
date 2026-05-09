@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import auth
 import config
 import db
-from routers import calls, dashboard, employees, leads, settings, teams
+from routers import calls, dashboard, employees, leads, settings, teams, users
 
 logging.basicConfig(
     level=logging.INFO,
@@ -41,6 +41,7 @@ app.include_router(calls.router, prefix="/calls", tags=["Calls"])
 app.include_router(leads.router, prefix="/leads", tags=["Leads"])
 app.include_router(teams.router, prefix="/teams", tags=["Teams"])
 app.include_router(settings.router, prefix="/settings", tags=["Settings"])
+app.include_router(users.router, prefix="/users", tags=["Users"])
 
 
 @app.get("/health", tags=["Health"])

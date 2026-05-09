@@ -4,7 +4,7 @@ import Layout from "../components/Layout";
 import Badge from "../components/Badge";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
-import { useCalls } from "../api/hooks";
+import { useCalls, useTeams } from "../api/hooks";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatDate, formatNumber } from "../lib/utils";
@@ -23,6 +23,7 @@ export default function CallLog() {
   const [direction, setDirection] = useState("");
   const [status, setStatus] = useState("");
   const [source, setSource] = useState<Source>("all");
+  const [teamId, setTeamId] = useState<number | undefined>(undefined);
 
   const params = {
     ...dates, page, limit: PAGE_SIZE, source,
@@ -31,7 +32,8 @@ export default function CallLog() {
     ...(status && { status }),
   };
 
-  const { data, isLoading } = useCalls(params);
+  const { data: teamsData } = useTeams();
+  const { data, isLoading } = useCalls({ ...params, ...(teamId ? { team_id: teamId } : {}) });
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1;
 
   function handleSearch(v: string) { setSearch(v); setPage(1); }
@@ -79,6 +81,11 @@ export default function CallLog() {
 
       <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap gap-2">
+          <select value={teamId ?? ""} onChange={e => setTeamId(e.target.value ? Number(e.target.value) : undefined)}
+            style={{ fontSize: 12, border: "1px solid #E2E8F0", borderRadius: 8, padding: "7px 12px", color: teamId ? "#FF1493" : "#64748B", background: "white", cursor: "pointer" }}>
+            <option value="">All Teams</option>
+            {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
           <input type="text" placeholder="Search employee or number…" value={search}
             onChange={e => handleSearch(e.target.value)}
             className="flex-1 min-w-48 text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent" />

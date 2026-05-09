@@ -4,7 +4,7 @@ import Layout from "../components/Layout";
 import StatCard from "../components/StatCard";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
-import { useLeads } from "../api/hooks";
+import { useLeads, useTeams } from "../api/hooks";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatNumber, formatDateShort } from "../lib/utils";
@@ -21,12 +21,15 @@ export default function Leads() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [source, setSource] = useState<Source>("all");
+  const [teamId, setTeamId] = useState<number | undefined>(undefined);
 
-  const params = { ...dates, page, limit: PAGE_SIZE, source, ...(search && { search }) };
+  const { data: teamsData } = useTeams();
+  const params = { ...dates, page, limit: PAGE_SIZE, source, ...(search && { search }), ...(teamId ? { team_id: teamId } : {}) };
   const { data, isLoading } = useLeads(params);
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1;
 
   function handleSearch(v: string) { setSearch(v); setPage(1); }
+  function handleTeam(v: string) { setTeamId(v ? Number(v) : undefined); setPage(1); }
 
   const sum = data?.summary;
 

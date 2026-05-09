@@ -33,9 +33,12 @@ async def leaderboard(
     sort_by: str = Query(default="calls"),
     productive_threshold: int = Query(default=60),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
+    team_filter = "AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = %d AND agent_name IS NOT NULL)" % team_id if team_id else ""
+    team_filter = f"AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = {team_id} AND agent_name IS NOT NULL)" if team_id else ""
     valid_sorts = {"calls", "talk_time", "connect_rate", "productive", "unique_leads"}
     order = sort_by if sort_by in valid_sorts else "calls"
     t     = _source_table(source)
@@ -62,6 +65,7 @@ async def leaderboard(
           AND {_blacklist(source)}
           AND ($4::text IS NULL OR LOWER(agent_name) LIKE '%' || LOWER($4) || '%')
           {campaign_filter}
+          {team_filter}
         GROUP BY agent_name
         ORDER BY {order} DESC
     """
@@ -80,6 +84,7 @@ async def employee_profile(
     dates: DateRange = Depends(),
     productive_threshold: int = Query(default=60),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
@@ -120,6 +125,7 @@ async def employee_activity(
     agent_number: str,
     dates: DateRange = Depends(),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
@@ -148,6 +154,7 @@ async def employee_calls(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, le=100),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):

@@ -3,7 +3,7 @@ import { Users, TrendingUp, Phone, Star, Download, PhoneIncoming, PhoneOutgoing,
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
-import { useEmployees } from "../api/hooks";
+import { useEmployees, useTeams } from "../api/hooks";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatNumber, pct } from "../lib/utils";
@@ -76,6 +76,7 @@ export default function Employees() {
   const [source, setSource] = useState<Source>("all");
   const [tab, setTab] = useState<Tab>("Leaderboard");
   const [showFilters, setShowFilters] = useState(false);
+  const [teamId, setTeamId] = useState<number | undefined>(undefined);
   const [sortKey, setSortKey] = useState<SortKey>("calls");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
@@ -88,7 +89,8 @@ export default function Employees() {
   const [minProductive, setMinProductive] = useState("");
   const [maxProductive, setMaxProductive] = useState("");
 
-  const { data, isLoading } = useEmployees(dates, source);
+  const { data: teamsData } = useTeams();
+  const { data, isLoading } = useEmployees(dates, source, teamId);
   const agents = useMemo(() => (data ?? []).filter(e => e.agent_name), [data]);
 
   const filtered = useMemo(() => {
@@ -119,6 +121,7 @@ export default function Employees() {
   const resetFilters = () => {
     setMinCalls(""); setMaxCalls(""); setMinTalkTime(""); setMaxTalkTime("");
     setMinConnectRate(""); setMaxConnectRate(""); setMinProductive(""); setMaxProductive("");
+    setTeamId(undefined);
     setSearch("");
   };
 
@@ -165,6 +168,12 @@ export default function Employees() {
                 boxShadow: source === opt.value ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{opt.label}</button>
             ))}
           </div>
+          {/* Team Filter */}
+          <select value={teamId ?? ""} onChange={e => setTeamId(e.target.value ? Number(e.target.value) : undefined)}
+            style={{ fontSize: 12, border: "1px solid #E2E8F0", borderRadius: 8, padding: "6px 12px", color: teamId ? "#FF1493" : "#64748B", background: "white", cursor: "pointer", fontWeight: 500 }}>
+            <option value="">All Teams</option>
+            {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
           <button onClick={() => setShowFilters(f => !f)}
             style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8,
               border: `1px solid ${showFilters ? "#FF1493" : "#E2E8F0"}`,
