@@ -12,6 +12,7 @@ import { useSummary, useComparison, useDailyActivity, useTopPerformers, useTeams
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatNumber, pct, connectRateColor } from "../lib/utils";
+import { useTheme } from "../lib/useTheme";
 import ActivityBoard from "./ActivityBoard";
 
 const SOURCE_OPTIONS: { value: Source; label: string; color: string }[] = [
@@ -118,6 +119,10 @@ function Card({ title, sub, children }: { title: string; sub?: string; children:
 
 
 function SourceBreakdownCard({ dates, timeParams, teamId }: { dates: any; timeParams: any; teamId?: number }) {
+  const { dark } = useTheme();
+  const cardBg = dark ? "#2D3142" : "white";
+  const subtleBg = dark ? "#353B52" : "#F8FAFC";
+  const borderCol = dark ? "#3D4461" : "#E2E8F0";
   const sf = useCallDistribution(dates, "smartflo", timeParams, teamId);
   const cy = useCallDistribution(dates, "callyzer", timeParams, teamId);
 
@@ -149,7 +154,7 @@ function SourceBreakdownCard({ dates, timeParams, teamId }: { dates: any; timePa
     <div style={{ background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}>
       {/* Header */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", borderBottom: "1.5px solid #E2E8F0" }}>
-        <div style={{ padding: "12px 16px", background: "#FAFAFA" }}>
+        <div style={{ padding: "12px 16px", background: subtleBg }}>
           <p style={{ fontSize: 11, fontWeight: 600, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.08em", margin: 0 }}>Metric</p>
         </div>
         {sources.map(s => (
@@ -161,8 +166,8 @@ function SourceBreakdownCard({ dates, timeParams, teamId }: { dates: any; timePa
       {/* Rows */}
       {metrics.map((m, i) => (
         <div key={m.key} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr",
-          background: i % 2 === 0 ? "white" : "#FAFAFA",
-          borderBottom: i < metrics.length - 1 ? "1px solid #F1F5F9" : "none" }}>
+          background: i % 2 === 0 ? cardBg : subtleBg,
+          borderBottom: i < metrics.length - 1 ? `1px solid ${borderCol}` : "none" }}>
           <div style={{ padding: "9px 16px", display: "flex", alignItems: "center" }}>
             <p style={{ fontSize: 12, color: "#64748B", margin: 0, fontWeight: 500 }}>{m.label}</p>
           </div>
@@ -226,6 +231,10 @@ function SourcePieChart({ dates, timeParams, teamId }: { dates: any; timeParams:
 
 export default function Dashboard() {
   const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
+  const { dark } = useTheme();
+  const cardBg = dark ? "#2D3142" : "white";
+  const subtleBg = dark ? "#353B52" : "#F8FAFC";
+  const borderCol = dark ? "#3D4461" : "#E2E8F0";
   const [source, setSource] = useState<Source>("all");
   const [fromTime, setFromTime] = useState("");
   const [toTime, setToTime] = useState("");
@@ -284,7 +293,7 @@ export default function Dashboard() {
       </div>
 
       {/* Controls Row */}
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+      <div className="dash-controls" style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
         <SourceToggle source={source} onChange={setSource} />
         <div style={{ display: "flex", alignItems: "center", gap: 4, background: "#F3F4F6", borderRadius: 8, padding: 4 }}>
           {TIME_PRESETS.map(tp => (
@@ -296,10 +305,10 @@ export default function Dashboard() {
               {tp.label}
             </button>
           ))}
-          <input type="time" value={fromTime} onChange={e => { setFromTime(e.target.value); setTimePreset("Custom"); }}
+          <input className="time-pickers" type="time" value={fromTime} onChange={e => { setFromTime(e.target.value); setTimePreset("Custom"); }}
             style={{ fontSize: 11, border: "1px solid #E5E7EB", borderRadius: 6, padding: "3px 6px", color: "#374151", background: "white", marginLeft: 4 }} />
-          <span style={{ fontSize: 11, color: "#9CA3AF" }}>–</span>
-          <input type="time" value={toTime} onChange={e => { setToTime(e.target.value); setTimePreset("Custom"); }}
+          <span className="time-pickers" style={{ fontSize: 11, color: "#9CA3AF" }}>–</span>
+          <input className="time-pickers" type="time" value={toTime} onChange={e => { setToTime(e.target.value); setTimePreset("Custom"); }}
             style={{ fontSize: 11, border: "1px solid #E5E7EB", borderRadius: 6, padding: "3px 6px", color: "#374151", background: "white" }} />
         </div>
         <select value={teamId ?? ""} onChange={e => setTeamId(e.target.value ? Number(e.target.value) : undefined)}
@@ -332,7 +341,7 @@ export default function Dashboard() {
           {source === "all" && (
             <div style={{ marginBottom: 24 }}>
               {distribution.isLoading ? null : d && (
-                <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: 16 }}>
+                <div className="breakdown-grid" style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: 16 }}>
                   <div style={{ background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0", padding: "16px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}>
                     <p style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#94A3B8", margin: "0 0 8px" }}>Call Breakdown</p>
                     <SourcePieChart dates={dates} timeParams={timeParams} teamId={teamId} />
@@ -350,13 +359,13 @@ export default function Dashboard() {
               <p style={{ fontSize: 11, color: "#94A3B8", marginTop: 2 }}>Filters applied · Auto-refreshes every 10 min</p>
             </div>
             {comparison.isLoading ? <Spinner /> : c && (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
+              <div className="period-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
                 {[
                   { label: "Today",     period: c.today,     date: c.today.period.from,    headerBg: "#1E293B", headerText: "white",   dateColor: "rgba(255,255,255,0.5)", isToday: true },
-                  { label: "Yesterday", period: c.yesterday, date: c.yesterday.period.from, headerBg: "#F8FAFC", headerText: "#334155", dateColor: "#94A3B8", isToday: false },
-                  { label: "Last Week", period: c.last_week, date: c.last_week.period.from + " – " + c.last_week.period.to, headerBg: "#F1F5F9", headerText: "#64748B", dateColor: "#94A3B8", isToday: false },
+                  { label: "Yesterday", period: c.yesterday, date: c.yesterday.period.from, headerBg: subtleBg, headerText: dark ? "#E2E8F0" : "#334155", dateColor: "#94A3B8", isToday: false },
+                  { label: "Last Week", period: c.last_week, date: c.last_week.period.from + " – " + c.last_week.period.to, headerBg: subtleBg, headerText: dark ? "#94A3B8" : "#64748B", dateColor: "#94A3B8", isToday: false },
                 ].map((col) => (
-                  <div key={col.label} style={{ background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
+                  <div key={col.label} style={{ background: cardBg, borderRadius: 12, border: `1.5px solid ${borderCol}`, overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
                     <div style={{ padding: "14px 18px", background: col.headerBg, borderBottom: "1.5px solid #E2E8F0" }}>
                       <p style={{ fontSize: 13, fontWeight: 700, color: col.headerText, margin: 0 }}>{col.label}</p>
                       <p style={{ fontSize: 11, color: col.dateColor, marginTop: 2 }}>{col.date}</p>
@@ -368,7 +377,7 @@ export default function Dashboard() {
                       return (
                         <div key={row.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
                           padding: "9px 18px", borderBottom: i < COMP_ROWS.length - 1 ? "1px solid #F8FAFC" : "none",
-                          background: i % 2 === 0 ? "white" : "#FAFAFA" }}>
+                          background: i % 2 === 0 ? cardBg : subtleBg }}>
                           <p style={{ fontSize: 12, color: "#64748B", margin: 0 }}>{row.label}</p>
                           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                             <p style={{ fontSize: 13, fontWeight: col.isToday ? 700 : 500, color: col.isToday ? "#0F172A" : "#94A3B8", margin: 0 }}>{fmtVal(val, row.fmt)}</p>
@@ -385,7 +394,7 @@ export default function Dashboard() {
 
                     {/* KPI Cards */}
           {summary.isLoading ? <Spinner /> : s && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 16 }}>
+            <div className="kpi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 16 }}>
               {[
                 { label: "Total Calls",   value: formatNumber(s.total_calls),          icon: Phone,      color: "#6366F1" },
                 { label: "Active Agents", value: formatNumber(s.active_agents),         icon: Users,      color: "#10B981" },
@@ -407,7 +416,7 @@ export default function Dashboard() {
 
           {/* Inbound / Outbound / Outcomes */}
           {s && (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
+            <div className="ioo-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
               <div style={{ background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0", padding: "16px 20px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
                   <PhoneIncoming size={13} color="#3B82F6" />

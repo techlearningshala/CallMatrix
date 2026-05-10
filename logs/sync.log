@@ -3857,3 +3857,39 @@ For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/St
 2026-05-10 11:10:01,909 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-10+16%3A20%3A01&to_date=2026-05-10+16%3A40%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
 2026-05-10 11:10:01,910 INFO client page=1 fetched=0 total=0
 2026-05-10 11:10:01,910 INFO __main__ no records in window, exiting
+2026-05-10 11:20:02,315 INFO __main__ using permanent api key
+2026-05-10 11:20:02,315 INFO __main__ fetching records (window=20 min)
+2026-05-10 11:20:02,316 INFO client fetching 2026-05-10 16:30:02 -> 2026-05-10 16:50:02
+2026-05-10 11:20:02,860 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-10+16%3A30%3A02&to_date=2026-05-10+16%3A50%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-10 11:20:02,860 INFO client page=1 fetched=0 total=0
+2026-05-10 11:20:02,861 INFO __main__ no records in window, exiting
+2026-05-10 11:30:02,557 INFO __main__ using permanent api key
+2026-05-10 11:30:02,557 INFO __main__ fetching records (window=20 min)
+2026-05-10 11:30:02,557 INFO client fetching 2026-05-10 16:40:02 -> 2026-05-10 17:00:02
+2026-05-10 11:30:03,178 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-10+16%3A40%3A02&to_date=2026-05-10+17%3A00%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-10 11:30:03,179 INFO client page=1 fetched=0 total=0
+2026-05-10 11:30:03,179 INFO __main__ no records in window, exiting
+2026-05-10 11:40:01,703 INFO __main__ using permanent api key
+2026-05-10 11:40:01,703 INFO __main__ fetching records (window=20 min)
+2026-05-10 11:40:01,703 INFO client fetching 2026-05-10 16:50:01 -> 2026-05-10 17:10:01
+2026-05-10 11:40:02,496 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-10+16%3A50%3A01&to_date=2026-05-10+17%3A10%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-10 11:40:02,497 INFO client page=1 fetched=0 total=0
+2026-05-10 11:40:02,509 INFO __main__ no records in window, exiting
+2026-05-10 11:50:01,930 INFO __main__ using permanent api key
+2026-05-10 11:50:01,930 INFO __main__ fetching records (window=20 min)
+2026-05-10 11:50:01,930 INFO client fetching 2026-05-10 17:00:01 -> 2026-05-10 17:20:01
+2026-05-10 11:50:02,386 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-10+17%3A00%3A01&to_date=2026-05-10+17%3A20%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-10 11:50:02,386 INFO client page=1 fetched=0 total=0
+2026-05-10 11:50:02,386 INFO __main__ no records in window, exiting
+2026-05-10 12:00:01,606 INFO __main__ using permanent api key
+2026-05-10 12:00:01,606 INFO __main__ fetching records (window=20 min)
+2026-05-10 12:00:01,607 INFO client fetching 2026-05-10 17:10:01 -> 2026-05-10 17:30:01
+2026-05-10 12:00:02,196 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-10+17%3A10%3A01&to_date=2026-05-10+17%3A30%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-10 12:00:02,197 INFO client page=1 fetched=0 total=0
+2026-05-10 12:00:02,197 INFO __main__ no records in window, exiting
+2026-05-10 12:10:01,529 INFO __main__ using permanent api key
+2026-05-10 12:10:01,529 INFO __main__ fetching records (window=20 min)
+2026-05-10 12:10:01,529 INFO client fetching 2026-05-10 17:20:01 -> 2026-05-10 17:40:01
+2026-05-10 12:10:01,982 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-10+17%3A20%3A01&to_date=2026-05-10+17%3A40%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-10 12:10:01,982 INFO client page=1 fetched=0 total=0
+2026-05-10 12:10:01,990 INFO __main__ no records in window, exiting

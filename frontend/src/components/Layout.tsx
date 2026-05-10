@@ -1,9 +1,11 @@
 import { useState } from "react";
 import Sidebar from "./Sidebar";
 import { Menu } from "lucide-react";
+import { useTheme } from "../lib/useTheme";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { dark } = useTheme();
   return (
     <div className="min-h-screen bg-canvas">
       {/* Mobile overlay */}
@@ -23,7 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {/* Main content */}
       <div className="lg:ml-56 flex flex-col min-h-screen">
         {/* Mobile top bar */}
-        <div className="lg:hidden flex items-center gap-3 px-4 py-3 bg-white border-b border-line sticky top-0 z-10">
+        <div className="lg:hidden flex items-center gap-3 px-4 py-3 border-b border-line sticky top-0 z-10" style={{ background: dark ? "#1A1D27" : "white" }}>
           <button onClick={() => setOpen(true)} className="text-muted p-1">
             <Menu size={22} />
           </button>

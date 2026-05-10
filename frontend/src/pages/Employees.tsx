@@ -224,7 +224,7 @@ export default function Employees() {
       {isLoading ? <Spinner /> : (
         <>
           {/* KPI Cards */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 12, marginBottom: 12 }}>
+          <div className="kpi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 12, marginBottom: 12 }}>
             {([
               { label: "Total Counsellors", value: agents.length,            icon: Users,      color: "#6366F1" },
               { label: "Avg Connect Rate",  value: pct(avgRate),             icon: TrendingUp, color: "#10B981" },
@@ -245,7 +245,7 @@ export default function Employees() {
           </div>
 
           {/* Inbound / Outbound / Outcomes */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
+          <div className="ioo-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
             <div style={card}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
                 <div style={{ width: 28, height: 28, borderRadius: 7, background: "#EFF6FF", display: "flex", alignItems: "center", justifyContent: "center" }}>
