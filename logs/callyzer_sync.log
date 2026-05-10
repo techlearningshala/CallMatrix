@@ -3214,3 +3214,21 @@ connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection re
 2026-05-10 10:50:01,556 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
 2026-05-10 10:50:01,556 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
 2026-05-10 10:50:01,557 INFO __main__ no records in window, exiting
+2026-05-10 11:00:01,986 INFO __main__ === Callyzer live sync started ===
+2026-05-10 11:00:01,986 INFO __main__ window: 2026-05-10 16:10:01 -> 2026-05-10 16:30:01
+2026-05-10 11:00:01,986 INFO callyzer_client callyzer: fetching 2026-05-10 16:10:01 -> 2026-05-10 16:30:01 (unix: 1778409601 -> 1778410801)
+2026-05-10 11:00:02,422 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-10 11:00:02,423 INFO callyzer_client callyzer: page=1 fetched=1 total=1/1
+2026-05-10 11:00:02,424 INFO __main__ transforming 1 records
+2026-05-10 11:00:02,450 INFO __main__ upserting to database
+2026-05-10 11:00:02,639 INFO callyzer_db callyzer: upserted 1 records
+2026-05-10 11:00:02,640 INFO __main__ === done ===
+2026-05-10 11:10:01,388 INFO __main__ === Callyzer live sync started ===
+2026-05-10 11:10:01,389 INFO __main__ window: 2026-05-10 16:20:01 -> 2026-05-10 16:40:01
+2026-05-10 11:10:01,389 INFO callyzer_client callyzer: fetching 2026-05-10 16:20:01 -> 2026-05-10 16:40:01 (unix: 1778410201 -> 1778411401)
+2026-05-10 11:10:01,646 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-10 11:10:01,647 INFO callyzer_client callyzer: page=1 fetched=1 total=1/1
+2026-05-10 11:10:01,647 INFO __main__ transforming 1 records
+2026-05-10 11:10:01,650 INFO __main__ upserting to database
+2026-05-10 11:10:01,676 INFO callyzer_db callyzer: upserted 1 records
+2026-05-10 11:10:01,677 INFO __main__ === done ===

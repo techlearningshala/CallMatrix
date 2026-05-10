@@ -3842,3 +3842,18 @@ For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/St
 2026-05-10 10:50:01,733 INFO __main__ upserting to database
 2026-05-10 10:50:01,770 INFO db upserted 4 records (0 dupes removed)
 2026-05-10 10:50:01,771 INFO __main__ done
+2026-05-10 11:00:02,505 INFO __main__ using permanent api key
+2026-05-10 11:00:02,505 INFO __main__ fetching records (window=20 min)
+2026-05-10 11:00:02,505 INFO client fetching 2026-05-10 16:10:02 -> 2026-05-10 16:30:02
+2026-05-10 11:00:03,055 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-10+16%3A10%3A02&to_date=2026-05-10+16%3A30%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-10 11:00:03,056 INFO client page=1 fetched=3 total=3
+2026-05-10 11:00:03,056 INFO __main__ transforming 3 records
+2026-05-10 11:00:03,058 INFO __main__ upserting to database
+2026-05-10 11:00:03,087 INFO db upserted 3 records (0 dupes removed)
+2026-05-10 11:00:03,087 INFO __main__ done
+2026-05-10 11:10:01,373 INFO __main__ using permanent api key
+2026-05-10 11:10:01,373 INFO __main__ fetching records (window=20 min)
+2026-05-10 11:10:01,373 INFO client fetching 2026-05-10 16:20:01 -> 2026-05-10 16:40:01
+2026-05-10 11:10:01,909 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-10+16%3A20%3A01&to_date=2026-05-10+16%3A40%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-10 11:10:01,910 INFO client page=1 fetched=0 total=0
+2026-05-10 11:10:01,910 INFO __main__ no records in window, exiting

@@ -46,11 +46,13 @@ async def summary(
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     from_time: Optional[str] = Query(default=None, description="HH:MM start time"),
     to_time: Optional[str] = Query(default=None, description="HH:MM end time"),
+    team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t = _source_table(source)
     tf = _time_filter(from_time, to_time)
+    teamf = _team_filter(team_id)
     row = await pool.fetchrow(
         f"""
         SELECT
@@ -72,6 +74,7 @@ async def summary(
         WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_blacklist(source)}
           {tf}
+          {teamf}
         """,
         dates.from_date, dates.to_date, productive_threshold,
     )
