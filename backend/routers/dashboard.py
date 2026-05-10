@@ -33,6 +33,11 @@ def _time_filter(from_time: Optional[str], to_time: Optional[str]) -> str:
         return f"AND {_IST_TIME} BETWEEN '{from_time}' AND '{to_time}'"
     return ""
 
+def _team_filter(team_id) -> str:
+    if team_id:
+        return f"AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = {team_id} AND agent_name IS NOT NULL)"
+    return ""
+
 
 @router.get("/summary")
 async def summary(
@@ -78,10 +83,12 @@ async def comparison(
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     from_time: Optional[str] = Query(default=None),
     to_time: Optional[str] = Query(default=None),
+    team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t               = _source_table(source)
+    teamf           = _team_filter(team_id)
     today           = date.today()
     yesterday       = today - timedelta(days=1)
     last_week_start = today - timedelta(days=today.weekday() + 7)
@@ -114,6 +121,7 @@ async def comparison(
             WHERE {_IST_DATE} BETWEEN $1 AND $2
               AND {_blacklist(source)}
               {tf}
+              {teamf}
             """,
             from_d, to_d,
         )
@@ -131,11 +139,13 @@ async def daily_activity(
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     from_time: Optional[str] = Query(default=None),
     to_time: Optional[str] = Query(default=None),
+    team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t  = _source_table(source)
     tf = _time_filter(from_time, to_time)
+    teamf = _team_filter(team_id)
     rows = await pool.fetch(
         f"""
         SELECT
@@ -146,6 +156,7 @@ async def daily_activity(
         WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_blacklist(source)}
           {tf}
+          {teamf}
         GROUP BY day
         ORDER BY day
         """,
@@ -162,11 +173,13 @@ async def top_performers(
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     from_time: Optional[str] = Query(default=None),
     to_time: Optional[str] = Query(default=None),
+    team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t  = _source_table(source)
     tf = _time_filter(from_time, to_time)
+    teamf = _team_filter(team_id)
     rows = await pool.fetch(
         f"""
         SELECT
@@ -186,6 +199,7 @@ async def top_performers(
         WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_blacklist(source)}
           {tf}
+          {teamf}
         GROUP BY agent_name
         ORDER BY calls DESC
         LIMIT $4
@@ -226,3 +240,83 @@ async def teams_summary(
         dates.from_date, dates.to_date,
     )
     return [dict(r) for r in rows]
+
+
+@router.get("/hourly-activity")
+async def hourly_activity(
+    dates: DateRange = Depends(),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    from_time: Optional[str] = Query(default=None),
+    to_time: Optional[str] = Query(default=None),
+    team_id: Optional[int] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    t  = _source_table(source)
+    tf = _time_filter(from_time, to_time)
+    teamf = _team_filter(team_id)
+    rows = await pool.fetch(
+        f"""
+        SELECT
+            EXTRACT(HOUR FROM (start_time AT TIME ZONE 'Asia/Kolkata'))::int AS hour,
+            COUNT(*) FILTER (WHERE direction = 'outbound')    AS outgoing,
+            COUNT(*) FILTER (WHERE direction = 'inbound')     AS incoming,
+            COUNT(*) FILTER (WHERE status = 'connected')      AS connected,
+            COALESCE(SUM(talk_time), 0)                        AS talk_time
+        FROM {t}
+        WHERE {_IST_DATE} BETWEEN $1 AND $2
+          AND {_blacklist(source)}
+          {tf}
+          {teamf}
+        GROUP BY hour
+        ORDER BY hour
+        """,
+        dates.from_date, dates.to_date,
+    )
+    # Fill missing hours with zeros
+    data = {r["hour"]: dict(r) for r in rows}
+    result = []
+    for h in range(24):
+        if h in data:
+            result.append(data[h])
+        else:
+            result.append({"hour": h, "outgoing": 0, "incoming": 0, "connected": 0, "talk_time": 0})
+    return result
+
+
+@router.get("/call-distribution")
+async def call_distribution(
+    dates: DateRange = Depends(),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    from_time: Optional[str] = Query(default=None),
+    to_time: Optional[str] = Query(default=None),
+    team_id: Optional[int] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    t  = _source_table(source)
+    tf = _time_filter(from_time, to_time)
+    teamf = _team_filter(team_id)
+    row = await pool.fetchrow(
+        f"""
+        SELECT
+            COUNT(*) FILTER (WHERE direction = 'inbound')                         AS incoming,
+            COUNT(*) FILTER (WHERE direction = 'outbound')                        AS outgoing,
+            COUNT(*) FILTER (WHERE status = 'missed')                             AS missed,
+            COUNT(*) FILTER (WHERE status = 'connected')                          AS connected,
+            COUNT(*)                                                                AS total,
+            COALESCE(SUM(call_duration), 0)                                        AS total_duration,
+            COALESCE(SUM(call_duration) FILTER (WHERE direction='inbound'), 0)   AS incoming_duration,
+            COALESCE(SUM(call_duration) FILTER (WHERE direction='outbound'), 0)  AS outgoing_duration,
+            COUNT(DISTINCT client_number)                                           AS unique_clients,
+            COUNT(DISTINCT agent_name)                                              AS active_employees,
+            ROUND(COUNT(*) FILTER (WHERE status='connected') * 100.0 / NULLIF(COUNT(*),0), 1) AS connect_rate
+        FROM {t}
+        WHERE {_IST_DATE} BETWEEN $1 AND $2
+          AND {_blacklist(source)}
+          {tf}
+          {teamf}
+        """,
+        dates.from_date, dates.to_date,
+    )
+    return dict(row)

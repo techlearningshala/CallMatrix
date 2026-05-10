@@ -59,7 +59,9 @@ async def leaderboard(
             ROUND(AVG(call_duration) FILTER (WHERE status = 'connected')) AS avg_duration,
             COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
             COUNT(DISTINCT client_number) AS unique_leads,
-            COUNT(DISTINCT start_time::date) AS active_days
+            COUNT(DISTINCT start_time::date) AS active_days,
+            MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
+            MAX(start_time AT TIME ZONE 'Asia/Kolkata') AS last_call
         FROM {t}
         WHERE start_time::date BETWEEN $1 AND $2
           AND {_blacklist(source)}
@@ -103,7 +105,9 @@ async def employee_profile(
             ROUND(AVG(call_duration) FILTER (WHERE status = 'connected')) AS avg_duration,
             COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
             COUNT(DISTINCT client_number) AS unique_leads,
-            COUNT(DISTINCT start_time::date) AS active_days
+            COUNT(DISTINCT start_time::date) AS active_days,
+            MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
+            MAX(start_time AT TIME ZONE 'Asia/Kolkata') AS last_call
         FROM {t}
         WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
           AND start_time::date BETWEEN $2 AND $4
