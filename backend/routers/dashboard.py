@@ -94,7 +94,8 @@ async def comparison(
     _user: dict = Depends(auth.get_current_user),
 ):
     t               = _source_table(source)
-    teamf           = _team_filter(team_id)
+    agent_names = await permissions.get_visible_agent_names(_user, pool)
+    teamf = permissions.build_hierarchy_filter(agent_names, team_id)
     today           = date.today()
     yesterday       = today - timedelta(days=1)
     last_week_start = today - timedelta(days=today.weekday() + 7)

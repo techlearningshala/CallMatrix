@@ -169,3 +169,12 @@ export const useHourlyActivity = (dates: DateParams, source: Source = "all", tim
 
 export const useCallDistribution = (dates: DateParams, source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number) =>
   useQuery({ queryKey: ["call-distribution", dates, source, timeParams, teamId], queryFn: () => get<any>("/dashboard/call-distribution", { ...dates, source, ...timeParams, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string>) });
+
+export interface PagePermission { view: boolean; export: boolean; edit: boolean; }
+export interface Permissions { [page: string]: PagePermission; }
+
+export const usePermissions = () =>
+  useQuery({ queryKey: ["permissions"], queryFn: () => get<Permissions>("/users/permissions"), staleTime: 5 * 60 * 1000 });
+
+export const useAllPermissions = () =>
+  useQuery({ queryKey: ["permissions-all"], queryFn: () => get<any>("/users/permissions/all"), staleTime: 5 * 60 * 1000 });

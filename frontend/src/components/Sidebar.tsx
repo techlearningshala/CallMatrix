@@ -4,20 +4,26 @@ import {
   UsersRound, Settings, LogOut, X, Moon, Sun,
 } from "lucide-react";
 import { useAuth } from "../lib/auth";
+import { usePermissions } from "../api/hooks";
 import { useTheme } from "../lib/useTheme";
 
 const ALL_LINKS = [
-  { to: "/",          icon: LayoutDashboard, label: "Dashboard",  minRole: 4 },
-  { to: "/employees", icon: Users,           label: "Employees",  minRole: 4 },
-  { to: "/calls",     icon: PhoneCall,       label: "Call Log",   minRole: 4 },
-  { to: "/leads",     icon: BookUser,        label: "Leads",      minRole: 4 },
-  { to: "/teams",     icon: UsersRound,      label: "Teams",      minRole: 1 },
-  { to: "/settings",  icon: Settings,        label: "Settings",   minRole: 1 },
+  { to: "/",          icon: LayoutDashboard, label: "Dashboard",  minRole: 4, permKey: "dashboard" },
+  { to: "/employees", icon: Users,           label: "Employees",  minRole: 4, permKey: "employees" },
+  { to: "/calls",     icon: PhoneCall,       label: "Call Log",   minRole: 4, permKey: "calls" },
+  { to: "/leads",     icon: BookUser,        label: "Leads",      minRole: 4, permKey: "leads" },
+  { to: "/teams",     icon: UsersRound,      label: "Teams",      minRole: 1, permKey: "teams" },
+  { to: "/settings",  icon: Settings,        label: "Settings",   minRole: 1, permKey: "settings" },
 ];
 
 export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const { user, logout } = useAuth();
-  const links = ALL_LINKS.filter(l => (user?.role_level ?? 4) <= l.minRole);
+  const { data: perms } = usePermissions();
+  const links = ALL_LINKS.filter(l => {
+    if ((user?.role_level ?? 4) > l.minRole) return false;
+    if (perms && l.permKey && !perms[l.permKey]?.view) return false;
+    return true;
+  });
   const { dark, toggle } = useTheme();
   const sidebarBg = dark ? "#1A1D27" : "white";
   const borderColor = dark ? "#2A2D3E" : "";

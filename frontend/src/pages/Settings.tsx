@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Trash2, Plus, Target, ShieldOff, Users, Key, Pencil, Eye, EyeOff } from "lucide-react";
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
-import { useTargets, useSetTarget, useBlacklist, useAddBlacklist, useRemoveBlacklist, useTeams } from "../api/hooks";
+import { useTargets, useSetTarget, useBlacklist, useAddBlacklist, useRemoveBlacklist, useTeams, useAllPermissions } from "../api/hooks";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { get, post, del } from "../api/client";
 import { formatDate } from "../lib/utils";
@@ -202,6 +202,7 @@ export default function Settings() {
   const addBl     = useAddBlacklist();
   const removeBl  = useRemoveBlacklist();
   const { data: roles } = useRoles();
+  const { data: allPerms, refetch: refetchPerms } = useAllPermissions();
   const { data: users, isLoading: usersLoading } = useUsers();
   const { data: teams } = useTeams();
   const deleteUser = useDeleteUser();
@@ -423,45 +424,75 @@ export default function Settings() {
       )}
       {/* PERMISSIONS TAB */}
       {activeTab === "permissions" && (
-        <div style={{ maxWidth: 700 }}>
-          <div style={{ background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
-            <div style={{ padding: "14px 20px", borderBottom: "1.5px solid #E2E8F0", background: "#FAFAFA" }}>
-              <p style={{ fontSize: 13, fontWeight: 700, color: "#0F172A", margin: 0 }}>Role Permissions Matrix</p>
-              <p style={{ fontSize: 11, color: "#94A3B8", marginTop: 2 }}>What each role can see and do</p>
+        <div>
+          <div style={{ background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", marginBottom: 16 }}>
+            <div style={{ padding: "14px 20px", borderBottom: "1.5px solid #E2E8F0", background: "#FAFAFA", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <p style={{ fontSize: 13, fontWeight: 700, color: "#0F172A", margin: 0 }}>Role Permissions Matrix</p>
+                <p style={{ fontSize: 11, color: "#94A3B8", marginTop: 2 }}>Click checkboxes to toggle permissions per role</p>
+              </div>
             </div>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-              <thead>
-                <tr style={{ borderBottom: "1.5px solid #E2E8F0", background: "#F8FAFC" }}>
-                  {["Feature", "Super Admin", "Manager", "Team Lead", "Agent"].map(h => (
-                    <th key={h} style={{ padding: "10px 16px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", color: "#94A3B8", textAlign: "left" }}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { feature: "Dashboard", sa: "All teams", mg: "Own team only", tl: "Own team only", ag: "Own calls" },
-                  { feature: "Employees", sa: "All agents", mg: "Own team", tl: "Own team", ag: "Self only" },
-                  { feature: "Call Log",  sa: "All calls",  mg: "Own team", tl: "Own team", ag: "Own calls" },
-                  { feature: "Leads",     sa: "All leads",  mg: "Own team", tl: "Own team", ag: "Own leads" },
-                  { feature: "Teams",     sa: "Full CRUD",  mg: "View only", tl: "View only", ag: "No access" },
-                  { feature: "Settings",  sa: "Full access", mg: "Targets only", tl: "No access", ag: "No access" },
-                  { feature: "User Mgmt", sa: "Full CRUD",  mg: "No access", tl: "No access", ag: "No access" },
-                ].map((row, i) => (
-                  <tr key={row.feature} style={{ borderBottom: "1px solid #F8FAFC", background: i % 2 === 0 ? "white" : "#FAFAFA" }}>
-                    <td style={{ padding: "10px 16px", fontWeight: 600, color: "#0F172A" }}>{row.feature}</td>
-                    <td style={{ padding: "10px 16px", color: "#7C3AED", fontSize: 12 }}>{row.sa}</td>
-                    <td style={{ padding: "10px 16px", color: "#0EA5E9", fontSize: 12 }}>{row.mg}</td>
-                    <td style={{ padding: "10px 16px", color: "#F59E0B", fontSize: 12 }}>{row.tl}</td>
-                    <td style={{ padding: "10px 16px", color: "#64748B", fontSize: 12 }}>{row.ag}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {allPerms && (
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                  <thead>
+                    <tr style={{ borderBottom: "1.5px solid #E2E8F0", background: "#F8FAFC" }}>
+                      <th style={{ padding: "10px 16px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", color: "#94A3B8", textAlign: "left", width: 120 }}>Page</th>
+                      <th style={{ padding: "10px 16px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", color: "#94A3B8", textAlign: "left", width: 80 }}>Action</th>
+                      {Object.entries(allPerms).map(([role, data]: [string, any]) => (
+                        <th key={role} style={{ padding: "10px 16px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", textAlign: "center", whiteSpace: "nowrap",
+                          color: data.level === 1 ? "#7C3AED" : data.level === 2 ? "#0EA5E9" : data.level === 3 ? "#F59E0B" : "#64748B" }}>
+                          {role}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {["dashboard", "employees", "calls", "leads", "teams", "settings"].map((page, pi) => (
+                      <>
+                        {["view", "export", "edit"].map((action, ai) => (
+                          <tr key={`${page}-${action}`} style={{ borderBottom: ai === 2 ? "1.5px solid #E2E8F0" : "1px solid #F8FAFC", background: pi % 2 === 0 ? "white" : "#FAFAFA" }}>
+                            {ai === 0 && (
+                              <td rowSpan={3} style={{ padding: "8px 16px", fontWeight: 700, color: "#0F172A", textTransform: "capitalize", borderRight: "1px solid #E2E8F0", verticalAlign: "middle" }}>
+                                {page === "calls" ? "Call Log" : page.charAt(0).toUpperCase() + page.slice(1)}
+                              </td>
+                            )}
+                            <td style={{ padding: "6px 16px", color: "#64748B", fontSize: 12, textTransform: "capitalize" }}>{action}</td>
+                            {Object.entries(allPerms).map(([role, data]: [string, any]) => {
+                              const perm = data.pages[page];
+                              const checked = perm?.[action] ?? false;
+                              const isAdmin = data.level === 1;
+                              return (
+                                <td key={role} style={{ padding: "6px 16px", textAlign: "center" }}>
+                                  <input type="checkbox" checked={checked} disabled={isAdmin}
+                                    onChange={async (e) => {
+                                      const API = import.meta.env.VITE_API_URL ?? "http://72.61.251.36:8001";
+                                      const token = localStorage.getItem("cm_token");
+                                      const newPerm = { ...perm, [action]: e.target.checked };
+                                      await fetch(`${API}/users/permissions/${data.role_id}/${page}`, {
+                                        method: "PUT",
+                                        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+                                        body: JSON.stringify({ view: newPerm.view, export: newPerm.export, edit: newPerm.edit })
+                                      });
+                                      refetchPerms();
+                                    }}
+                                    style={{ width: 16, height: 16, cursor: isAdmin ? "default" : "pointer", accentColor: "#FF1493" }}
+                                  />
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-          <div style={{ background: "#FFF0F7", borderRadius: 12, border: "1px solid #FFB3DE", padding: 16, marginTop: 16 }}>
+          <div style={{ background: "#FFF0F7", borderRadius: 12, border: "1px solid #FFB3DE", padding: 16 }}>
             <p style={{ fontSize: 13, fontWeight: 600, color: "#FF1493", margin: "0 0 8px" }}>Default Password Policy</p>
-            <p style={{ fontSize: 12, color: "#64748B", margin: 0 }}>New users are created with default password: <code style={{ background: "#F1F5F9", padding: "1px 6px", borderRadius: 4, fontFamily: "monospace" }}>LearningShala@123</code></p>
-            <p style={{ fontSize: 12, color: "#64748B", margin: "4px 0 0" }}>Admins can change any user password from the User Management tab.</p>
+            <p style={{ fontSize: 12, color: "#64748B", margin: 0 }}>New users: <code style={{ background: "#F1F5F9", padding: "1px 6px", borderRadius: 4 }}>LearningShala@123</code></p>
           </div>
         </div>
       )}

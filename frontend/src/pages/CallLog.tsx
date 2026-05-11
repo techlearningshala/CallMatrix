@@ -4,7 +4,7 @@ import Layout from "../components/Layout";
 import Badge from "../components/Badge";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
-import { useCalls, useTeams } from "../api/hooks";
+import { useCalls, useTeams, usePermissions } from "../api/hooks";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatDate, formatNumber } from "../lib/utils";

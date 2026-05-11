@@ -3,7 +3,7 @@ import { Users, TrendingUp, Phone, Star, Download, PhoneIncoming, PhoneOutgoing,
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
-import { useEmployees, useTeams } from "../api/hooks";
+import { useEmployees, useTeams, usePermissions } from "../api/hooks";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatNumber, pct } from "../lib/utils";
@@ -91,6 +91,9 @@ export default function Employees() {
   const [maxProductive, setMaxProductive] = useState("");
 
   const { data: teamsData } = useTeams();
+  const { data: perms } = usePermissions();
+  const canExport = perms?.employees?.export ?? true;
+  const canEdit = perms?.employees?.edit ?? false;
   const { data, isLoading } = useEmployees(dates, source, teamId);
   const agents = useMemo(() => (data ?? []).filter(e => e.agent_name), [data]);
 
@@ -183,10 +186,10 @@ export default function Employees() {
             <SlidersHorizontal size={13} /> Filters
             {hasFilters && <span style={{ background: "#FF1493", color: "white", borderRadius: 10, padding: "1px 6px", fontSize: 10, marginLeft: 2 }}>ON</span>}
           </button>
-          <button onClick={() => exportCSV(filtered)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8,
+          {canExport && <button onClick={() => exportCSV(filtered)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8,
             border: "1px solid #E2E8F0", background: "white", fontSize: 12, fontWeight: 600, color: "#64748B", cursor: "pointer" }}>
             <Download size={13} /> CSV
-          </button>
+          </button>}
         </div>
       </div>
 
