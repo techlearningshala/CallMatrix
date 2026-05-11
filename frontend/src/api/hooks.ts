@@ -63,8 +63,8 @@ export const useAddMember = (teamId: number) => {
 export const useRemoveMember = (teamId: number) => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (agentNumber: string) =>
-      del(`/teams/${teamId}/members/${encodeURIComponent(agentNumber)}`),
+    mutationFn: (agentName: string) =>
+      del(`/teams/${teamId}/members/${encodeURIComponent(agentName)}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["teams"] }),
   });
 };

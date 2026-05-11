@@ -92,27 +92,33 @@ async def add_member(
     if not exists:
         raise HTTPException(status_code=404, detail="Team not found")
 
-    await pool.execute(
-        """
-        INSERT INTO team_members (team_id, agent_number, agent_name)
-        VALUES ($1, $2, $3)
-        ON CONFLICT (team_id, agent_number) DO UPDATE SET agent_name = EXCLUDED.agent_name
-        """,
-        team_id, body.agent_number, body.agent_name,
+    exists = await pool.fetchval(
+        "SELECT 1 FROM team_members WHERE team_id = $1 AND agent_name = $2",
+        team_id, body.agent_name
     )
-    return {"team_id": team_id, "agent_number": body.agent_number, "agent_name": body.agent_name}
+    if exists:
+        await pool.execute(
+            "UPDATE team_members SET agent_number = $3 WHERE team_id = $1 AND agent_name = $2",
+            team_id, body.agent_name, body.agent_number
+        )
+    else:
+        await pool.execute(
+            "INSERT INTO team_members (team_id, agent_name, agent_number) VALUES ($1, $2, $3)",
+            team_id, body.agent_name, body.agent_number
+        )
+    return {"team_id": team_id, "agent_name": body.agent_name, "agent_number": body.agent_number}
 
 
-@router.delete("/{team_id}/members/{agent_number}", status_code=204)
+@router.delete("/{team_id}/members/{agent_name}", status_code=204)
 async def remove_member(
     team_id: int,
-    agent_number: str,
+    agent_name: str,
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     result = await pool.execute(
-        "DELETE FROM team_members WHERE team_id = $1 AND agent_number = $2",
-        team_id, agent_number,
+        "DELETE FROM team_members WHERE team_id = $1 AND agent_name = $2",
+        team_id, agent_name,
     )
     if result == "DELETE 0":
         raise HTTPException(status_code=404, detail="Member not found in team")

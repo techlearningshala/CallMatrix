@@ -209,6 +209,8 @@ function TeamModal({ teams, team, onClose }: { teams: any[]; team?: any; onClose
 function TeamCard({ team, allTeams, users, onEdit, onConfirm }: { team: any; allTeams: any[]; users: any[]; onEdit: (t: any) => void; onConfirm: (msg: string, fn: () => void) => void }) {
   const [expanded, setExpanded] = useState(true);
   const [addingMember, setAddingMember] = useState(false);
+  const [editingMember, setEditingMember] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
   const [memberNum, setMemberNum] = useState("");
   const [memberName, setMemberName] = useState("");
   const deleteTeam = useDeleteTeam();
@@ -281,15 +283,36 @@ function TeamCard({ team, allTeams, users, onEdit, onConfirm }: { team: any; all
             {team.members.length === 0 && <p style={{ fontSize: 12, color: "#CBD5E1", margin: 0 }}>No agents linked yet</p>}
             <div style={{ display: "grid", gap: 4 }}>
               {team.members.map((m: any) => (
-                <div key={m.agent_number} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 10px", background: "#F8FAFC", borderRadius: 6 }}>
-                  <div>
-                    <span style={{ fontSize: 13, color: "#334155", fontWeight: 500 }}>{m.agent_name ?? "—"}</span>
-                    <span style={{ fontSize: 11, color: "#94A3B8", marginLeft: 8, fontFamily: "monospace" }}>{m.agent_number}</span>
-                  </div>
-                  <button onClick={() => removeMember.mutate(m.agent_name)}
-                    style={{ padding: "2px 6px", borderRadius: 4, border: "none", background: "transparent", color: "#94A3B8", cursor: "pointer" }}>
-                    <UserMinus size={13} />
-                  </button>
+                <div key={m.agent_name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 10px", background: "#F8FAFC", borderRadius: 6 }}>
+                  {editingMember === m.agent_name ? (
+                    <div style={{ display: "flex", gap: 6, flex: 1, alignItems: "center" }}>
+                      <input value={editName} onChange={e => setEditName(e.target.value)}
+                        style={{ fontSize: 12, border: "1px solid #E2E8F0", borderRadius: 6, padding: "3px 8px", flex: 1, outline: "none" }} />
+                      <button onClick={async () => {
+                        await removeMember.mutateAsync(m.agent_name);
+                        await addMember.mutateAsync({ agent_name: editName, agent_number: m.agent_number });
+                        setEditingMember(null);
+                      }} style={{ padding: "3px 8px", borderRadius: 6, border: "none", background: "#FF1493", color: "white", fontSize: 11, cursor: "pointer" }}>Save</button>
+                      <button onClick={() => setEditingMember(null)} style={{ padding: "3px 8px", borderRadius: 6, border: "1px solid #E2E8F0", background: "white", fontSize: 11, cursor: "pointer" }}>Cancel</button>
+                    </div>
+                  ) : (
+                    <>
+                      <div>
+                        <span style={{ fontSize: 13, color: "#334155", fontWeight: 500 }}>{m.agent_name ?? "—"}</span>
+                        {m.agent_number && <span style={{ fontSize: 11, color: "#94A3B8", marginLeft: 8, fontFamily: "monospace" }}>{m.agent_number}</span>}
+                      </div>
+                      <div style={{ display: "flex", gap: 4 }}>
+                        <button onClick={() => { setEditingMember(m.agent_name); setEditName(m.agent_name); }}
+                          style={{ padding: "2px 6px", borderRadius: 4, border: "none", background: "transparent", color: "#94A3B8", cursor: "pointer" }}>
+                          <Pencil size={12} />
+                        </button>
+                        <button onClick={() => removeMember.mutate(m.agent_name)}
+                          style={{ padding: "2px 6px", borderRadius: 4, border: "none", background: "transparent", color: "#94A3B8", cursor: "pointer" }}>
+                          <UserMinus size={13} />
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
