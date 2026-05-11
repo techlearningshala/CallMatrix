@@ -1,60 +1,50 @@
-import json
 import logging
+import os
+from datetime import datetime, timedelta
 from typing import Optional
 
-from fastapi import HTTPException, Security
+import bcrypt
+from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import JWTError, jwt
 
 log = logging.getLogger(__name__)
 
+SECRET_KEY = os.getenv("JWT_SECRET", "callmatrix-secret-key-change-in-prod")
+ALGORITHM  = "HS256"
+TOKEN_TTL  = int(os.getenv("JWT_TTL_HOURS", "12"))
+
 _bearer = HTTPBearer(auto_error=False)
-_skip_auth = False
 
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
-def configure(
-    skip_auth: bool,
-    credentials_path: Optional[str],
-    credentials_json: Optional[str],
-) -> None:
-    global _skip_auth
-    _skip_auth = skip_auth
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode(), hashed.encode())
 
-    if skip_auth:
-        log.warning("SKIP_AUTH=true — auth disabled. Do not use in production.")
-        return
-
-    if not credentials_path and not credentials_json:
-        raise RuntimeError(
-            "Firebase credentials required. Set either:\n"
-            "  FIREBASE_CREDENTIALS_PATH  — path to service account JSON file\n"
-            "  FIREBASE_CREDENTIALS_JSON  — raw JSON string (for K8s secrets)\n"
-            "Or set SKIP_AUTH=true for local dev without Firebase."
-        )
-
-    import firebase_admin
-    from firebase_admin import credentials
-
-    if credentials_path:
-        cred = credentials.Certificate(credentials_path)
-        log.info("Firebase initialised from file: %s", credentials_path)
-    else:
-        cred = credentials.Certificate(json.loads(credentials_json))
-        log.info("Firebase initialised from JSON env var")
-
-    firebase_admin.initialize_app(cred)
-
+def create_token(user: dict) -> str:
+    payload = {
+        "sub":      str(user["id"]),
+        "email":    user["email"],
+        "role_id":  user["role_id"],
+        "role_level": user["role_level"],
+        "team_id":  user.get("team_id"),
+        "name":     user["name"],
+        "exp":      datetime.utcnow() + timedelta(hours=TOKEN_TTL),
+    }
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 async def get_current_user(
-    creds: Optional[HTTPAuthorizationCredentials] = Security(_bearer),
+    creds: Optional[HTTPAuthorizationCredentials] = Depends(_bearer),
 ) -> dict:
-    if _skip_auth:
-        return {"uid": "dev-user", "email": "dev@local"}
-
     if not creds:
         raise HTTPException(status_code=401, detail="Missing Authorization header")
-
     try:
-        from firebase_admin import auth as fb_auth
-        return fb_auth.verify_id_token(creds.credentials)
-    except Exception:
+        payload = jwt.decode(creds.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        return payload
+    except JWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+def configure(skip_auth: bool, credentials_path=None, credentials_json=None):
+    if skip_auth:
+        log.warning("SKIP_AUTH=true — running without auth")

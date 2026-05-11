@@ -22,7 +22,7 @@ _IST           = ZoneInfo("Asia/Kolkata")
 BASE_URL       = os.getenv("CALLYZER_BASE_URL", "https://api1.callyzer.co/api/v2.1")
 TOKEN          = os.getenv("CALLYZER_API_TOKEN", "")
 DATABASE_URL   = os.getenv("DATABASE_URL", "")
-WINDOW_MINUTES = int(os.getenv("WINDOW_MINUTES", "20"))
+WINDOW_MINUTES = int(os.getenv("WINDOW_MINUTES", "30"))
 
 
 def main():

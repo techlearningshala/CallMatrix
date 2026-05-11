@@ -1,7 +1,10 @@
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 async function headers(): Promise<Record<string, string>> {
-  return { "Content-Type": "application/json" };
+  const token = localStorage.getItem("cm_token");
+  const h: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) h["Authorization"] = `Bearer ${token}`;
+  return h;
 }
 
 export async function get<T>(path: string, params?: Record<string, string | number>): Promise<T> {

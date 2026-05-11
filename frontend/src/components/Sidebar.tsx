@@ -6,17 +6,18 @@ import {
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/useTheme";
 
-const links = [
-  { to: "/",          icon: LayoutDashboard, label: "Dashboard" },
-  { to: "/employees", icon: Users,           label: "Employees" },
-  { to: "/calls",     icon: PhoneCall,       label: "Call Log" },
-  { to: "/leads",     icon: BookUser,        label: "Leads" },
-  { to: "/teams",     icon: UsersRound,      label: "Teams" },
-  { to: "/settings",  icon: Settings,        label: "Settings" },
+const ALL_LINKS = [
+  { to: "/",          icon: LayoutDashboard, label: "Dashboard",  minRole: 4 },
+  { to: "/employees", icon: Users,           label: "Employees",  minRole: 4 },
+  { to: "/calls",     icon: PhoneCall,       label: "Call Log",   minRole: 4 },
+  { to: "/leads",     icon: BookUser,        label: "Leads",      minRole: 4 },
+  { to: "/teams",     icon: UsersRound,      label: "Teams",      minRole: 1 },
+  { to: "/settings",  icon: Settings,        label: "Settings",   minRole: 1 },
 ];
 
 export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const { user, logout } = useAuth();
+  const links = ALL_LINKS.filter(l => (user?.role_level ?? 4) <= l.minRole);
   const { dark, toggle } = useTheme();
   const sidebarBg = dark ? "#1A1D27" : "white";
   const borderColor = dark ? "#2A2D3E" : "";

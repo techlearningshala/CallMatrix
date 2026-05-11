@@ -1,3 +1,4 @@
+import permissions
 from typing import Optional
 
 import asyncpg
@@ -43,7 +44,8 @@ async def lead_engagement(
     offset = (page - 1) * limit
     t = _source_table(source)
     bl = _blacklist(source)
-    team_filter = f"AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = {team_id} AND agent_name IS NOT NULL)" if team_id else ""
+    agent_names = await permissions.get_visible_agent_names(_user, pool)
+    team_filter = permissions.build_hierarchy_filter(agent_names, team_id)
 
     rows = await pool.fetch(
         f"""
@@ -74,6 +76,7 @@ async def lead_engagement(
         WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
           AND {bl}
           AND ($3::text IS NULL OR client_number ILIKE '%' || $3 || '%')
+          {team_filter}
         """,
         dates.from_date, dates.to_date, search,
     )
@@ -95,6 +98,7 @@ async def lead_engagement(
             WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
               AND {bl}
               AND ($3::text IS NULL OR client_number ILIKE '%' || $3 || '%')
+              {team_filter}
             GROUP BY client_number
         ) sub
         """,

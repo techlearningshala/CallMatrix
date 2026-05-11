@@ -1,3 +1,4 @@
+import permissions
 from datetime import date, timedelta
 from typing import Optional
 
@@ -52,7 +53,9 @@ async def summary(
 ):
     t = _source_table(source)
     tf = _time_filter(from_time, to_time)
-    teamf = _team_filter(team_id)
+    # Apply role-based access control
+    agent_names = await permissions.get_visible_agent_names(_user, pool)
+    teamf = permissions.build_hierarchy_filter(agent_names, team_id)
     row = await pool.fetchrow(
         f"""
         SELECT
@@ -148,7 +151,8 @@ async def daily_activity(
 ):
     t  = _source_table(source)
     tf = _time_filter(from_time, to_time)
-    teamf = _team_filter(team_id)
+    agent_names = await permissions.get_visible_agent_names(_user, pool)
+    teamf = permissions.build_hierarchy_filter(agent_names, team_id)
     rows = await pool.fetch(
         f"""
         SELECT
@@ -182,7 +186,8 @@ async def top_performers(
 ):
     t  = _source_table(source)
     tf = _time_filter(from_time, to_time)
-    teamf = _team_filter(team_id)
+    agent_names = await permissions.get_visible_agent_names(_user, pool)
+    teamf = permissions.build_hierarchy_filter(agent_names, team_id)
     rows = await pool.fetch(
         f"""
         SELECT
@@ -257,7 +262,8 @@ async def hourly_activity(
 ):
     t  = _source_table(source)
     tf = _time_filter(from_time, to_time)
-    teamf = _team_filter(team_id)
+    agent_names = await permissions.get_visible_agent_names(_user, pool)
+    teamf = permissions.build_hierarchy_filter(agent_names, team_id)
     rows = await pool.fetch(
         f"""
         SELECT
@@ -299,7 +305,8 @@ async def call_distribution(
 ):
     t  = _source_table(source)
     tf = _time_filter(from_time, to_time)
-    teamf = _team_filter(team_id)
+    agent_names = await permissions.get_visible_agent_names(_user, pool)
+    teamf = permissions.build_hierarchy_filter(agent_names, team_id)
     row = await pool.fetchrow(
         f"""
         SELECT

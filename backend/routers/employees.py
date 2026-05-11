@@ -1,3 +1,4 @@
+import permissions
 from typing import Optional
 
 import asyncpg
@@ -38,7 +39,9 @@ async def leaderboard(
     _user: dict = Depends(auth.get_current_user),
 ):
     team_filter = "AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = %d AND agent_name IS NOT NULL)" % team_id if team_id else ""
-    team_filter = f"AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = {team_id} AND agent_name IS NOT NULL)" if team_id else ""
+    perm = permissions.get_team_filter(_user)
+    effective_team = perm["team_id"] or team_id
+    team_filter = f"AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = {effective_team} AND agent_name IS NOT NULL)" if effective_team else ""
     valid_sorts = {"calls", "talk_time", "connect_rate", "productive", "unique_leads"}
     order = sort_by if sort_by in valid_sorts else "calls"
     t     = _source_table(source)
