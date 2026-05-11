@@ -4407,3 +4407,12 @@ connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection re
 2026-05-11 11:30:02,032 INFO __main__ upserting to database
 2026-05-11 11:30:02,099 INFO callyzer_db callyzer: upserted 41 records
 2026-05-11 11:30:02,100 INFO __main__ === done ===
+2026-05-11 11:40:01,300 INFO __main__ === Callyzer live sync started ===
+2026-05-11 11:40:01,301 INFO __main__ window: 2026-05-11 16:50:01 -> 2026-05-11 17:10:01
+2026-05-11 11:40:01,301 INFO callyzer_client callyzer: fetching 2026-05-11 16:50:01 -> 2026-05-11 17:10:01 (unix: 1778498401 -> 1778499601)
+2026-05-11 11:40:01,652 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-11 11:40:01,652 INFO callyzer_client callyzer: page=1 fetched=29 total=29/29
+2026-05-11 11:40:01,653 INFO __main__ transforming 29 records
+2026-05-11 11:40:01,656 INFO __main__ upserting to database
+2026-05-11 11:40:01,763 INFO callyzer_db callyzer: upserted 29 records
+2026-05-11 11:40:01,764 INFO __main__ === done ===
