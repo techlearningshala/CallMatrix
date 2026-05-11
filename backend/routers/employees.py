@@ -38,10 +38,8 @@ async def leaderboard(
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
-    team_filter = "AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = %d AND agent_name IS NOT NULL)" % team_id if team_id else ""
-    perm = permissions.get_team_filter(_user)
-    effective_team = perm["team_id"] or team_id
-    team_filter = f"AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = {effective_team} AND agent_name IS NOT NULL)" if effective_team else ""
+    agent_names = await permissions.get_visible_agent_names(_user, pool)
+    team_filter = permissions.build_hierarchy_filter(agent_names, team_id)
     valid_sorts = {"calls", "talk_time", "connect_rate", "productive", "unique_leads"}
     order = sort_by if sort_by in valid_sorts else "calls"
     t     = _source_table(source)
