@@ -63,11 +63,12 @@ function exportCSV(agents: any[]) {
 }
 
 function calcScore(e: any) {
-  const talkPerCallNorm = Math.min((e.talk_time / Math.max(e.calls, 1)) / 120, 1) * 100;
-  const leadsNorm = Math.min(e.unique_leads / Math.max(e.calls, 1), 1) * 100;
-  const callNorm = Math.min(e.calls / 80, 1) * 100;
-  const penalty = e.calls < 10 ? 0.4 : 1.0;
-  return Math.round(((e.connect_rate * 0.30) + (talkPerCallNorm * 0.30) + (leadsNorm * 0.20) + (callNorm * 0.20)) * penalty);
+  const talkTimeNorm = Math.min(e.talk_time / 7200, 1) * 100;  // target: 120 min/day
+  const callNorm     = Math.min(e.calls / 250, 1) * 100;        // target: 250 calls/day
+  const activityNorm = Math.max(talkTimeNorm, callNorm);         // whichever is higher wins
+  const leadsNorm    = Math.min(e.unique_leads / Math.max(e.calls, 1), 1) * 100;
+  const penalty      = e.calls < 10 ? 0.4 : 1.0;
+  return Math.round(((e.connect_rate * 0.30) + (activityNorm * 0.30) + (leadsNorm * 0.20) + (callNorm * 0.20)) * penalty);
 }
 
 export default function Employees() {
@@ -349,10 +350,10 @@ export default function Employees() {
                       <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>Grade</th>
                       <SortableTh label="Score"        col="score"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Connect Rate" col="connect_rate" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Talk/Call"    col="talk_time"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Talk Time"   col="talk_time" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Leads/Call"   col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Total Calls"  col="calls"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Talk Time"    col="talk_time"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="ACHT"         col="avg_duration" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                     </tr>
                   </thead>
                   <tbody>
@@ -382,21 +383,41 @@ export default function Employees() {
                               <span style={{ fontSize: 12, fontWeight: 700, color: gc }}>{score}</span>
                             </div>
                           </td>
-                          <td style={{ padding: "10px 12px" }}>
+                          <td style={{ padding: "10px 12px", minWidth: 110 }}>
                             <span style={{ fontWeight: 600, color: e.connect_rate >= 50 ? "#10B981" : e.connect_rate >= 20 ? "#F59E0B" : "#EF4444" }}>{pct(e.connect_rate)}</span>
                             <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>30%</span>
+                            <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
+                              <div style={{ width: `${Math.min(e.connect_rate, 100)}%`, height: "100%", borderRadius: 2, background: e.connect_rate >= 50 ? "#10B981" : e.connect_rate >= 20 ? "#F59E0B" : "#EF4444" }} />
+                            </div>
                           </td>
-                          <td style={{ padding: "10px 12px", color: "#64748B" }}>
-                            {formatDuration(tpc)}<span style={{ fontSize: 10, color: "#94A3B8" }}>/call</span>
+                          <td style={{ padding: "10px 12px", minWidth: 110 }}>
+                            <span style={{ color: "#64748B" }}>{formatDuration(e.talk_time)}</span>
                             <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>30%</span>
+                            <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
+                              <div style={{ width: `${Math.min(e.talk_time / 7200 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "#6366F1" }} />
+                            </div>
                           </td>
-                          <td style={{ padding: "10px 12px", color: "#64748B" }}>
-                            {lpc}<span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>20%</span>
+                          <td style={{ padding: "10px 12px", minWidth: 100 }}>
+                            <span style={{ color: "#64748B" }}>{lpc}</span>
+                            <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>20%</span>
+                            <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
+                              <div style={{ width: `${Math.min(parseFloat(lpc) * 100, 100)}%`, height: "100%", borderRadius: 2, background: "#8B5CF6" }} />
+                            </div>
                           </td>
-                          <td style={{ padding: "10px 12px", color: "#64748B" }}>
-                            {formatNumber(e.calls)}<span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>20%</span>
+                          <td style={{ padding: "10px 12px", minWidth: 100 }}>
+                            <span style={{ color: "#64748B" }}>{formatNumber(e.calls)}</span>
+                            <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>20%</span>
+                            <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
+                              <div style={{ width: `${Math.min(e.calls / 250 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "#F59E0B" }} />
+                            </div>
                           </td>
-                          <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatDuration(e.talk_time)}</td>
+                          <td style={{ padding: "10px 12px", minWidth: 100 }}>
+                            <span style={{ color: "#64748B" }}>{formatDuration(e.avg_duration ?? 0)}</span>
+                            <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>avg</span>
+                            <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
+                              <div style={{ width: `${Math.min((e.avg_duration ?? 0) / 120 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "#0EA5E9" }} />
+                            </div>
+                          </td>
                         </tr>
                       );
                     })}
