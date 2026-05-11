@@ -77,15 +77,22 @@ function UserModal({ teams, roles, user, allUsers, onClose }: { teams: any[]; ro
     reporting_to: user?.reporting_to ?? "",
   });
   const create = useCreateUser();
+  const [error, setError] = useState("");
   const update = useUpdateUser();
   const isEdit = !!user;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
     const body = { ...form, role_id: Number(form.role_id), team_id: form.team_id ? Number(form.team_id) : null, reporting_to: form.reporting_to ? Number(form.reporting_to) : null };
-    if (isEdit) await update.mutateAsync({ id: user.id, body });
-    else await create.mutateAsync(body);
-    onClose();
+    try {
+      if (isEdit) await update.mutateAsync({ id: user.id, body });
+      else await create.mutateAsync(body);
+      onClose();
+    } catch (err: any) {
+      try { setError(JSON.parse(err.message.substring(err.message.indexOf("{"))).detail); }
+      catch { setError("Failed to save. Please try again."); }
+    }
   }
 
   return (
@@ -140,6 +147,7 @@ function UserModal({ teams, roles, user, allUsers, onClose }: { teams: any[]; ro
             )}
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 20, justifyContent: "flex-end" }}>
+            {error && <p style={{ fontSize: 12, color: "#EF4444", padding: "6px 10px", background: "#FEF2F2", borderRadius: 6, border: "1px solid #FECACA", flex: 1 }}>{error}</p>}
             <button type="button" onClick={onClose} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid #E2E8F0", background: "white", fontSize: 13, color: "#64748B", cursor: "pointer" }}>Cancel</button>
             <button type="submit" disabled={create.isPending || update.isPending}
               style={{ padding: "8px 20px", borderRadius: 8, border: "none", background: "#FF1493", color: "white", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>

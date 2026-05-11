@@ -57,12 +57,14 @@ function UserModal({ user, roles, teams, onClose }: { user?: any; roles: any[]; 
     password: "", reporting_to: user?.reporting_to ?? "",
   });
   const [showPw, setShowPw] = useState(false);
+  const [error, setError] = useState("");
   const create = useCreateUser();
   const update = useUpdateUser();
   const isEdit = !!user;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
     const body: any = {
       ...form,
       role_id: Number(form.role_id),
@@ -70,9 +72,19 @@ function UserModal({ user, roles, teams, onClose }: { user?: any; roles: any[]; 
       reporting_to: form.reporting_to ? Number(form.reporting_to) : null,
     };
     if (!body.password) delete body.password;
-    if (isEdit) await update.mutateAsync({ id: user.id, body });
-    else await create.mutateAsync(body);
-    onClose();
+    try {
+      if (isEdit) await update.mutateAsync({ id: user.id, body });
+      else await create.mutateAsync(body);
+      onClose();
+    } catch (err: any) {
+      const msg = err?.message ?? "";
+      try {
+        const parsed = JSON.parse(msg.substring(msg.indexOf("{")));
+        setError(parsed.detail ?? msg);
+      } catch {
+        setError(msg || "Something went wrong. Please try again.");
+      }
+    }
   }
 
   return (
@@ -132,6 +144,7 @@ function UserModal({ user, roles, teams, onClose }: { user?: any; roles: any[]; 
               </div>
             )}
           </div>
+          {error && <p style={{ fontSize: 12, color: "#EF4444", marginTop: 8, padding: "8px 12px", background: "#FEF2F2", borderRadius: 6, border: "1px solid #FECACA" }}>{error}</p>}
           <div style={{ display: "flex", gap: 8, marginTop: 20, justifyContent: "flex-end" }}>
             <button type="button" onClick={onClose} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid #E2E8F0", background: "white", fontSize: 13, color: "#64748B", cursor: "pointer" }}>Cancel</button>
             <button type="submit" disabled={create.isPending || update.isPending}
@@ -184,6 +197,7 @@ function SetPasswordModal({ user, onClose }: { user: any; onClose: () => void })
             </div>
             {error && <p style={{ fontSize: 12, color: "#EF4444" }}>{error}</p>}
           </div>
+          {error && <p style={{ fontSize: 12, color: "#EF4444", marginTop: 8, padding: "8px 12px", background: "#FEF2F2", borderRadius: 6, border: "1px solid #FECACA" }}>{error}</p>}
           <div style={{ display: "flex", gap: 8, marginTop: 20, justifyContent: "flex-end" }}>
             <button type="button" onClick={onClose} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid #E2E8F0", background: "white", fontSize: 13, color: "#64748B", cursor: "pointer" }}>Cancel</button>
             <button type="submit" style={{ padding: "8px 20px", borderRadius: 8, border: "none", background: "#FF1493", color: "white", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Set Password</button>

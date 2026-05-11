@@ -4479,3 +4479,30 @@ connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection re
 2026-05-11 12:50:02,607 INFO __main__ upserting to database
 2026-05-11 12:50:02,664 INFO callyzer_db callyzer: upserted 57 records
 2026-05-11 12:50:02,665 INFO __main__ === done ===
+2026-05-11 13:00:01,326 INFO __main__ === Callyzer live sync started ===
+2026-05-11 13:00:01,326 INFO __main__ window: 2026-05-11 18:10:01 -> 2026-05-11 18:30:01
+2026-05-11 13:00:01,327 INFO callyzer_client callyzer: fetching 2026-05-11 18:10:01 -> 2026-05-11 18:30:01 (unix: 1778503201 -> 1778504401)
+2026-05-11 13:00:01,801 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-11 13:00:01,802 INFO callyzer_client callyzer: page=1 fetched=59 total=59/59
+2026-05-11 13:00:01,803 INFO __main__ transforming 59 records
+2026-05-11 13:00:01,808 INFO __main__ upserting to database
+2026-05-11 13:00:01,856 INFO callyzer_db callyzer: upserted 59 records
+2026-05-11 13:00:01,857 INFO __main__ === done ===
+2026-05-11 13:10:02,257 INFO __main__ === Callyzer live sync started ===
+2026-05-11 13:10:02,257 INFO __main__ window: 2026-05-11 18:20:02 -> 2026-05-11 18:40:02
+2026-05-11 13:10:02,257 INFO callyzer_client callyzer: fetching 2026-05-11 18:20:02 -> 2026-05-11 18:40:02 (unix: 1778503802 -> 1778505002)
+2026-05-11 13:10:02,817 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-11 13:10:02,821 INFO callyzer_client callyzer: page=1 fetched=48 total=48/48
+2026-05-11 13:10:02,822 INFO __main__ transforming 48 records
+2026-05-11 13:10:02,828 INFO __main__ upserting to database
+2026-05-11 13:10:02,918 INFO callyzer_db callyzer: upserted 48 records
+2026-05-11 13:10:02,919 INFO __main__ === done ===
+2026-05-11 13:20:01,999 INFO __main__ === Callyzer live sync started ===
+2026-05-11 13:20:01,999 INFO __main__ window: 2026-05-11 18:30:01 -> 2026-05-11 18:50:01
+2026-05-11 13:20:01,999 INFO callyzer_client callyzer: fetching 2026-05-11 18:30:01 -> 2026-05-11 18:50:01 (unix: 1778504401 -> 1778505601)
+2026-05-11 13:20:02,346 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-11 13:20:02,347 INFO callyzer_client callyzer: page=1 fetched=39 total=39/39
+2026-05-11 13:20:02,348 INFO __main__ transforming 39 records
+2026-05-11 13:20:02,354 INFO __main__ upserting to database
+2026-05-11 13:20:02,423 INFO callyzer_db callyzer: upserted 39 records
+2026-05-11 13:20:02,424 INFO __main__ === done ===

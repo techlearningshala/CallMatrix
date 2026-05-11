@@ -50,12 +50,17 @@ async def list_users(pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depen
 
 @router.post("", status_code=201)
 async def create_user(body: UserCreate, pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depends(auth.get_current_user)):
+    # Check duplicate name
+    existing_name = await pool.fetchval("SELECT id FROM users WHERE LOWER(name) = LOWER($1)", body.name)
+    if existing_name:
+        raise HTTPException(status_code=409, detail=f"User with name '{body.name}' already exists")
     try:
+        pw_hash = auth.hash_password(body.password) if body.password else None
         row = await pool.fetchrow("""
-            INSERT INTO users (name, email, role_id, team_id, agent_number)
-            VALUES ($1, $2, $3, $4, $5)
+            INSERT INTO users (name, email, role_id, team_id, agent_number, password_hash)
+            VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING id, name, email, role_id, team_id, agent_number, is_active, created_at
-        """, body.name, body.email, body.role_id, body.team_id, body.agent_number)
+        """, body.name, body.email, body.role_id, body.team_id, body.agent_number, pw_hash)
         return dict(row)
     except asyncpg.UniqueViolationError:
         raise HTTPException(status_code=409, detail="Email already exists")
