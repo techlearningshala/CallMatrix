@@ -8,21 +8,22 @@ import { usePermissions } from "../api/hooks";
 import { useTheme } from "../lib/useTheme";
 
 const ALL_LINKS = [
-  { to: "/",          icon: LayoutDashboard, label: "Dashboard",  minRole: 4, permKey: "dashboard" },
-  { to: "/employees", icon: Users,           label: "Employees",  minRole: 4, permKey: "employees" },
-  { to: "/calls",     icon: PhoneCall,       label: "Call Log",   minRole: 4, permKey: "calls" },
-  { to: "/leads",     icon: BookUser,        label: "Leads",      minRole: 4, permKey: "leads" },
-  { to: "/teams",     icon: UsersRound,      label: "Teams",      minRole: 1, permKey: "teams" },
-  { to: "/settings",  icon: Settings,        label: "Settings",   minRole: 1, permKey: "settings" },
+  { to: "/",          icon: LayoutDashboard, label: "Dashboard",  minRole: 5, permKey: "dashboard" },
+  { to: "/employees", icon: Users,           label: "Employees",  minRole: 5, permKey: "employees" },
+  { to: "/calls",     icon: PhoneCall,       label: "Call Log",   minRole: 5, permKey: "calls" },
+  { to: "/leads",     icon: BookUser,        label: "Leads",      minRole: 5, permKey: "leads" },
+  { to: "/teams",     icon: UsersRound,      label: "Teams",      minRole: 6, permKey: "teams" },
+  { to: "/settings",  icon: Settings,        label: "Settings",   minRole: 6, permKey: "settings" },
 ];
 
 export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const { user, logout } = useAuth();
   const { data: perms } = usePermissions();
   const links = ALL_LINKS.filter(l => {
-    if ((user?.role_level ?? 4) > l.minRole) return false;
-    if (perms && l.permKey && !perms[l.permKey]?.view) return false;
-    return true;
+    // If permissions loaded, use them as primary gate
+    if (perms && l.permKey) return perms[l.permKey]?.view === true;
+    // Fallback to role level
+    return (user?.role_level ?? 4) <= l.minRole;
   });
   const { dark, toggle } = useTheme();
   const sidebarBg = dark ? "#1A1D27" : "white";
