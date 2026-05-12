@@ -26,9 +26,11 @@ export default function CallLog() {
   const [status, setStatus] = useState("");
   const [source, setSource] = useState<Source>("all");
   const [teamId, setTeamId] = useState<number | undefined>(undefined);
+  const [callType, setCallType] = useState<string>("all");
 
   const params = {
     ...dates, page, limit: PAGE_SIZE, source,
+    ...(callType !== "all" ? { call_type: callType } : {}),
     ...(search && { search }),
     ...(direction && { direction }),
     ...(status && { status }),
@@ -56,7 +58,7 @@ export default function CallLog() {
       {/* Source Toggle */}
       <div style={{ display:"flex", gap:4, background:"#F3F4F6", borderRadius:8, padding:4, marginBottom:16, width:"fit-content" }}>
         {SOURCE_OPTIONS.map(opt => (
-          <button key={opt.value} onClick={() => { setSource(opt.value); setPage(1); }}
+          <button key={opt.value} onClick={() => { setSource(opt.value); setPage(1); if (opt.value === 'callyzer') setCallType('all'); }}
             style={{ padding:"5px 14px", borderRadius:6, border:"none", fontSize:12, fontWeight:600, cursor:"pointer",
               background: source === opt.value ? "white" : "transparent",
               color: source === opt.value ? opt.color : "#9CA3AF",
