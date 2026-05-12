@@ -18,7 +18,19 @@ def transform(record: dict) -> dict:
         "call_id": record["call_id"],
         "uuid": record.get("uuid"),
         "direction": record.get("direction"),
-        "status": _STATUS_MAP.get(record.get("status", ""), "other"),
+        "call_type": (
+            "ClickToCall" if (record.get("call_hint") or "").lower() == "clicktocall"
+            else "Dialer" if (record.get("call_hint") or "").lower() == "dialer"
+            else "ClickToCall" if (record.get("service") or "").lower() == "clicktocall"
+            else "Dialer" if (record.get("service") or "").lower() == "dialer"
+            else "Inbound" if record.get("direction") == "inbound"
+            else "Outbound"
+        ),
+        "status": (
+            "connected" if record.get("status") == "answered"
+            else "connected" if (record.get("answered_seconds", 0) or 0) > 0
+            else _STATUS_MAP.get(record.get("status", ""), "other")
+        ),
         "disposition": dialer.get("disposition_name"),
         "start_time": _parse_ist(record["date"], record["time"]),
         "end_time": _parse_end_stamp(record.get("end_stamp")),

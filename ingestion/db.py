@@ -9,7 +9,7 @@ _UPSERT = """
         call_id, uuid, direction, status, disposition,
         start_time, end_time, call_duration, talk_time,
         agent_name, agent_number, client_number,
-        lead_id, campaign_name, campaign_id, recording_url, raw, updated_at
+        lead_id, campaign_name, campaign_id, recording_url, raw, call_type, updated_at
     )
     VALUES %s
     ON CONFLICT (call_id) DO UPDATE SET
@@ -24,7 +24,7 @@ _UPSERT = """
         updated_at    = NOW()
 """
 
-_TEMPLATE = "(%s,%s,%s,%s,%s, %s,%s,%s,%s, %s,%s,%s, %s,%s,%s,%s,%s, NOW())"
+_TEMPLATE = "(%s,%s,%s,%s,%s, %s,%s,%s,%s, %s,%s,%s, %s,%s,%s,%s,%s,%s, NOW())"
 
 
 def upsert(records: list[dict], dsn: str) -> None:
@@ -64,4 +64,5 @@ def _to_row(r: dict) -> tuple:
         r["campaign_id"],
         r["recording_url"],
         psycopg2.extras.Json(r["raw"]),
+        r.get("call_type", "Outbound"),
     )

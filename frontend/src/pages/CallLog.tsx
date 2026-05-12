@@ -16,6 +16,8 @@ const SOURCE_OPTIONS: { value: Source; label: string; color: string }[] = [
   { value: "callyzer", label: "Callyzer", color: "#0EA5E9" },
 ];
 
+function missedLabel(direction: string) { return direction === "outbound" ? "Not Answered" : "Missed"; }
+
 export default function CallLog() {
   const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
   const [page, setPage] = useState(1);
@@ -89,6 +91,19 @@ export default function CallLog() {
           <input type="text" placeholder="Search employee or number…" value={search}
             onChange={e => handleSearch(e.target.value)}
             className="flex-1 min-w-48 text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent" />
+          {source !== "callyzer" && (
+            <div style={{ display: "flex", gap: 4 }}>
+              {[{v:"Dialer",l:"Dialer"},{v:"ClickToCall",l:"Click to Call"}].map(ct => (
+                <button key={ct.v} onClick={() => setCallType(callType === ct.v ? "all" : ct.v)}
+                  style={{ padding: "5px 12px", borderRadius: 20, fontSize: 12, fontWeight: 500, cursor: "pointer",
+                    border: `1px solid ${callType === ct.v ? "#1E293B" : "#E2E8F0"}`,
+                    background: callType === ct.v ? "#1E293B" : "white",
+                    color: callType === ct.v ? "white" : "#64748B" }}>
+                  {ct.l}
+                </button>
+              ))}
+            </div>
+          )}
           <select value={direction} onChange={e => handleDirection(e.target.value)}
             className="text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent">
             <option value="">All Directions</option>

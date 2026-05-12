@@ -36,6 +36,7 @@ async def call_log(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=50, le=200),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    call_type: Optional[str] = Query(default=None),
     team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
@@ -45,6 +46,7 @@ async def call_log(
     bl = _blacklist(source)
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     team_filter = permissions.build_hierarchy_filter(agent_names, team_id)
+    ctf = f"AND call_type = '{call_type}'" if call_type else ""
 
     rows = await pool.fetch(
         f"""
@@ -65,6 +67,7 @@ async def call_log(
               OR client_number ILIKE '%' || $6 || '%'
           )
           {team_filter}
+          {ctf}
         ORDER BY start_time DESC
         LIMIT $7 OFFSET $8
         """,

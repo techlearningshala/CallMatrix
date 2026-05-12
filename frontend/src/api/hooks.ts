@@ -5,17 +5,17 @@ export type Source = "all" | "smartflo" | "callyzer";
 
 export interface DateParams { from_date: string; to_date: string; [key: string]: string | number | undefined; }
 
-export const useSummary = (dates: DateParams, source: Source = "all", teamId?: number) =>
-  useQuery({ queryKey: ["summary", dates, source, teamId], queryFn: () => get<Summary>("/dashboard/summary", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string | number>) });
+export const useSummary = (dates: DateParams, source: Source = "all", teamId?: number, callType = "all") =>
+  useQuery({ queryKey: ["summary", dates, source, teamId, callType], queryFn: () => get<Summary>("/dashboard/summary", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}), ...(callType !== "all" ? { call_type: callType } : {}) } as Record<string, string | number>) });
 
-export const useComparison = (source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number) =>
-  useQuery({ queryKey: ["comparison", source, timeParams, teamId], queryFn: () => get<Comparison>("/dashboard/comparison", { source, ...timeParams, ...(teamId ? { team_id: String(teamId) } : {}) }) });
+export const useComparison = (source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number, callType = "all") =>
+  useQuery({ queryKey: ["comparison", source, timeParams, teamId, callType], queryFn: () => get<Comparison>("/dashboard/comparison", { source, ...timeParams, ...(teamId ? { team_id: String(teamId) } : {}), ...(callType !== "all" ? { call_type: callType } : {}) }) });
 
-export const useDailyActivity = (dates: DateParams, source: Source = "all", teamId?: number) =>
-  useQuery({ queryKey: ["daily-activity", dates, source, teamId], queryFn: () => get<DailyActivity[]>("/dashboard/daily-activity", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string | number>) });
+export const useDailyActivity = (dates: DateParams, source: Source = "all", teamId?: number, callType = "all") =>
+  useQuery({ queryKey: ["daily-activity", dates, source, teamId, callType], queryFn: () => get<DailyActivity[]>("/dashboard/daily-activity", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}), ...(callType !== "all" ? { call_type: callType } : {}) } as Record<string, string | number>) });
 
-export const useTopPerformers = (dates: DateParams, source: Source = "all", teamId?: number) =>
-  useQuery({ queryKey: ["top-performers", dates, source, teamId], queryFn: () => get<Performer[]>("/dashboard/top-performers", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string | number>) });
+export const useTopPerformers = (dates: DateParams, source: Source = "all", teamId?: number, callType = "all") =>
+  useQuery({ queryKey: ["top-performers", dates, source, teamId, callType], queryFn: () => get<Performer[]>("/dashboard/top-performers", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}), ...(callType !== "all" ? { call_type: callType } : {}) } as Record<string, string | number>) });
 
 export const useEmployees = (dates: DateParams, source: Source = "all", teamId?: number) =>
   useQuery({ queryKey: ["employees", dates, source, teamId], queryFn: () => get<Employee[]>("/employees", { ...dates, source, ...(teamId ? { team_id: teamId } : {}) } as Record<string, string | number>) });

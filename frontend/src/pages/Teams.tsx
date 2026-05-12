@@ -133,7 +133,7 @@ function UserModal({ teams, roles, user, allUsers, onClose }: { teams: any[]; ro
               <label style={{ fontSize: 11, fontWeight: 600, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.06em" }}>Reporting To</label>
               <select style={{ ...inputStyle, marginTop: 6 }} value={form.reporting_to} onChange={e => setForm(f => ({ ...f, reporting_to: e.target.value }))}>
                 <option value="">No Manager</option>
-                {allUsers.filter((u: any) => u.role_level <= 3 && u.id !== user?.id).map((u: any) => (
+                {allUsers.filter((u: any) => u.role_level <= 4 && u.id !== user?.id).map((u: any) => (
                   <option key={u.id} value={u.id}>{u.name} ({u.role_name})</option>
                 ))}
               </select>

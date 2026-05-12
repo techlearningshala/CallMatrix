@@ -11,6 +11,12 @@ export async function get<T>(path: string, params?: Record<string, string | numb
   const url = new URL(`${BASE}${path}`);
   if (params) Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
   const res = await fetch(url.toString(), { headers: await headers() });
+  if (res.status === 401) {
+    localStorage.removeItem("cm_token");
+    localStorage.removeItem("cm_user");
+    window.location.href = "/login";
+    throw new Error("Unauthorized");
+  }
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   return res.json();
 }

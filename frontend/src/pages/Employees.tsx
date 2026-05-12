@@ -283,7 +283,7 @@ export default function Employees() {
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Connected</p><p style={{ fontSize: 20, fontWeight: 700, color: "#10B981" }}>{formatNumber(totalConnected)}</p></div>
-                <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Missed</p><p style={{ fontSize: 20, fontWeight: 700, color: "#EF4444" }}>{formatNumber(totalMissed)}</p></div>
+                <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Not Connected</p><p style={{ fontSize: 20, fontWeight: 700, color: "#EF4444" }}>{formatNumber(totalMissed)}</p></div>
               </div>
             </div>
           </div>

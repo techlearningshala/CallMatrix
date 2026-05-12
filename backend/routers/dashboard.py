@@ -34,6 +34,12 @@ def _time_filter(from_time: Optional[str], to_time: Optional[str]) -> str:
         return f"AND {_IST_TIME} BETWEEN '{from_time}' AND '{to_time}'"
     return ""
 
+def _call_type_filter(call_type: str) -> str:
+    if not call_type or call_type == "all":
+        return ""
+    safe = call_type.replace("'", "''")
+    return f"AND call_type = '{safe}'"
+
 def _team_filter(team_id) -> str:
     if team_id:
         return f"AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = {team_id} AND agent_name IS NOT NULL)"
@@ -48,11 +54,13 @@ async def summary(
     from_time: Optional[str] = Query(default=None, description="HH:MM start time"),
     to_time: Optional[str] = Query(default=None, description="HH:MM end time"),
     team_id: Optional[int] = Query(default=None),
+    call_type: Optional[str] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t = _source_table(source)
     tf = _time_filter(from_time, to_time)
+    ctf = _call_type_filter(call_type)
     # Apply role-based access control
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     teamf = permissions.build_hierarchy_filter(agent_names, team_id)
@@ -78,6 +86,7 @@ async def summary(
           AND {_blacklist(source)}
           {tf}
           {teamf}
+          {ctf}
         """,
         dates.from_date, dates.to_date, productive_threshold,
     )

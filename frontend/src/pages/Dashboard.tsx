@@ -35,7 +35,7 @@ const COMP_ROWS = [
   { label: "Incoming Duration",    key: "incoming_duration",      fmt: "dur" },
   { label: "Outgoing",             key: "outgoing",               fmt: "num" },
   { label: "Outgoing Duration",    key: "outgoing_duration",      fmt: "dur" },
-  { label: "Missed",               key: "missed",                 fmt: "num" },
+  { label: "Not Connected",        key: "missed",                 fmt: "num" },
   { label: "Connected",            key: "connected",              fmt: "num" },
   { label: "Productive (>60s)",    key: "productive",             fmt: "num" },
   { label: "Avg Outbound Dur",     key: "avg_outbound_duration",  fmt: "dur" },
@@ -137,7 +137,7 @@ function SourceBreakdownCard({ dates, timeParams, teamId }: { dates: any; timePa
     { label: "Connect Rate",   key: "connect_rate",      fmt: "pct", color: "#10B981" },
     { label: "Incoming",       key: "incoming",          fmt: "num", color: "#3B82F6" },
     { label: "Outgoing",       key: "outgoing",          fmt: "num", color: "#6366F1" },
-    { label: "Missed",         key: "missed",            fmt: "num", color: "#EF4444" },
+    { label: "Not Connected",  key: "missed",            fmt: "num", color: "#EF4444" },
     { label: "Unique Clients", key: "unique_clients",   fmt: "num", color: "#8B5CF6" },
     { label: "Total Duration", key: "total_duration",   fmt: "dur", color: "#F59E0B" },
     { label: "Active Agents",  key: "active_employees", fmt: "num", color: "#F97316" },
@@ -194,8 +194,8 @@ function SourcePieChart({ dates, timeParams, teamId }: { dates: any; timeParams:
   const cyTotal = cy.data?.total ?? 0;
 
   const pieData = [
-    { name: "Smartflo", value: sfTotal, connected: sf.data?.connected ?? 0, missed: sf.data?.missed ?? 0, rate: sf.data?.connect_rate ?? 0 },
-    { name: "Callyzer", value: cyTotal, connected: cy.data?.connected ?? 0, missed: cy.data?.missed ?? 0, rate: cy.data?.connect_rate ?? 0 },
+    { name: "Smartflo", value: sfTotal, connected: sf.data?.connected ?? 0, missed: sf.data?.missed ?? 0, rate: sf.data?.connect_rate ?? 0, outgoing: sf.data?.outgoing ?? 0 },
+    { name: "Callyzer", value: cyTotal, connected: cy.data?.connected ?? 0, missed: cy.data?.missed ?? 0, rate: cy.data?.connect_rate ?? 0, outgoing: cy.data?.outgoing ?? 0 },
   ];
 
   const COLORS = ["#FF1493", "#0EA5E9"];
@@ -232,6 +232,7 @@ function SourcePieChart({ dates, timeParams, teamId }: { dates: any; timeParams:
 export default function Dashboard() {
   const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
   const { dark } = useTheme();
+  const [callType, setCallType] = useState<string>("all");
   const cardBg = dark ? "#2D3142" : "white";
   const subtleBg = dark ? "#353B52" : "#F8FAFC";
   const borderCol = dark ? "#3D4461" : "#E2E8F0";
@@ -245,10 +246,12 @@ export default function Dashboard() {
   const timeParams: Record<string, string> = fromTime && toTime ? { from_time: fromTime, to_time: toTime } : {};
 
   const { data: teamsData } = useTeams();
-  const summary      = useSummary({ ...dates, ...timeParams }, source, teamId);
-  const comparison   = useComparison(source, timeParams, teamId);
-  const activity     = useDailyActivity(dates, source, teamId);
-  const performers   = useTopPerformers(dates, source, teamId);
+  const summary      = useSummary({ ...dates, ...timeParams }, source, teamId, callType);
+  const dialerSum    = useSummary({ ...dates, ...timeParams }, "smartflo", teamId, "Dialer");
+  const ctcSum       = useSummary({ ...dates, ...timeParams }, "smartflo", teamId, "ClickToCall");
+  const comparison   = useComparison(source, timeParams, teamId, callType);
+  const activity     = useDailyActivity(dates, source, teamId, callType);
+  const performers   = useTopPerformers(dates, source, teamId, callType);
   const hourly       = useHourlyActivity(dates, source, timeParams, teamId);
   const distribution = useCallDistribution(dates, source, timeParams, teamId);
 
@@ -263,7 +266,7 @@ export default function Dashboard() {
 
   const handleReset = () => {
     setFromTime(""); setToTime(""); setTimePreset("All Day");
-    applyPreset("today"); setSource("all"); setTeamId(undefined);
+    applyPreset("today"); setSource("all"); setTeamId(undefined); setCallType("all");
   };
 
   const applyTimePreset = (tp: typeof TIME_PRESETS[0]) => {
@@ -273,7 +276,7 @@ export default function Dashboard() {
   const donutData = d ? [
     { name: "Incoming", value: d.incoming },
     { name: "Outgoing", value: d.outgoing },
-    { name: "Missed",   value: d.missed },
+    { name: "Not Connected", value: d.missed },
   ] : [];
 
   const hourlyData = (hourly.data ?? []).filter((h: any) => h.outgoing > 0 || h.incoming > 0).map((h: any) => ({
@@ -294,7 +297,20 @@ export default function Dashboard() {
 
       {/* Controls Row */}
       <div className="dash-controls" style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
-        <SourceToggle source={source} onChange={setSource} />
+        <SourceToggle source={source} onChange={(s) => { setSource(s); if (s === "callyzer") setCallType("all"); }} />
+        {source !== "callyzer" && (
+          <div style={{ display: "flex", gap: 4 }}>
+            {[{v:"Dialer",l:"Dialer"},{v:"ClickToCall",l:"Click to Call"}].map(ct => (
+              <button key={ct.v} onClick={() => setCallType(callType === ct.v ? "all" : ct.v)}
+                style={{ padding: "5px 12px", borderRadius: 20, fontSize: 12, fontWeight: 500, cursor: "pointer",
+                  border: `1px solid ${callType === ct.v ? "#1E293B" : "#E2E8F0"}`,
+                  background: callType === ct.v ? "#1E293B" : "white",
+                  color: callType === ct.v ? "white" : "#64748B" }}>
+                {ct.l}
+              </button>
+            ))}
+          </div>
+        )}
         <div style={{ display: "flex", alignItems: "center", gap: 4, background: "#F3F4F6", borderRadius: 8, padding: 4 }}>
           {TIME_PRESETS.map(tp => (
             <button key={tp.label} onClick={() => applyTimePreset(tp)}
@@ -444,7 +460,7 @@ export default function Dashboard() {
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 4 }}>Connected</p><p style={{ fontSize: 22, fontWeight: 700, color: "#10B981", margin: 0 }}>{formatNumber(s.connected)}</p></div>
-                  <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 4 }}>Missed</p><p style={{ fontSize: 22, fontWeight: 700, color: "#EF4444", margin: 0 }}>{formatNumber(s.missed)}</p></div>
+                  <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 4 }}>Not Connected</p><p style={{ fontSize: 22, fontWeight: 700, color: "#EF4444", margin: 0 }}>{formatNumber(s.missed)}</p></div>
                 </div>
               </div>
             </div>
@@ -554,7 +570,7 @@ export default function Dashboard() {
                       { label: "Incoming Duration",  value: formatDuration(d.incoming_duration), color: "#3B82F6" },
                       { label: "Outgoing",           value: formatNumber(d.outgoing),          color: "#F97316" },
                       { label: "Outgoing Duration",  value: formatDuration(d.outgoing_duration), color: "#F97316" },
-                      { label: "Missed",             value: formatNumber(d.missed),            color: "#EF4444" },
+                      { label: "Not Connected",      value: formatNumber(d.missed),            color: "#EF4444" },
                     ].map(item => (
                       <div key={item.label} style={{ borderBottom: "1px solid #F8FAFC", paddingBottom: 12 }}>
                         <p style={{ fontSize: 11, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.06em", margin: 0 }}>{item.label}</p>
