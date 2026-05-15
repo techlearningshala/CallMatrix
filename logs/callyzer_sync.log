@@ -8528,3 +8528,12 @@ httpx.ConnectError: [Errno -3] Temporary failure in name resolution
 2026-05-15 03:30:01,927 INFO __main__ upserting to database
 2026-05-15 03:30:01,963 INFO callyzer_db callyzer: upserted 1 records
 2026-05-15 03:30:01,963 INFO __main__ === done ===
+2026-05-15 03:40:01,536 INFO __main__ === Callyzer live sync started ===
+2026-05-15 03:40:01,537 INFO __main__ window: 2026-05-15 08:50:01 -> 2026-05-15 09:10:01
+2026-05-15 03:40:01,538 INFO callyzer_client callyzer: fetching 2026-05-15 08:50:01 -> 2026-05-15 09:10:01 (unix: 1778815201 -> 1778816401)
+2026-05-15 03:40:01,846 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-15 03:40:01,847 INFO callyzer_client callyzer: page=1 fetched=3 total=3/3
+2026-05-15 03:40:01,848 INFO __main__ transforming 3 records
+2026-05-15 03:40:01,850 INFO __main__ upserting to database
+2026-05-15 03:40:01,885 INFO callyzer_db callyzer: upserted 3 records
+2026-05-15 03:40:01,885 INFO __main__ === done ===

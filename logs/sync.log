@@ -11393,3 +11393,12 @@ LINE 8: ... "1a7dc7bce1d211513c721cbecf5d5506"}','Outbound', NOW()),('1...
 2026-05-15 03:30:02,184 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-15+08%3A40%3A01&to_date=2026-05-15+09%3A00%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
 2026-05-15 03:30:02,184 INFO client page=1 fetched=0 total=0
 2026-05-15 03:30:02,184 INFO __main__ no records in window, exiting
+2026-05-15 03:40:01,447 INFO __main__ using permanent api key
+2026-05-15 03:40:01,448 INFO __main__ fetching records (window=20 min)
+2026-05-15 03:40:01,448 INFO client fetching 2026-05-15 08:50:01 -> 2026-05-15 09:10:01
+2026-05-15 03:40:01,984 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-15+08%3A50%3A01&to_date=2026-05-15+09%3A10%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-15 03:40:01,984 INFO client page=1 fetched=2 total=2
+2026-05-15 03:40:01,984 INFO __main__ transforming 2 records
+2026-05-15 03:40:01,986 INFO __main__ upserting to database
+2026-05-15 03:40:02,018 INFO db upserted 2 records (0 dupes removed)
+2026-05-15 03:40:02,019 INFO __main__ done
