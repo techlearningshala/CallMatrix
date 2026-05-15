@@ -54,7 +54,17 @@ function exportCSV(agents: any[]) {
     e.connect_rate, e.talk_time, e.avg_duration ?? 0,
     e.productive, e.unique_leads
   ]);
-  const csv = [headers, ...rows].map(r => r.join(",")).join("\n");
+  const totalCalls = agents.reduce((s, e) => s + e.calls, 0);
+  const totalOut = agents.reduce((s, e) => s + e.outgoing, 0);
+  const totalIn = agents.reduce((s, e) => s + e.incoming, 0);
+  const totalConn = agents.reduce((s, e) => s + e.connected, 0);
+  const totalTT = agents.reduce((s, e) => s + e.talk_time, 0);
+  const totalProd = agents.reduce((s, e) => s + e.productive, 0);
+  const totalLeadsCSV = agents.reduce((s, e) => s + (e.unique_leads ?? 0), 0);
+  const avgCR = totalCalls > 0 ? (totalConn / totalCalls * 100).toFixed(1) : 0;
+  const avgDurCSV = totalConn > 0 ? Math.round(agents.reduce((s,e) => s + (e.avg_duration??0)*e.connected,0)/totalConn) : 0;
+  const summaryRow = ["TOTAL - " + agents.length + " Agents","",totalCalls,totalOut,totalIn,totalConn,avgCR,totalTT,avgDurCSV,totalProd,totalLeadsCSV];
+  const csv = [headers, ...rows, summaryRow].map(r => r.join(",")).join("\n");
   const blob = new Blob([csv], { type: "text/csv" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -131,13 +141,41 @@ export default function Employees() {
 
   const hasFilters = !!(minCalls || maxCalls || minTalkTime || maxTalkTime || minConnectRate || maxConnectRate || minProductive || maxProductive);
 
-  const totalCalls      = agents.reduce((s, e) => s + e.calls, 0);
-  const totalIncoming   = agents.reduce((s, e) => s + e.incoming, 0);
-  const totalOutgoing   = agents.reduce((s, e) => s + e.outgoing, 0);
-  const totalTalkTime   = agents.reduce((s, e) => s + e.talk_time, 0);
-  const totalConnected  = agents.reduce((s, e) => s + e.connected, 0);
+  const totalCalls      = filtered.reduce((s, e) => s + e.calls, 0);
+  const totalIncoming   = filtered.reduce((s, e) => s + e.incoming, 0);
+  const totalOutgoing   = filtered.reduce((s, e) => s + e.outgoing, 0);
+  const totalTalkTime   = filtered.reduce((s, e) => s + e.talk_time, 0);
+  const totalConnected  = filtered.reduce((s, e) => s + e.connected, 0);
   const totalMissed     = totalCalls - totalConnected;
-  const totalProductive = agents.reduce((s, e) => s + e.productive, 0);
+  const totalLeads      = filtered.reduce((s, e) => s + (e.unique_leads ?? 0), 0);
+  const avgConnectRate  = totalCalls > 0 ? (totalConnected / totalCalls * 100) : 0;
+  const avgDuration     = totalConnected > 0 ? filtered.reduce((s, e) => s + (e.avg_duration ?? 0) * e.connected, 0) / totalConnected : 0;
+  
+  // KPI targets
+  const TARGET_CALLS = 250;
+  const TARGET_TALKTIME = 7200; // 120 min in seconds
+  const TARGET_CONNECT = 60; // 60%
+  const agentCount = filtered.length;
+  const targetTotalCalls = TARGET_CALLS * agentCount;
+  const targetTotalTalktime = TARGET_TALKTIME * agentCount;
+  
+  const callsPct = targetTotalCalls > 0 ? (totalCalls / targetTotalCalls * 100) : 0;
+  const talktimePct = targetTotalTalktime > 0 ? (totalTalkTime / targetTotalTalktime * 100) : 0;
+  const connectPct = avgConnectRate / TARGET_CONNECT * 100;
+
+  
+  function kpiColor(pct: number) {
+    if (pct >= 90) return "#10B981";
+    if (pct >= 70) return "#F59E0B";
+    return "#EF4444";
+  }
+  function kpiBg(pct: number) {
+    if (pct >= 90) return "#F0FDF4";
+    if (pct >= 70) return "#FFFBEB";
+    return "#FEF2F2";
+  }
+  const totalProductive = filtered.reduce((s, e) => s + e.productive, 0);
+  const productivePct = Math.min(totalProductive / Math.max(totalCalls * 0.3, 1) * 100, 100);
   const avgRate         = agents.length ? agents.reduce((s, e) => s + e.connect_rate, 0) / agents.length : 0;
   const top             = agents.length ? agents.reduce((a, b) => a.calls > b.calls ? a : b) : null;
   const maxCallsVal     = agents.length ? Math.max(...agents.map(e => e.calls)) : 1;
@@ -343,6 +381,43 @@ export default function Employees() {
                       </tr>
                     ))}
                   </tbody>
+                  {filtered.length > 0 && (
+                    <tfoot>
+                      <tr style={{ background: "#334155", color: "white" }}>
+                        <td colSpan={2} style={{ padding: "12px 16px", fontWeight: 700, fontSize: 13 }}>
+                          TOTAL — {filtered.length} Agents
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700 }}>{formatNumber(totalCalls)}</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                            <div style={{ width: `${Math.min(callsPct, 100)}%`, height: "100%", background: kpiColor(callsPct), borderRadius: 2 }} />
+                          </div>
+                          <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target ({formatNumber(targetTotalCalls)})</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalOutgoing)}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalIncoming)}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{formatNumber(totalConnected)}</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                            <div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} />
+                          </div>
+                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate (target {TARGET_CONNECT}%)</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(talktimePct) }}>{formatDuration(totalTalkTime)}</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                            <div style={{ width: `${Math.min(talktimePct, 100)}%`, height: "100%", background: kpiColor(talktimePct), borderRadius: 2 }} />
+                          </div>
+                          <div style={{ fontSize: 9, color: kpiColor(talktimePct), marginTop: 2 }}>{talktimePct.toFixed(0)}% of target</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatDuration(Math.round(avgDuration))}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(productivePct) }}>{formatNumber(totalProductive)}</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalLeads)}</td>
+                      </tr>
+                    </tfoot>
+                  )}
                 </table>
               ) : (
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
@@ -425,6 +500,43 @@ export default function Employees() {
                       );
                     })}
                   </tbody>
+                  {filtered.length > 0 && (
+                    <tfoot>
+                      <tr style={{ background: "#334155", color: "white" }}>
+                        <td colSpan={2} style={{ padding: "12px 16px", fontWeight: 700, fontSize: 13 }}>
+                          TOTAL — {filtered.length} Agents
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700 }}>{formatNumber(totalCalls)}</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                            <div style={{ width: `${Math.min(callsPct, 100)}%`, height: "100%", background: kpiColor(callsPct), borderRadius: 2 }} />
+                          </div>
+                          <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target ({formatNumber(targetTotalCalls)})</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalOutgoing)}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalIncoming)}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{formatNumber(totalConnected)}</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                            <div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} />
+                          </div>
+                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate (target {TARGET_CONNECT}%)</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(talktimePct) }}>{formatDuration(totalTalkTime)}</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                            <div style={{ width: `${Math.min(talktimePct, 100)}%`, height: "100%", background: kpiColor(talktimePct), borderRadius: 2 }} />
+                          </div>
+                          <div style={{ fontSize: 9, color: kpiColor(talktimePct), marginTop: 2 }}>{talktimePct.toFixed(0)}% of target</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatDuration(Math.round(avgDuration))}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(productivePct) }}>{formatNumber(totalProductive)}</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalLeads)}</td>
+                      </tr>
+                    </tfoot>
+                  )}
                 </table>
               )}
             </div>
