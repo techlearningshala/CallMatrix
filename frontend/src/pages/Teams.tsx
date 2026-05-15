@@ -57,7 +57,7 @@ function useUpdateUser() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, body }: { id: number; body: any }) => fetch(`${import.meta.env.VITE_API_URL ?? "http://72.61.251.36:8001"}/users/${id}`, {
-      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      method: "PUT", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("cm_token")}` }, body: JSON.stringify(body)
     }).then(r => r.json()),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["users"] })
   });
@@ -166,7 +166,7 @@ function TeamModal({ teams, team, onClose }: { teams: any[]; team?: any; onClose
   const qc = useQueryClient();
   const update = useMutation({
     mutationFn: (body: any) => fetch(`${import.meta.env.VITE_API_URL ?? "http://72.61.251.36:8001"}/teams/${team?.id}`, {
-      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+      method: "PUT", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("cm_token")}` }, body: JSON.stringify(body)
     }).then(r => r.json()),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["teams"] })
   });

@@ -462,16 +462,20 @@ export default function Settings() {
                     </tr>
                   </thead>
                   <tbody>
-                    {["dashboard", "employees", "calls", "leads", "teams", "settings"].map((page, pi) => (
+                    {["dashboard", "employees", "calls", "leads", "teams", "settings"].map((page, pi) => {
+                      const actions = (page === "calls" || page === "leads") 
+                        ? ["view", "export", "edit", "view_phone"]
+                        : ["view", "export", "edit"];
+                      return (
                       <>
-                        {["view", "export", "edit"].map((action, ai) => (
-                          <tr key={`${page}-${action}`} style={{ borderBottom: ai === 2 ? "1.5px solid #E2E8F0" : "1px solid #F8FAFC", background: pi % 2 === 0 ? "white" : "#FAFAFA" }}>
+                        {actions.map((action, ai) => (
+                          <tr key={`${page}-${action}`} style={{ borderBottom: ai === actions.length - 1 ? "1.5px solid #E2E8F0" : "1px solid #F8FAFC", background: pi % 2 === 0 ? "white" : "#FAFAFA" }}>
                             {ai === 0 && (
-                              <td rowSpan={3} style={{ padding: "8px 16px", fontWeight: 700, color: "#0F172A", textTransform: "capitalize", borderRight: "1px solid #E2E8F0", verticalAlign: "middle" }}>
+                              <td rowSpan={actions.length} style={{ padding: "8px 16px", fontWeight: 700, color: "#0F172A", textTransform: "capitalize", borderRight: "1px solid #E2E8F0", verticalAlign: "middle" }}>
                                 {page === "calls" ? "Call Log" : page.charAt(0).toUpperCase() + page.slice(1)}
                               </td>
                             )}
-                            <td style={{ padding: "6px 16px", color: "#64748B", fontSize: 12, textTransform: "capitalize" }}>{action}</td>
+                            <td style={{ padding: "6px 16px", color: "#64748B", fontSize: 12, textTransform: "capitalize" }}>{action === "view_phone" ? "View Phone" : action}</td>
                             {Object.entries(allPerms).map(([role, data]: [string, any]) => {
                               const perm = data.pages[page];
                               const checked = perm?.[action] ?? false;
@@ -486,7 +490,7 @@ export default function Settings() {
                                       await fetch(`${API}/users/permissions/${data.role_id}/${page}`, {
                                         method: "PUT",
                                         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-                                        body: JSON.stringify({ view: newPerm.view, export: newPerm.export, edit: newPerm.edit })
+                                        body: JSON.stringify({ view: newPerm.view, export: newPerm.export, edit: newPerm.edit, view_phone: newPerm.view_phone })
                                       });
                                       refetchPerms();
                                     }}
@@ -498,7 +502,8 @@ export default function Settings() {
                           </tr>
                         ))}
                       </>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

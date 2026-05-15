@@ -5,6 +5,7 @@ import Badge from "../components/Badge";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
 import { useCalls, useTeams, usePermissions } from "../api/hooks";
+import { maskPhone } from "../lib/utils";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatDate, formatNumber } from "../lib/utils";
@@ -27,6 +28,8 @@ export default function CallLog() {
   const [source, setSource] = useState<Source>("all");
   const [teamId, setTeamId] = useState<number | undefined>(undefined);
   const [callType, setCallType] = useState<string>("all");
+  const { data: perms } = usePermissions();
+  const canViewPhone = perms?.calls?.view_phone ?? true;
 
   const params = {
     ...dates, page, limit: PAGE_SIZE, source,
@@ -134,7 +137,7 @@ export default function CallLog() {
                 {(data?.results ?? []).map(c => (
                   <tr key={c.call_id} className="border-b border-slate-50 hover:bg-slate-50/50">
                     <td className="py-2.5 px-3 font-medium text-slate-800 whitespace-nowrap">{c.agent_name ?? "—"}</td>
-                    <td className="py-2.5 px-3 text-slate-600 font-mono text-xs">{c.client_number}</td>
+                    <td className="py-2.5 px-3 text-slate-600 font-mono text-xs">{canViewPhone ? (c.client_number ?? "—") : maskPhone(c.client_number)}</td>
                     <td className="py-2.5 px-3"><Badge text={c.direction} /></td>
                     <td className="py-2.5 px-3"><Badge text={c.status} /></td>
                     <td className="py-2.5 px-3 text-slate-500 text-xs whitespace-nowrap">{formatDate(c.start_time)}</td>

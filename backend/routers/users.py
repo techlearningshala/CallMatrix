@@ -79,10 +79,11 @@ async def update_user(user_id: int, body: UserUpdate, pool: asyncpg.Pool = Depen
             team_id       = COALESCE($4, team_id),
             agent_number  = COALESCE($5, agent_number),
             is_active     = COALESCE($6, is_active),
-            password_hash = CASE WHEN $8::text IS NOT NULL THEN $8::text ELSE password_hash END
+            password_hash = CASE WHEN $8::text IS NOT NULL THEN $8::text ELSE password_hash END,
+            reporting_to  = $9
         WHERE id = $7
-        RETURNING id, name, email, role_id, team_id, agent_number, is_active
-    """, body.name, body.email, body.role_id, body.team_id, body.agent_number, body.is_active, user_id, pw_hash)
+        RETURNING id, name, email, role_id, team_id, agent_number, is_active, reporting_to
+    """, body.name, body.email, body.role_id, body.team_id, body.agent_number, body.is_active, user_id, pw_hash, body.reporting_to)
     return dict(row)
 
 @router.delete("/{user_id}", status_code=204)
@@ -99,10 +100,10 @@ async def get_permissions(
     """Get permissions for current user's role."""
     role_id = _user.get("role_id", 4)
     rows = await pool.fetch("""
-        SELECT page, can_view, can_export, can_edit
+        SELECT page, can_view, can_export, can_edit, can_view_phone
         FROM role_permissions WHERE role_id = $1
     """, role_id)
-    return {r["page"]: {"view": r["can_view"], "export": r["can_export"], "edit": r["can_edit"]} for r in rows}
+    return {r["page"]: {"view": r["can_view"], "export": r["can_export"], "edit": r["can_edit"], "view_phone": bool(r["can_view_phone"])} for r in rows}
 
 @router.get("/permissions/all")
 async def get_all_permissions(
@@ -114,7 +115,7 @@ async def get_all_permissions(
         raise HTTPException(status_code=403, detail="Super Admin only")
     rows = await pool.fetch("""
         SELECT r.id as role_id, r.name as role_name, r.level,
-               p.page, p.can_view, p.can_export, p.can_edit
+               p.page, p.can_view, p.can_export, p.can_edit, COALESCE(p.can_view_phone, true) as can_view_phone
         FROM roles r
         LEFT JOIN role_permissions p ON r.id = p.role_id
         ORDER BY r.level, p.page
@@ -126,7 +127,7 @@ async def get_all_permissions(
             result[role] = {"role_id": row["role_id"], "level": row["level"], "pages": {}}
         if row["page"]:
             result[role]["pages"][row["page"]] = {
-                "view": row["can_view"], "export": row["can_export"], "edit": row["can_edit"]
+                "view": row["can_view"], "export": row["can_export"], "edit": row["can_edit"], "view_phone": row["can_view_phone"]
             }
     return result
 
@@ -141,11 +142,11 @@ async def update_permission(
     if _user.get("role_level") != 1:
         raise HTTPException(status_code=403, detail="Super Admin only")
     await pool.execute("""
-        INSERT INTO role_permissions (role_id, page, can_view, can_export, can_edit)
-        VALUES ($1, $2, $3, $4, $5)
+        INSERT INTO role_permissions (role_id, page, can_view, can_export, can_edit, can_view_phone)
+        VALUES ($1, $2, $3, $4, $5, $6)
         ON CONFLICT (role_id, page) DO UPDATE SET
-            can_view = $3, can_export = $4, can_edit = $5
-    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False))
+            can_view = $3, can_export = $4, can_edit = $5, can_view_phone = $6
+    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False), body.get("view_phone", True))
     return {"status": "updated"}
 
 @router.get("/permissions")
@@ -156,10 +157,10 @@ async def get_permissions(
     """Get permissions for current user's role."""
     role_id = _user.get("role_id", 4)
     rows = await pool.fetch("""
-        SELECT page, can_view, can_export, can_edit
+        SELECT page, can_view, can_export, can_edit, can_view_phone
         FROM role_permissions WHERE role_id = $1
     """, role_id)
-    return {r["page"]: {"view": r["can_view"], "export": r["can_export"], "edit": r["can_edit"]} for r in rows}
+    return {r["page"]: {"view": r["can_view"], "export": r["can_export"], "edit": r["can_edit"], "view_phone": bool(r["can_view_phone"])} for r in rows}
 
 @router.get("/permissions/all")
 async def get_all_permissions(
@@ -171,7 +172,7 @@ async def get_all_permissions(
         raise HTTPException(status_code=403, detail="Super Admin only")
     rows = await pool.fetch("""
         SELECT r.id as role_id, r.name as role_name, r.level,
-               p.page, p.can_view, p.can_export, p.can_edit
+               p.page, p.can_view, p.can_export, p.can_edit, COALESCE(p.can_view_phone, true) as can_view_phone
         FROM roles r
         LEFT JOIN role_permissions p ON r.id = p.role_id
         ORDER BY r.level, p.page
@@ -183,7 +184,7 @@ async def get_all_permissions(
             result[role] = {"role_id": row["role_id"], "level": row["level"], "pages": {}}
         if row["page"]:
             result[role]["pages"][row["page"]] = {
-                "view": row["can_view"], "export": row["can_export"], "edit": row["can_edit"]
+                "view": row["can_view"], "export": row["can_export"], "edit": row["can_edit"], "view_phone": row["can_view_phone"]
             }
     return result
 
@@ -198,11 +199,11 @@ async def update_permission(
     if _user.get("role_level") != 1:
         raise HTTPException(status_code=403, detail="Super Admin only")
     await pool.execute("""
-        INSERT INTO role_permissions (role_id, page, can_view, can_export, can_edit)
-        VALUES ($1, $2, $3, $4, $5)
+        INSERT INTO role_permissions (role_id, page, can_view, can_export, can_edit, can_view_phone)
+        VALUES ($1, $2, $3, $4, $5, $6)
         ON CONFLICT (role_id, page) DO UPDATE SET
-            can_view = $3, can_export = $4, can_edit = $5
-    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False))
+            can_view = $3, can_export = $4, can_edit = $5, can_view_phone = $6
+    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False), body.get("view_phone", True))
     return {"status": "updated"}
 
 @router.get("/permissions")
@@ -211,11 +212,16 @@ async def get_permissions(
     _user: dict = Depends(auth.get_current_user),
 ):
     role_id = _user.get("role_id", 4)
+    role_level = _user.get("role_level", 5)
+    # Super Admin gets all permissions
+    if role_level == 1:
+        pages = ["dashboard", "employees", "calls", "leads", "teams", "settings"]
+        return {p: {"view": True, "export": True, "edit": True, "view_phone": True} for p in pages}
     rows = await pool.fetch(
-        "SELECT page, can_view, can_export, can_edit FROM role_permissions WHERE role_id = $1",
+        "SELECT page, can_view, can_export, can_edit, can_view_phone FROM role_permissions WHERE role_id = $1",
         role_id
     )
-    return {r["page"]: {"view": r["can_view"], "export": r["can_export"], "edit": r["can_edit"]} for r in rows}
+    return {r["page"]: {"view": r["can_view"], "export": r["can_export"], "edit": r["can_edit"], "view_phone": bool(r["can_view_phone"])} for r in rows}
 
 @router.get("/permissions/all")
 async def get_all_permissions(
@@ -226,7 +232,7 @@ async def get_all_permissions(
         raise HTTPException(status_code=403, detail="Super Admin only")
     rows = await pool.fetch("""
         SELECT r.id as role_id, r.name as role_name, r.level,
-               p.page, p.can_view, p.can_export, p.can_edit
+               p.page, p.can_view, p.can_export, p.can_edit, COALESCE(p.can_view_phone, true) as can_view_phone
         FROM roles r LEFT JOIN role_permissions p ON r.id = p.role_id
         ORDER BY r.level, p.page
     """)
@@ -237,7 +243,7 @@ async def get_all_permissions(
             result[role] = {"role_id": row["role_id"], "level": row["level"], "pages": {}}
         if row["page"]:
             result[role]["pages"][row["page"]] = {
-                "view": row["can_view"], "export": row["can_export"], "edit": row["can_edit"]
+                "view": row["can_view"], "export": row["can_export"], "edit": row["can_edit"], "view_phone": row["can_view_phone"]
             }
     return result
 
@@ -251,9 +257,9 @@ async def update_permission(
     if _user.get("role_level") != 1:
         raise HTTPException(status_code=403, detail="Super Admin only")
     await pool.execute("""
-        INSERT INTO role_permissions (role_id, page, can_view, can_export, can_edit)
-        VALUES ($1, $2, $3, $4, $5)
+        INSERT INTO role_permissions (role_id, page, can_view, can_export, can_edit, can_view_phone)
+        VALUES ($1, $2, $3, $4, $5, $6)
         ON CONFLICT (role_id, page) DO UPDATE SET
-            can_view = $3, can_export = $4, can_edit = $5
-    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False))
+            can_view = $3, can_export = $4, can_edit = $5, can_view_phone = $6
+    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False), body.get("view_phone", True))
     return {"status": "updated"}

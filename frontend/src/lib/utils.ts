@@ -38,3 +38,11 @@ export function connectRateColor(rate: number): string {
   if (rate >= 20) return "text-amber-600";
   return "text-red-500";
 }
+
+
+export function maskPhone(phone: string | null | undefined): string {
+  if (phone === null || phone === undefined || phone === "") return "—";
+  const s = String(phone);
+  if (s.length <= 6) return s.slice(0, 2) + "*".repeat(s.length - 3) + s.slice(-1);
+  return s.slice(0, 4) + "*".repeat(s.length - 5) + s.slice(-1);
+}

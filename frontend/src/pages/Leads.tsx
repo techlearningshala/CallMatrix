@@ -4,7 +4,8 @@ import Layout from "../components/Layout";
 import StatCard from "../components/StatCard";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
-import { useLeads, useTeams } from "../api/hooks";
+import { useLeads, useTeams, usePermissions } from "../api/hooks";
+import { maskPhone } from "../lib/utils";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatNumber, formatDateShort } from "../lib/utils";
@@ -17,6 +18,8 @@ const SOURCE_OPTIONS: { value: Source; label: string; color: string }[] = [
 ];
 
 export default function Leads() {
+  const { data: perms } = usePermissions();
+  const canViewPhone = perms?.leads?.view_phone ?? true;
   const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -94,8 +97,8 @@ export default function Leads() {
               </thead>
               <tbody>
                 {(data?.results ?? []).map(l => (
-                  <tr key={l.client_number} className="border-b border-slate-50 hover:bg-slate-50/50">
-                    <td className="py-2.5 px-3 font-mono text-xs text-slate-700">{l.client_number}</td>
+                  <tr key={canViewPhone ? (l.client_number ?? "—") : maskPhone(l.client_number)} className="border-b border-slate-50 hover:bg-slate-50/50">
+                    <td className="py-2.5 px-3 font-mono text-xs text-slate-700">{canViewPhone ? (l.client_number ?? "—") : maskPhone(l.client_number)}</td>
                     <td className="py-2.5 px-3 font-medium text-slate-800">{l.calls}</td>
                     <td className="py-2.5 px-3 text-green-600 font-medium">{l.connected}</td>
                     <td className="py-2.5 px-3 text-slate-600">{formatDuration(l.talk_time)}</td>
