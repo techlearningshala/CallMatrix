@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const BASE = import.meta.env.VITE_API_URL ?? "http://72.61.251.36:8001";
 
 async function headers(): Promise<Record<string, string>> {
   const token = localStorage.getItem("cm_token");

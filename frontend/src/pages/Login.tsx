@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
+import { ArrowRight } from "lucide-react";
 
 export default function Login() {
   const { login } = useAuth();
@@ -11,69 +12,147 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   async function handle(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    try {
-      await login(email, password);
-      nav("/");
-    } catch {
-      setError("Invalid credentials. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    e.preventDefault(); setLoading(true); setError("");
+    try { await login(email, password); nav("/"); }
+    catch { setError("Invalid email or password. Please try again."); }
+    finally { setLoading(false); }
   }
 
+  const inp: React.CSSProperties = {
+    width: "100%", fontSize: 14, fontFamily: "inherit",
+    padding: "11px 15px", borderRadius: 10,
+    border: "1px solid #1E2338", background: "#0D0F18",
+    color: "#ECEEF5", outline: "none",
+    transition: "border-color 130ms, box-shadow 130ms",
+    boxSizing: "border-box" as const,
+  };
+
   return (
-    <div className="min-h-screen bg-[#F7F7F5] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        {/* Logo */}
-        <div className="flex flex-col items-center gap-2 mb-8">
-          <img src="/logo.jpeg" alt="CallMatrix" className="h-14 w-auto object-contain" />
-          <p className="text-gray-400 text-sm">Sales Intelligence</p>
+    <div style={{
+      minHeight: "100vh", background: "#080A12",
+      display: "flex", position: "relative", overflow: "hidden",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+    }}>
+      {/* Glow orbs */}
+      <div style={{ position: "absolute", top: "-10%", left: "-5%", width: 700, height: 700, borderRadius: "50%", background: "radial-gradient(circle, rgba(220,38,38,0.07) 0%, transparent 65%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", bottom: "-20%", left: "30%", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(220,38,38,0.04) 0%, transparent 65%)", pointerEvents: "none" }} />
+
+      {/* ── LEFT PANEL ── */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "48px 64px", position: "relative", minWidth: 0 }}>
+
+        {/* Logo + brand */}
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <img src="/logo.png" alt="LearningShala"
+            style={{ width: 44, height: 44, objectFit: "contain", flexShrink: 0 }}
+            onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <p style={{ fontSize: 16, fontWeight: 800, color: "#ECEEF5", margin: 0, letterSpacing: "-0.3px", lineHeight: 1.2 }}>CallMatrix</p>
+            <p style={{ fontSize: 10.5, color: "#3E4460", margin: 0, letterSpacing: "0.02em", lineHeight: 1.2 }}>Powered by LearningShala</p>
+          </div>
         </div>
 
-        <form onSubmit={handle} className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-          <h2 className="text-gray-800 font-semibold text-base mb-6">Sign in to your account</h2>
+        {/* Hero */}
+        <div style={{ maxWidth: 500 }}>
+          <h1 style={{ fontSize: 52, fontWeight: 800, color: "#ECEEF5", letterSpacing: "-1.5px", lineHeight: 1.08, margin: "0 0 22px" }}>
+            Call &amp; performance<br />
+            <span style={{ background: "linear-gradient(90deg, #DC2626, #EF4444, #FF6B6B)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+              intelligence.
+            </span>
+          </h1>
+          <p style={{ fontSize: 16, color: "#4A5075", lineHeight: 1.75, margin: "0 0 48px", maxWidth: 400 }}>
+            Call intelligence meets business performance. One platform to track, measure, and grow your entire sales operation.
+          </p>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5 uppercase tracking-wide">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-                className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:border-transparent transition-shadow"
-                style={{ "--tw-ring-color": "#FF1493" } as React.CSSProperties}
-                placeholder="you@example.com"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5 uppercase tracking-wide">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-                className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:border-transparent transition-shadow"
-                style={{ "--tw-ring-color": "#FF1493" } as React.CSSProperties}
-                placeholder="••••••••"
-              />
+          {/* Feature dots */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {[
+              { label: "Real-time call monitoring & CDR analytics",       color: "#DC2626" },
+              { label: "Agent performance scoring & leaderboards",         color: "#F79009" },
+              { label: "Multi-source data — Smartflo & Callyzer",          color: "#12B76A" },
+            ].map(f => (
+              <div key={f.label} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ width: 7, height: 7, borderRadius: "50%", background: f.color, flexShrink: 0, boxShadow: `0 0 8px ${f.color}70` }} />
+                <span style={{ fontSize: 14, color: "#5A6080" }}>{f.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom wordmark */}
+        <div>
+          <p style={{ fontSize: 11, color: "#1A1E30", margin: 0, fontWeight: 600, letterSpacing: "0.05em" }}>
+            CALLMATRIX · LEARNINGSHALA · {new Date().getFullYear()}
+          </p>
+        </div>
+      </div>
+
+      {/* ── RIGHT PANEL — Form ── */}
+      <div style={{
+        width: 440, flexShrink: 0,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        padding: 40,
+        background: "rgba(14,16,26,0.85)",
+        backdropFilter: "blur(28px)",
+        borderLeft: "1px solid #12152B",
+      }}>
+        <div style={{ width: "100%" }}>
+          {/* Mobile logo */}
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 36 }}>
+            <img src="/logo.png" alt="LearningShala"
+              style={{ width: 36, height: 36, objectFit: "contain", flexShrink: 0 }}
+              onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
+            <div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
+              <p style={{ fontSize: 14, fontWeight: 800, color: "#ECEEF5", margin: 0, lineHeight: 1.2 }}>CallMatrix</p>
+              <p style={{ fontSize: 10, color: "#3E4460", margin: 0, lineHeight: 1.2 }}>Powered by LearningShala</p>
             </div>
           </div>
 
-          {error && <p className="mt-3 text-xs text-red-500">{error}</p>}
+          <h2 style={{ fontSize: 26, fontWeight: 800, color: "#ECEEF5", margin: "0 0 6px", letterSpacing: "-0.5px" }}>
+            Welcome back
+          </h2>
+          <p style={{ fontSize: 14, color: "#4A5075", margin: "0 0 32px" }}>
+            Sign in to your account to continue
+          </p>
 
-          <button
-            type="submit"
-            disabled={loading}
-            style={{ backgroundColor: loading ? "#FFB3DE" : "#FF1493" }}
-            className="mt-6 w-full text-white font-medium rounded-lg py-2.5 text-sm transition-colors disabled:cursor-not-allowed"
-          >
-            {loading ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
+          <form onSubmit={handle} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+            <div>
+              <label style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.09em", textTransform: "uppercase", color: "#4A5075", marginBottom: 8 }}>Email Address</label>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)} required
+                placeholder="you@learningshala.in" style={inp}
+                onFocus={e => { e.target.style.borderColor = "#DC2626"; e.target.style.boxShadow = "0 0 0 3px rgba(220,38,38,0.10)"; }}
+                onBlur={e => { e.target.style.borderColor = "#1E2338"; e.target.style.boxShadow = "none"; }} />
+            </div>
+            <div>
+              <label style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.09em", textTransform: "uppercase", color: "#4A5075", marginBottom: 8 }}>Password</label>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)} required
+                placeholder="••••••••" style={inp}
+                onFocus={e => { e.target.style.borderColor = "#DC2626"; e.target.style.boxShadow = "0 0 0 3px rgba(220,38,38,0.10)"; }}
+                onBlur={e => { e.target.style.borderColor = "#1E2338"; e.target.style.boxShadow = "none"; }} />
+            </div>
+
+            {error && (
+              <div style={{ fontSize: 13, color: "#F04438", padding: "10px 14px", background: "rgba(240,68,56,0.08)", borderRadius: 10, border: "1px solid rgba(240,68,56,0.18)" }}>
+                {error}
+              </div>
+            )}
+
+            <button type="submit" disabled={loading} style={{
+              marginTop: 4, display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+              padding: "13px 20px", borderRadius: 11, border: "none",
+              cursor: loading ? "not-allowed" : "pointer",
+              background: loading ? "rgba(220,38,38,0.35)" : "linear-gradient(135deg, #DC2626, #991B1B)",
+              color: "white", fontSize: 15, fontWeight: 700, fontFamily: "inherit",
+              boxShadow: loading ? "none" : "0 6px 22px rgba(220,38,38,0.35)",
+              transition: "all 140ms",
+            }}>
+              {loading ? "Signing in…" : <><span>Sign in</span><ArrowRight size={16} /></>}
+            </button>
+          </form>
+
+          <p style={{ textAlign: "center", fontSize: 11, color: "#1E2338", marginTop: 32 }}>
+            CallMatrix · Powered by LearningShala
+          </p>
+        </div>
       </div>
     </div>
   );

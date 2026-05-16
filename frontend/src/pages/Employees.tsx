@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Users, TrendingUp, Phone, Star, Download, PhoneIncoming, PhoneOutgoing, Target, ChevronUp, ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { Download, SlidersHorizontal } from "lucide-react";
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
@@ -8,535 +8,384 @@ import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatNumber, pct } from "../lib/utils";
 
-const SOURCE_OPTIONS: { value: Source; label: string; color: string }[] = [
-  { value: "all",      label: "All",      color: "#6B7280" },
-  { value: "smartflo", label: "Smartflo", color: "#FF1493" },
-  { value: "callyzer", label: "Callyzer", color: "#0EA5E9" },
-];
-
-const TABS = ["Leaderboard", "Scorecard"] as const;
-type Tab = typeof TABS[number];
-
-type SortKey = "calls" | "outgoing" | "incoming" | "connected" | "connect_rate" | "talk_time" | "avg_duration" | "productive" | "unique_leads" | "score";
 type SortDir = "asc" | "desc";
 
-function MiniBar({ value, max, color = "#FF1493" }: { value: number; max: number; color?: string }) {
-  const p = max > 0 ? Math.min((value / max) * 100, 100) : 0;
+const SOURCE_OPTS: { value: Source; label: string }[] = [
+  { value: "all",      label: "All"      },
+  { value: "smartflo", label: "Smartflo" },
+  { value: "callyzer", label: "Callyzer" },
+];
+
+function MiniBar({ value, max, color }: { value: number; max: number; color: string }) {
+  const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
   return (
-    <div style={{ width: "100%", height: 4, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
-      <div style={{ width: `${p}%`, height: "100%", background: color, borderRadius: 2 }} />
+    <div style={{ height: 3, background: "var(--border)", borderRadius: 2, marginTop: 4, width: "100%" }}>
+      <div style={{ width: `${pct}%`, height: "100%", background: color, borderRadius: 2, transition: "width 0.3s" }} />
     </div>
   );
 }
 
-function SortableTh({ label, col, sortKey, sortDir, onSort }: { label: string; col: SortKey; sortKey: SortKey; sortDir: SortDir; onSort: (k: SortKey) => void }) {
-  const active = col === sortKey;
+function SortTh({ label, col, sortKey, sortDir, onSort }: { label: string; col: string; sortKey: string; sortDir: SortDir; onSort: (c: string) => void }) {
+  const active = sortKey === col;
   return (
-    <th onClick={() => onSort(col)}
-      style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em",
-        color: active ? "#FF1493" : "#94A3B8", textAlign: "left", whiteSpace: "nowrap", cursor: "pointer", userSelect: "none" }}>
-      <span style={{ display: "flex", alignItems: "center", gap: 2 }}>
-        {label}
-        {active
-          ? sortDir === "asc" ? <ChevronUp size={12} color="#FF1493" /> : <ChevronDown size={12} color="#FF1493" />
-          : <span style={{ color: "#E2E8F0", fontSize: 10 }}>↕</span>}
-      </span>
+    <th onClick={() => onSort(col)} style={{
+      padding: "10px 16px", fontSize: 10.5, fontWeight: 700,
+      textTransform: "uppercase", letterSpacing: "0.07em",
+      color: active ? "var(--accent)" : "var(--faint)",
+      textAlign: "right", whiteSpace: "nowrap", cursor: "pointer",
+      userSelect: "none", transition: "color 110ms",
+    }}>
+      {label} {active ? (sortDir === "desc" ? "↓" : "↑") : ""}
     </th>
   );
 }
 
-function exportCSV(agents: any[]) {
-  const headers = ["Name","Number","Calls","Outgoing","Incoming","Connected","Connect%","TalkTime","AvgDur","Productive","Leads"];
-  const rows = agents.map(e => [
-    `"${e.agent_name ?? ""}"`,
-    `"${(e.agent_number ?? "").split(",")[0].trim()}"`,
-    e.calls, e.outgoing, e.incoming, e.connected,
-    e.connect_rate, e.talk_time, e.avg_duration ?? 0,
-    e.productive, e.unique_leads
-  ]);
-  const totalCalls = agents.reduce((s, e) => s + e.calls, 0);
-  const totalOut = agents.reduce((s, e) => s + e.outgoing, 0);
-  const totalIn = agents.reduce((s, e) => s + e.incoming, 0);
-  const totalConn = agents.reduce((s, e) => s + e.connected, 0);
-  const totalTT = agents.reduce((s, e) => s + e.talk_time, 0);
-  const totalProd = agents.reduce((s, e) => s + e.productive, 0);
-  const totalLeadsCSV = agents.reduce((s, e) => s + (e.unique_leads ?? 0), 0);
-  const avgCR = totalCalls > 0 ? (totalConn / totalCalls * 100).toFixed(1) : 0;
-  const avgDurCSV = totalConn > 0 ? Math.round(agents.reduce((s,e) => s + (e.avg_duration??0)*e.connected,0)/totalConn) : 0;
-  const summaryRow = ["TOTAL - " + agents.length + " Agents","",totalCalls,totalOut,totalIn,totalConn,avgCR,totalTT,avgDurCSV,totalProd,totalLeadsCSV];
-  const csv = [headers, ...rows, summaryRow].map(r => r.join(",")).join("\n");
-  const blob = new Blob([csv], { type: "text/csv" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = "employees.csv"; a.click();
-  URL.revokeObjectURL(url);
+function calcScore(e: any) {
+  const cr = Math.min((e.connect_rate / 70) * 30, 30);
+  const tt = Math.min((e.talk_time / 7200) * 30, 30);
+  const lpc = e.calls > 0 ? e.unique_leads / e.calls : 0;
+  const lp = Math.min(lpc * 100 * 20, 20);
+  const cp = Math.min((e.calls / 250) * 20, 20);
+  return Math.round(cr + tt + lp + cp);
 }
 
-function calcScore(e: any) {
-  const talkTimeNorm = Math.min(e.talk_time / 7200, 1) * 100;  // target: 120 min/day
-  const callNorm     = Math.min(e.calls / 250, 1) * 100;        // target: 250 calls/day
-  const activityNorm = Math.max(talkTimeNorm, callNorm);         // whichever is higher wins
-  const leadsNorm    = Math.min(e.unique_leads / Math.max(e.calls, 1), 1) * 100;
-  const penalty      = e.calls < 10 ? 0.4 : 1.0;
-  return Math.round(((e.connect_rate * 0.30) + (activityNorm * 0.30) + (leadsNorm * 0.20) + (callNorm * 0.20)) * penalty);
-}
+const TARGET_CALLS    = 200;
+const TARGET_CONNECT  = 30;
+const TARGET_TALKTIME = 7200;
+const TARGET_PRODUCTIVE = 50;
+function kpiColor(pct: number) { return pct >= 90 ? "var(--green)" : pct >= 60 ? "var(--amber)" : "var(--red)"; }
 
 export default function Employees() {
   const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
-  const [search, setSearch] = useState("");
   const [source, setSource] = useState<Source>("all");
-  const [tab, setTab] = useState<Tab>("Leaderboard");
-  const [showFilters, setShowFilters] = useState(false);
   const [teamId, setTeamId] = useState<number | undefined>(undefined);
-  const [sortKey, setSortKey] = useState<SortKey>("calls");
+  const [search, setSearch] = useState("");
+  const [sortKey, setSortKey] = useState("calls");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-
-  const [minCalls, setMinCalls] = useState("");
-  const [maxCalls, setMaxCalls] = useState("");
-  const [minTalkTime, setMinTalkTime] = useState("");
-  const [maxTalkTime, setMaxTalkTime] = useState("");
-  const [minConnectRate, setMinConnectRate] = useState("");
-  const [maxConnectRate, setMaxConnectRate] = useState("");
-  const [minProductive, setMinProductive] = useState("");
-  const [maxProductive, setMaxProductive] = useState("");
+  const [view, setView] = useState<"leaderboard" | "scorecard">("leaderboard");
 
   const { data: teamsData } = useTeams();
   const { data: perms } = usePermissions();
   const canExport = perms?.employees?.export ?? true;
-  const canEdit = perms?.employees?.edit ?? false;
+
   const { data, isLoading } = useEmployees(dates, source, teamId);
-  const agents = useMemo(() => (data ?? []).filter(e => e.agent_name), [data]);
+
+  function handleSort(col: string) {
+    if (sortKey === col) setSortDir(d => d === "desc" ? "asc" : "desc");
+    else { setSortKey(col); setSortDir("desc"); }
+  }
 
   const filtered = useMemo(() => {
-    let result = agents.filter(e => {
-      if (search && !e.agent_name!.toLowerCase().includes(search.toLowerCase()) && !(e.agent_number ?? "").includes(search)) return false;
-      if (minCalls && e.calls < parseInt(minCalls)) return false;
-      if (maxCalls && e.calls > parseInt(maxCalls)) return false;
-      if (minTalkTime && e.talk_time < parseInt(minTalkTime) * 60) return false;
-      if (maxTalkTime && e.talk_time > parseInt(maxTalkTime) * 60) return false;
-      if (minConnectRate && e.connect_rate < parseFloat(minConnectRate)) return false;
-      if (maxConnectRate && e.connect_rate > parseFloat(maxConnectRate)) return false;
-      if (minProductive && e.productive < parseInt(minProductive)) return false;
-      if (maxProductive && e.productive > parseInt(maxProductive)) return false;
-      return true;
+    let rows = (data ?? []).filter(e => e.agent_name && (!search || e.agent_name.toLowerCase().includes(search.toLowerCase())));
+    rows.sort((a, b) => {
+      const av = (a as any)[sortKey] ?? 0;
+      const bv = (b as any)[sortKey] ?? 0;
+      return sortDir === "desc" ? bv - av : av - bv;
     });
-    return [...result].sort((a, b) => {
-      const av = sortKey === "score" ? calcScore(a) : (a as any)[sortKey] ?? 0;
-      const bv = sortKey === "score" ? calcScore(b) : (b as any)[sortKey] ?? 0;
-      return sortDir === "asc" ? av - bv : bv - av;
-    });
-  }, [agents, search, minCalls, maxCalls, minTalkTime, maxTalkTime, minConnectRate, maxConnectRate, minProductive, maxProductive, sortKey, sortDir]);
+    return rows;
+  }, [data, search, sortKey, sortDir]);
 
-  const handleSort = (key: SortKey) => {
-    if (sortKey === key) setSortDir(d => d === "asc" ? "desc" : "asc");
-    else { setSortKey(key); setSortDir("desc"); }
-  };
-
-  const resetFilters = () => {
-    setMinCalls(""); setMaxCalls(""); setMinTalkTime(""); setMaxTalkTime("");
-    setMinConnectRate(""); setMaxConnectRate(""); setMinProductive(""); setMaxProductive("");
-    setTeamId(undefined);
-    setSearch("");
-  };
-
-  const hasFilters = !!(minCalls || maxCalls || minTalkTime || maxTalkTime || minConnectRate || maxConnectRate || minProductive || maxProductive);
-
+  // Totals
   const totalCalls      = filtered.reduce((s, e) => s + e.calls, 0);
-  const totalIncoming   = filtered.reduce((s, e) => s + e.incoming, 0);
   const totalOutgoing   = filtered.reduce((s, e) => s + e.outgoing, 0);
-  const totalTalkTime   = filtered.reduce((s, e) => s + e.talk_time, 0);
+  const totalIncoming   = filtered.reduce((s, e) => s + e.incoming, 0);
   const totalConnected  = filtered.reduce((s, e) => s + e.connected, 0);
-  const totalMissed     = totalCalls - totalConnected;
-  const totalLeads      = filtered.reduce((s, e) => s + (e.unique_leads ?? 0), 0);
-  const avgConnectRate  = totalCalls > 0 ? (totalConnected / totalCalls * 100) : 0;
-  const avgDuration     = totalConnected > 0 ? filtered.reduce((s, e) => s + (e.avg_duration ?? 0) * e.connected, 0) / totalConnected : 0;
-  
-  // KPI targets
-  const TARGET_CALLS = 250;
-  const TARGET_TALKTIME = 7200; // 120 min in seconds
-  const TARGET_CONNECT = 60; // 60%
-  const agentCount = filtered.length;
-  const targetTotalCalls = TARGET_CALLS * agentCount;
-  const targetTotalTalktime = TARGET_TALKTIME * agentCount;
-  
-  const callsPct = targetTotalCalls > 0 ? (totalCalls / targetTotalCalls * 100) : 0;
-  const talktimePct = targetTotalTalktime > 0 ? (totalTalkTime / targetTotalTalktime * 100) : 0;
-  const connectPct = avgConnectRate / TARGET_CONNECT * 100;
-
-  
-  function kpiColor(pct: number) {
-    if (pct >= 90) return "#10B981";
-    if (pct >= 70) return "#F59E0B";
-    return "#EF4444";
-  }
-  function kpiBg(pct: number) {
-    if (pct >= 90) return "#F0FDF4";
-    if (pct >= 70) return "#FFFBEB";
-    return "#FEF2F2";
-  }
+  const totalTalkTime   = filtered.reduce((s, e) => s + e.talk_time, 0);
   const totalProductive = filtered.reduce((s, e) => s + e.productive, 0);
-  const productivePct = Math.min(totalProductive / Math.max(totalCalls * 0.3, 1) * 100, 100);
-  const avgRate         = agents.length ? agents.reduce((s, e) => s + e.connect_rate, 0) / agents.length : 0;
-  const top             = agents.length ? agents.reduce((a, b) => a.calls > b.calls ? a : b) : null;
-  const maxCallsVal     = agents.length ? Math.max(...agents.map(e => e.calls)) : 1;
-  const maxTalkVal      = agents.length ? Math.max(...agents.map(e => e.talk_time)) : 1;
-  const card: React.CSSProperties = { background: "white", borderRadius: 12, border: "1px solid #F1F5F9", padding: "16px 20px", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" };
-  const inputStyle: React.CSSProperties = { fontSize: 12, border: "1px solid #E2E8F0", borderRadius: 6, padding: "5px 8px", width: "75px", color: "#374151", outline: "none" };
+  const totalLeads      = filtered.reduce((s, e) => s + e.unique_leads, 0);
+  const avgConnectRate  = filtered.length ? filtered.reduce((s, e) => s + e.connect_rate, 0) / filtered.length : 0;
+  const avgDuration     = filtered.length ? filtered.reduce((s, e) => s + (e.avg_duration ?? 0), 0) / filtered.length : 0;
+
+  const maxCalls = filtered.length ? Math.max(...filtered.map(e => e.calls)) : 1;
+  const maxTalk  = filtered.length ? Math.max(...filtered.map(e => e.talk_time)) : 1;
+
+  const targetTotalCalls = filtered.length * TARGET_CALLS;
+  const callsPct      = targetTotalCalls ? (totalCalls / targetTotalCalls) * 100 : 0;
+  const connectPct    = TARGET_CONNECT ? (avgConnectRate / TARGET_CONNECT) * 100 : 0;
+  const talktimePct   = filtered.length ? (totalTalkTime / (filtered.length * TARGET_TALKTIME)) * 100 : 0;
+  const productivePct = filtered.length ? (totalProductive / (filtered.length * TARGET_PRODUCTIVE)) * 100 : 0;
+
+  // Summary stats for top bar
+  const topPerformer = filtered[0];
+  const totalCounselors = filtered.length;
+
+  function exportCSV() {
+    const headers = ["Name", "Phone", "Calls", "Outgoing", "Incoming", "Connected", "Connect%", "TalkTime", "AvgDur", "Productive", "Leads"];
+    const rows = filtered.map(e => [e.agent_name, e.agent_number ?? "", e.calls, e.outgoing, e.incoming, e.connected, e.connect_rate.toFixed(1), e.talk_time, e.avg_duration ?? 0, e.productive, e.unique_leads]);
+    const csv = [headers, ...rows].map(r => r.join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "employees.csv"; a.click();
+  }
+
+  const selSt: React.CSSProperties = {
+    fontSize: 12.5, fontFamily: "inherit", border: "1px solid var(--border)",
+    borderRadius: "var(--r-md)", padding: "7px 12px", background: "var(--card)",
+    color: "var(--muted)", cursor: "pointer", outline: "none", fontWeight: 500,
+  };
 
   return (
     <Layout>
+      {/* Header */}
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 20, fontWeight: 700, color: "#0F172A", margin: 0 }}>Employees</h1>
-          <p style={{ fontSize: 13, color: "#94A3B8", marginTop: 2 }}>Performance metrics, scorecard, and analytics</p>
+          <h1 style={{ fontSize: 21, fontWeight: 800, color: "var(--ink)", margin: 0, letterSpacing: "-0.4px" }}>Employees</h1>
+          <p style={{ fontSize: 13, color: "var(--muted)", margin: "3px 0 0" }}>Performance metrics, scorecard, and analytics</p>
         </div>
         <DateFilter preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
       </div>
 
-      {/* Controls */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
-        <div style={{ display: "flex", gap: 2, background: "#F8FAFC", borderRadius: 8, padding: 3, border: "1px solid #E2E8F0" }}>
-          {TABS.map(t => (
-            <button key={t} onClick={() => setTab(t)} style={{ padding: "5px 16px", borderRadius: 6, border: "none", fontSize: 13, fontWeight: 500, cursor: "pointer",
-              background: tab === t ? "white" : "transparent", color: tab === t ? "#0F172A" : "#94A3B8",
-              boxShadow: tab === t ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{t}</button>
+      {/* View tabs + source + team + actions */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
+        {/* View toggle */}
+        <div style={{ display: "flex", gap: 2, background: "var(--subtle)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: 3 }}>
+          {(["leaderboard", "scorecard"] as const).map(v => (
+            <button key={v} onClick={() => setView(v)} style={{
+              padding: "5px 16px", borderRadius: 7, border: "none",
+              fontSize: 12.5, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", textTransform: "capitalize",
+              background: view === v ? "var(--card)" : "transparent",
+              color: view === v ? "var(--ink)" : "var(--muted)",
+              boxShadow: view === v ? "var(--shadow-xs)" : "none", transition: "all 110ms",
+            }}>{v.charAt(0).toUpperCase() + v.slice(1)}</button>
           ))}
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <div style={{ display: "flex", gap: 3, background: "#F8FAFC", borderRadius: 8, padding: 3, border: "1px solid #E2E8F0" }}>
-            {SOURCE_OPTIONS.map(opt => (
-              <button key={opt.value} onClick={() => setSource(opt.value)} style={{ padding: "5px 12px", borderRadius: 6, border: "none", fontSize: 12, fontWeight: 600, cursor: "pointer",
-                background: source === opt.value ? "white" : "transparent", color: source === opt.value ? opt.color : "#94A3B8",
-                boxShadow: source === opt.value ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{opt.label}</button>
-            ))}
-          </div>
-          {/* Team Filter */}
-          <select value={teamId ?? ""} onChange={e => setTeamId(e.target.value ? Number(e.target.value) : undefined)}
-            style={{ fontSize: 12, border: "1px solid #E2E8F0", borderRadius: 8, padding: "6px 12px", color: teamId ? "#FF1493" : "#64748B", background: "white", cursor: "pointer", fontWeight: 500 }}>
-            <option value="">All Teams</option>
-            {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select>
-          <button onClick={() => setShowFilters(f => !f)}
-            style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8,
-              border: `1px solid ${showFilters ? "#FF1493" : "#E2E8F0"}`,
-              background: showFilters ? "#FFF0F7" : "white", fontSize: 12, fontWeight: 600,
-              color: showFilters ? "#FF1493" : "#64748B", cursor: "pointer" }}>
-            <SlidersHorizontal size={13} /> Filters
-            {hasFilters && <span style={{ background: "#FF1493", color: "white", borderRadius: 10, padding: "1px 6px", fontSize: 10, marginLeft: 2 }}>ON</span>}
-          </button>
-          {canExport && <button onClick={() => exportCSV(filtered)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8,
-            border: "1px solid #E2E8F0", background: "white", fontSize: 12, fontWeight: 600, color: "#64748B", cursor: "pointer" }}>
-            <Download size={13} /> CSV
-          </button>}
-        </div>
-      </div>
 
-      {/* Filter Panel */}
-      {showFilters && (
-        <div style={{ background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0", padding: "16px 20px", marginBottom: 16, boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-            <p style={{ fontSize: 13, fontWeight: 600, color: "#0F172A", margin: 0 }}>Drill-down Filters</p>
-            {hasFilters && (
-              <button onClick={resetFilters} style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "#EF4444", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "3px 10px", cursor: "pointer", fontWeight: 600 }}>
-                <X size={11} /> Clear All
-              </button>
-            )}
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 16 }}>
-            {[
-              { label: "Total Calls", unit: "calls", min: minCalls, setMin: setMinCalls, max: maxCalls, setMax: setMaxCalls },
-              { label: "Talk Time", unit: "min", min: minTalkTime, setMin: setMinTalkTime, max: maxTalkTime, setMax: setMaxTalkTime },
-              { label: "Connect Rate", unit: "%", min: minConnectRate, setMin: setMinConnectRate, max: maxConnectRate, setMax: setMaxConnectRate },
-              { label: "Productive Calls", unit: "calls", min: minProductive, setMin: setMinProductive, max: maxProductive, setMax: setMaxProductive },
-            ].map(f => (
-              <div key={f.label}>
-                <p style={{ fontSize: 11, fontWeight: 600, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>{f.label}</p>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <input type="number" placeholder={`Min ${f.unit}`} value={f.min} onChange={e => f.setMin(e.target.value)} style={inputStyle} />
-                  <span style={{ fontSize: 11, color: "#94A3B8" }}>–</span>
-                  <input type="number" placeholder={`Max ${f.unit}`} value={f.max} onChange={e => f.setMax(e.target.value)} style={inputStyle} />
-                  <span style={{ fontSize: 10, color: "#94A3B8" }}>{f.unit}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+        {/* Source */}
+        <div style={{ display: "flex", gap: 2, background: "var(--subtle)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: 3 }}>
+          {SOURCE_OPTS.map(o => (
+            <button key={o.value} onClick={() => setSource(o.value)} style={{
+              padding: "5px 13px", borderRadius: 7, border: "none",
+              fontSize: 12.5, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
+              background: source === o.value ? "var(--accent)" : "transparent",
+              color: source === o.value ? "white" : "var(--muted)",
+              boxShadow: source === o.value ? "var(--shadow-xs)" : "none", transition: "all 110ms",
+            }}>{o.label}</button>
+          ))}
         </div>
-      )}
+
+        {/* Team */}
+        <select value={teamId ?? ""} onChange={e => setTeamId(e.target.value ? Number(e.target.value) : undefined)} style={{ ...selSt, color: teamId ? "var(--accent)" : "var(--muted)" }}>
+          <option value="">All Teams</option>
+          {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
+
+        {/* Search */}
+        <input type="text" placeholder="Search by name…" value={search} onChange={e => setSearch(e.target.value)}
+          style={{ ...selSt, flex: 1, minWidth: 160 }} />
+
+        {/* Export */}
+        {canExport && (
+          <button onClick={exportCSV} style={{
+            display: "flex", alignItems: "center", gap: 6,
+            padding: "7px 14px", borderRadius: "var(--r-md)",
+            border: "1px solid var(--border)", background: "var(--card)",
+            fontSize: 12.5, color: "var(--muted)", cursor: "pointer", fontFamily: "inherit", fontWeight: 600,
+          }}><Download size={13} /> CSV</button>
+        )}
+      </div>
 
       {isLoading ? <Spinner /> : (
         <>
-          {/* KPI Cards */}
-          <div className="kpi-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 12, marginBottom: 12 }}>
-            {([
-              { label: "Total Counsellors", value: agents.length,            icon: Users,      color: "#6366F1" },
-              { label: "Avg Connect Rate",  value: pct(avgRate),             icon: TrendingUp, color: "#10B981" },
-              { label: "Top Performer",     value: top?.agent_name ?? "—",   icon: Star,       color: "#F59E0B", sub: top ? `${formatNumber(top.calls)} calls` : "" },
-              { label: "Total Calls",       value: formatNumber(totalCalls),  icon: Phone,      color: "#8B5CF6" },
-            ] as const).map((c, idx) => (
-              <div key={idx} style={card}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-                  <p style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", color: "#94A3B8" }}>{c.label}</p>
-                  <div style={{ width: 32, height: 32, borderRadius: 8, background: c.color + "15", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <c.icon size={15} color={c.color} />
-                  </div>
-                </div>
-                <p style={{ fontSize: 24, fontWeight: 700, color: "#0F172A", letterSpacing: "-0.5px", lineHeight: 1 }}>{c.value}</p>
-                {"sub" in c && c.sub && <p style={{ fontSize: 12, color: "#94A3B8", marginTop: 4 }}>{c.sub}</p>}
+          {/* Summary stat cards */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 14, marginBottom: 20 }}>
+            {[
+              { label: "Total Counsellors", value: totalCounselors,         color: "var(--blue)"   },
+              { label: "Avg Connect Rate",  value: pct(avgConnectRate),      color: "var(--green)"  },
+              { label: "Top Performer",     value: topPerformer?.agent_name ?? "—", color: "var(--accent)", sub: topPerformer ? `${formatNumber(topPerformer.calls)} calls` : undefined },
+              { label: "Total Calls",       value: formatNumber(totalCalls), color: "var(--ink)"    },
+            ].map(s => (
+              <div key={s.label} style={{
+                background: "var(--card)", border: "1px solid var(--border)",
+                borderRadius: "var(--r-lg)", padding: "18px 22px",
+                boxShadow: "var(--shadow-sm)", transition: "box-shadow 150ms, transform 150ms",
+              }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.boxShadow = "var(--shadow-lift)"; (e.currentTarget as HTMLElement).style.transform = "translateY(-1px)"; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.boxShadow = "var(--shadow-sm)"; (e.currentTarget as HTMLElement).style.transform = ""; }}>
+                <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", margin: "0 0 10px" }}>{s.label}</p>
+                <p style={{ fontSize: s.label === "Top Performer" ? 18 : 26, fontWeight: 800, color: s.color, letterSpacing: s.label === "Top Performer" ? "-0.3px" : "-0.5px", margin: 0, lineHeight: 1.1 }}>{s.value}</p>
+                {(s as any).sub && <p style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 4 }}>{(s as any).sub}</p>}
               </div>
             ))}
           </div>
 
-          {/* Inbound / Outbound / Outcomes */}
-          <div className="ioo-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
-            <div style={card}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-                <div style={{ width: 28, height: 28, borderRadius: 7, background: "#EFF6FF", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <PhoneIncoming size={13} color="#3B82F6" />
+          {/* Inbound / Outbound / Outcomes summary */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14, marginBottom: 22 }}>
+            {[
+              { label: "Inbound",  color: "var(--blue)",  vals: [{ l: "Total", v: formatNumber(totalIncoming) }, { l: "Talk Time", v: formatDuration(totalTalkTime) }] },
+              { label: "Outbound", color: "var(--amber)", vals: [{ l: "Total", v: formatNumber(totalOutgoing) }, { l: "Productive", v: formatNumber(totalProductive) }] },
+              { label: "Outcomes", color: "var(--green)", vals: [{ l: "Connected", v: formatNumber(totalConnected) }, { l: "Not Connected", v: formatNumber(totalCalls - totalConnected) }] },
+            ].map(card => (
+              <div key={card.label} style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--r-lg)", padding: "16px 20px", boxShadow: "var(--shadow-sm)" }}>
+                <p style={{ fontSize: 11, fontWeight: 700, color: card.color, textTransform: "uppercase", letterSpacing: "0.07em", margin: "0 0 14px" }}>{card.label}</p>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  {card.vals.map(v => (
+                    <div key={v.l}>
+                      <p style={{ fontSize: 10.5, color: "var(--faint)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>{v.l}</p>
+                      <p style={{ fontSize: 20, fontWeight: 800, color: card.color, margin: 0, letterSpacing: "-0.2px" }}>{v.v}</p>
+                    </div>
+                  ))}
                 </div>
-                <div><p style={{ fontSize: 12, fontWeight: 600, color: "#0F172A", margin: 0 }}>Inbound</p><p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>Calls received</p></div>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Total</p><p style={{ fontSize: 20, fontWeight: 700, color: "#0F172A" }}>{formatNumber(totalIncoming)}</p></div>
-                <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Talk Time</p><p style={{ fontSize: 20, fontWeight: 700, color: "#3B82F6" }}>{formatDuration(totalTalkTime)}</p></div>
-              </div>
-            </div>
-            <div style={card}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-                <div style={{ width: 28, height: 28, borderRadius: 7, background: "#FFF7ED", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <PhoneOutgoing size={13} color="#F97316" />
-                </div>
-                <div><p style={{ fontSize: 12, fontWeight: 600, color: "#0F172A", margin: 0 }}>Outbound</p><p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>Calls made</p></div>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Total</p><p style={{ fontSize: 20, fontWeight: 700, color: "#0F172A" }}>{formatNumber(totalOutgoing)}</p></div>
-                <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Productive</p><p style={{ fontSize: 20, fontWeight: 700, color: "#F97316" }}>{formatNumber(totalProductive)}</p></div>
-              </div>
-            </div>
-            <div style={card}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-                <div style={{ width: 28, height: 28, borderRadius: 7, background: "#F0FDF4", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <Target size={13} color="#10B981" />
-                </div>
-                <div><p style={{ fontSize: 12, fontWeight: 600, color: "#0F172A", margin: 0 }}>Outcomes</p><p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>Results summary</p></div>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Connected</p><p style={{ fontSize: 20, fontWeight: 700, color: "#10B981" }}>{formatNumber(totalConnected)}</p></div>
-                <div><p style={{ fontSize: 10, color: "#94A3B8", textTransform: "uppercase", marginBottom: 2 }}>Not Connected</p><p style={{ fontSize: 20, fontWeight: 700, color: "#EF4444" }}>{formatNumber(totalMissed)}</p></div>
-              </div>
-            </div>
+            ))}
           </div>
 
-          {/* Table */}
-          <div style={{ background: "white", borderRadius: 12, border: "1px solid #F1F5F9", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
-            <div style={{ padding: "12px 16px", borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", gap: 10 }}>
-              <input type="text" placeholder="Search by name or number..." value={search} onChange={e => setSearch(e.target.value)}
-                style={{ flex: 1, fontSize: 13, border: "1px solid #E2E8F0", borderRadius: 8, padding: "7px 12px", outline: "none", color: "#0F172A" }} />
-              <span style={{ fontSize: 12, color: "#94A3B8", whiteSpace: "nowrap" }}>{filtered.length} / {agents.length} agents</span>
-            </div>
+          {/* Search count */}
+          <div style={{ marginBottom: 10, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <p style={{ fontSize: 12.5, color: "var(--faint)", margin: 0 }}>{filtered.length} / {(data ?? []).filter(e => e.agent_name).length} agents</p>
+          </div>
+
+          {/* Table card */}
+          <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--r-lg)", overflow: "hidden", boxShadow: "var(--shadow-sm)" }}>
             <div style={{ overflowX: "auto" }}>
-              {tab === "Leaderboard" ? (
+              {view === "leaderboard" ? (
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                   <thead>
-                    <tr style={{ borderBottom: "1px solid #F1F5F9", background: "#FAFAFA" }}>
-                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>#</th>
-                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>Name</th>
-                      <SortableTh label="Calls"      col="calls"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Outgoing"   col="outgoing"     sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Incoming"   col="incoming"     sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Connected"  col="connected"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Connect %"  col="connect_rate" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Talk Time"  col="talk_time"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Avg Dur"    col="avg_duration" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Productive" col="productive"   sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Leads"      col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                    <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--subtle)" }}>
+                      <th style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left" }}>#</th>
+                      <th style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left" }}>Name</th>
+                      <SortTh label="Calls"      col="calls"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Outgoing"   col="outgoing"     sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Incoming"   col="incoming"     sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Connected"  col="connected"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Connect %"  col="connect_rate" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Talk Time"  col="talk_time"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Avg Dur"    col="avg_duration" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Productive" col="productive"   sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Leads"      col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.map((e, i) => (
-                      <tr key={`lb-${i}`} style={{ borderBottom: "1px solid #F8FAFC" }}
-                        onMouseEnter={el => (el.currentTarget.style.background = "#FAFAFA")}
+                      <tr key={`lb-${i}`} style={{ borderBottom: "1px solid var(--border)", transition: "background 100ms" }}
+                        onMouseEnter={el => (el.currentTarget.style.background = "var(--card-hover)")}
                         onMouseLeave={el => (el.currentTarget.style.background = "")}>
-                        <td style={{ padding: "10px 12px", color: "#CBD5E1", fontSize: 12 }}>{i + 1}</td>
-                        <td style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
-                          <p style={{ fontWeight: 600, color: "#0F172A", margin: 0 }}>{e.agent_name}</p>
-                          <p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>{e.agent_number ?? "—"}</p>
+                        <td style={{ padding: "11px 16px", color: "var(--faint)", fontSize: 12 }}>{i + 1}</td>
+                        <td style={{ padding: "11px 16px", whiteSpace: "nowrap" }}>
+                          <p style={{ fontWeight: 700, color: "var(--ink)", margin: 0 }}>{e.agent_name}</p>
+                          <p style={{ fontSize: 11, color: "var(--faint)", margin: 0, fontFamily: "'JetBrains Mono',monospace" }}>{e.agent_number ?? "—"}</p>
                         </td>
-                        <td style={{ padding: "10px 12px" }}>
-                          <p style={{ fontWeight: 700, color: "#0F172A", margin: 0 }}>{formatNumber(e.calls)}</p>
-                          <MiniBar value={e.calls} max={maxCallsVal} color="#6366F1" />
+                        <td style={{ padding: "11px 16px", textAlign: "right" }}>
+                          <p style={{ fontWeight: 700, color: "var(--ink)", margin: 0 }}>{formatNumber(e.calls)}</p>
+                          <MiniBar value={e.calls} max={maxCalls} color="var(--accent)" />
                         </td>
-                        <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatNumber(e.outgoing)}</td>
-                        <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatNumber(e.incoming)}</td>
-                        <td style={{ padding: "10px 12px", color: "#10B981", fontWeight: 600 }}>{formatNumber(e.connected)}</td>
-                        <td style={{ padding: "10px 12px" }}>
-                          <span style={{ fontWeight: 600, color: e.connect_rate >= 50 ? "#10B981" : e.connect_rate >= 20 ? "#F59E0B" : "#EF4444" }}>{pct(e.connect_rate)}</span>
+                        <td style={{ padding: "11px 16px", color: "var(--muted)", textAlign: "right" }}>{formatNumber(e.outgoing)}</td>
+                        <td style={{ padding: "11px 16px", color: "var(--muted)", textAlign: "right" }}>{formatNumber(e.incoming)}</td>
+                        <td style={{ padding: "11px 16px", color: "var(--green)", fontWeight: 700, textAlign: "right" }}>{formatNumber(e.connected)}</td>
+                        <td style={{ padding: "11px 16px", textAlign: "right" }}>
+                          <span style={{ fontWeight: 700, color: e.connect_rate >= 50 ? "var(--green)" : e.connect_rate >= 20 ? "var(--amber)" : "var(--red)" }}>{pct(e.connect_rate)}</span>
                         </td>
-                        <td style={{ padding: "10px 12px" }}>
-                          <p style={{ color: "#64748B", margin: 0 }}>{formatDuration(e.talk_time)}</p>
-                          <MiniBar value={e.talk_time} max={maxTalkVal} color="#10B981" />
+                        <td style={{ padding: "11px 16px", textAlign: "right" }}>
+                          <p style={{ color: "var(--muted)", margin: 0 }}>{formatDuration(e.talk_time)}</p>
+                          <MiniBar value={e.talk_time} max={maxTalk} color="var(--green)" />
                         </td>
-                        <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatDuration(e.avg_duration ?? 0)}</td>
-                        <td style={{ padding: "10px 12px", color: "#64748B" }}>{e.productive}</td>
-                        <td style={{ padding: "10px 12px", color: "#64748B" }}>{formatNumber(e.unique_leads)}</td>
+                        <td style={{ padding: "11px 16px", color: "var(--muted)", textAlign: "right" }}>{formatDuration(e.avg_duration ?? 0)}</td>
+                        <td style={{ padding: "11px 16px", color: "var(--muted)", textAlign: "right" }}>{e.productive}</td>
+                        <td style={{ padding: "11px 16px", color: "var(--muted)", textAlign: "right" }}>{formatNumber(e.unique_leads)}</td>
                       </tr>
                     ))}
                   </tbody>
                   {filtered.length > 0 && (
                     <tfoot>
-                      <tr style={{ background: "#334155", color: "white" }}>
-                        <td colSpan={2} style={{ padding: "12px 16px", fontWeight: 700, fontSize: 13 }}>
-                          TOTAL — {filtered.length} Agents
-                        </td>
+                      <tr style={{ background: "var(--ink)", color: "white" }}>
+                        <td colSpan={2} style={{ padding: "12px 16px", fontWeight: 800, fontSize: 13 }}>TOTAL — {filtered.length} Agents</td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700 }}>{formatNumber(totalCalls)}</div>
-                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                          <div style={{ fontSize: 14, fontWeight: 800 }}>{formatNumber(totalCalls)}</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.15)", borderRadius: 2, marginTop: 4 }}>
                             <div style={{ width: `${Math.min(callsPct, 100)}%`, height: "100%", background: kpiColor(callsPct), borderRadius: 2 }} />
                           </div>
-                          <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target ({formatNumber(targetTotalCalls)})</div>
+                          <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target</div>
                         </td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalOutgoing)}</td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalIncoming)}</td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{formatNumber(totalConnected)}</div>
-                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
-                            <div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} />
-                          </div>
-                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate (target {TARGET_CONNECT}%)</div>
+                          <div style={{ fontSize: 14, fontWeight: 800, color: kpiColor(connectPct) }}>{formatNumber(totalConnected)}</div>
+                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate</div>
                         </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(talktimePct) }}>{formatDuration(totalTalkTime)}</div>
-                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
-                            <div style={{ width: `${Math.min(talktimePct, 100)}%`, height: "100%", background: kpiColor(talktimePct), borderRadius: 2 }} />
-                          </div>
-                          <div style={{ fontSize: 9, color: kpiColor(talktimePct), marginTop: 2 }}>{talktimePct.toFixed(0)}% of target</div>
+                        <td colSpan={5} style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 800, color: kpiColor(talktimePct) }}>{formatDuration(totalTalkTime)}</div>
                         </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatDuration(Math.round(avgDuration))}</td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(productivePct) }}>{formatNumber(totalProductive)}</div>
-                        </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalLeads)}</td>
                       </tr>
                     </tfoot>
                   )}
                 </table>
               ) : (
+                /* SCORECARD */
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                   <thead>
-                    <tr style={{ borderBottom: "1px solid #F1F5F9", background: "#FAFAFA" }}>
-                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>#</th>
-                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>Name</th>
-                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left" }}>Grade</th>
-                      <SortableTh label="Score"        col="score"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Connect Rate" col="connect_rate" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Talk Time"   col="talk_time" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Leads/Call"   col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="Total Calls"  col="calls"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <SortableTh label="ACHT"         col="avg_duration" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                    <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--subtle)" }}>
+                      <th style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left" }}>#</th>
+                      <th style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left" }}>Name</th>
+                      <th style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left" }}>Grade</th>
+                      <SortTh label="Score"        col="score"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Connect Rate" col="connect_rate" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Talk Time"    col="talk_time"    sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Leads/Call"   col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="Total Calls"  col="calls"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortTh label="ACHT"         col="avg_duration" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.map((e, i) => {
                       const score = calcScore(e);
                       const grade = score >= 75 ? "A" : score >= 55 ? "B" : score >= 35 ? "C" : "D";
-                      const gc = score >= 75 ? "#10B981" : score >= 55 ? "#3B82F6" : score >= 35 ? "#F59E0B" : "#EF4444";
-                      const tpc = e.calls > 0 ? Math.round(e.talk_time / e.calls) : 0;
+                      const gc = score >= 75 ? "var(--green)" : score >= 55 ? "var(--blue)" : score >= 35 ? "var(--amber)" : "var(--red)";
                       const lpc = e.calls > 0 ? (e.unique_leads / e.calls).toFixed(2) : "0.00";
                       return (
-                        <tr key={`scorecard-${i}`} style={{ borderBottom: "1px solid #F8FAFC" }}
-                          onMouseEnter={el => (el.currentTarget.style.background = "#FAFAFA")}
+                        <tr key={`sc-${i}`} style={{ borderBottom: "1px solid var(--border)", transition: "background 100ms" }}
+                          onMouseEnter={el => (el.currentTarget.style.background = "var(--card-hover)")}
                           onMouseLeave={el => (el.currentTarget.style.background = "")}>
-                          <td style={{ padding: "10px 12px", color: "#CBD5E1", fontSize: 12 }}>{i + 1}</td>
-                          <td style={{ padding: "10px 12px", whiteSpace: "nowrap" }}>
-                            <p style={{ fontWeight: 600, color: "#0F172A", margin: 0 }}>{e.agent_name}</p>
-                            <p style={{ fontSize: 11, color: "#94A3B8", margin: 0 }}>{formatNumber(e.calls)} calls total</p>
+                          <td style={{ padding: "11px 16px", color: "var(--faint)", fontSize: 12 }}>{i + 1}</td>
+                          <td style={{ padding: "11px 16px", whiteSpace: "nowrap" }}>
+                            <p style={{ fontWeight: 700, color: "var(--ink)", margin: 0 }}>{e.agent_name}</p>
+                            <p style={{ fontSize: 11, color: "var(--faint)", margin: 0 }}>{formatNumber(e.calls)} calls total</p>
                           </td>
-                          <td style={{ padding: "10px 12px" }}>
-                            <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 28, height: 28, borderRadius: 6, background: gc + "18", fontSize: 14, fontWeight: 800, color: gc }}>{grade}</span>
+                          <td style={{ padding: "11px 16px" }}>
+                            <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 28, height: 28, borderRadius: 7, background: gc + "18", fontSize: 13, fontWeight: 800, color: gc }}>{grade}</span>
                           </td>
-                          <td style={{ padding: "10px 12px" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                              <div style={{ width: 60, height: 6, background: "#F1F5F9", borderRadius: 3 }}>
+                          <td style={{ padding: "11px 16px", textAlign: "right" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 8, justifyContent: "flex-end" }}>
+                              <div style={{ width: 56, height: 5, background: "var(--border)", borderRadius: 3 }}>
                                 <div style={{ width: `${score}%`, height: "100%", background: gc, borderRadius: 3 }} />
                               </div>
-                              <span style={{ fontSize: 12, fontWeight: 700, color: gc }}>{score}</span>
+                              <span style={{ fontSize: 12.5, fontWeight: 800, color: gc }}>{score}</span>
                             </div>
                           </td>
-                          <td style={{ padding: "10px 12px", minWidth: 110 }}>
-                            <span style={{ fontWeight: 600, color: e.connect_rate >= 50 ? "#10B981" : e.connect_rate >= 20 ? "#F59E0B" : "#EF4444" }}>{pct(e.connect_rate)}</span>
-                            <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>30%</span>
-                            <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
-                              <div style={{ width: `${Math.min(e.connect_rate, 100)}%`, height: "100%", borderRadius: 2, background: e.connect_rate >= 50 ? "#10B981" : e.connect_rate >= 20 ? "#F59E0B" : "#EF4444" }} />
+                          <td style={{ padding: "11px 16px", textAlign: "right", minWidth: 120 }}>
+                            <span style={{ fontWeight: 700, color: e.connect_rate >= 50 ? "var(--green)" : e.connect_rate >= 20 ? "var(--amber)" : "var(--red)" }}>{pct(e.connect_rate)}</span>
+                            <span style={{ fontSize: 10, color: "var(--faint)", marginLeft: 4 }}>30%</span>
+                            <div style={{ height: 3, background: "var(--border)", borderRadius: 2, marginTop: 4 }}>
+                              <div style={{ width: `${Math.min(e.connect_rate, 100)}%`, height: "100%", borderRadius: 2, background: e.connect_rate >= 50 ? "var(--green)" : e.connect_rate >= 20 ? "var(--amber)" : "var(--red)" }} />
                             </div>
                           </td>
-                          <td style={{ padding: "10px 12px", minWidth: 110 }}>
-                            <span style={{ color: "#64748B" }}>{formatDuration(e.talk_time)}</span>
-                            <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>30%</span>
-                            <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
-                              <div style={{ width: `${Math.min(e.talk_time / 7200 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "#6366F1" }} />
+                          <td style={{ padding: "11px 16px", textAlign: "right", minWidth: 120 }}>
+                            <span style={{ color: "var(--muted)" }}>{formatDuration(e.talk_time)}</span>
+                            <span style={{ fontSize: 10, color: "var(--faint)", marginLeft: 4 }}>30%</span>
+                            <div style={{ height: 3, background: "var(--border)", borderRadius: 2, marginTop: 4 }}>
+                              <div style={{ width: `${Math.min(e.talk_time / 7200 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "var(--accent)" }} />
                             </div>
                           </td>
-                          <td style={{ padding: "10px 12px", minWidth: 100 }}>
-                            <span style={{ color: "#64748B" }}>{lpc}</span>
-                            <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>20%</span>
-                            <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
-                              <div style={{ width: `${Math.min(parseFloat(lpc) * 100, 100)}%`, height: "100%", borderRadius: 2, background: "#8B5CF6" }} />
+                          <td style={{ padding: "11px 16px", textAlign: "right", minWidth: 110 }}>
+                            <span style={{ color: "var(--muted)" }}>{lpc}</span>
+                            <span style={{ fontSize: 10, color: "var(--faint)", marginLeft: 4 }}>20%</span>
+                            <div style={{ height: 3, background: "var(--border)", borderRadius: 2, marginTop: 4 }}>
+                              <div style={{ width: `${Math.min(parseFloat(lpc) * 100, 100)}%`, height: "100%", borderRadius: 2, background: "var(--purple)" }} />
                             </div>
                           </td>
-                          <td style={{ padding: "10px 12px", minWidth: 100 }}>
-                            <span style={{ color: "#64748B" }}>{formatNumber(e.calls)}</span>
-                            <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>20%</span>
-                            <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
-                              <div style={{ width: `${Math.min(e.calls / 250 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "#F59E0B" }} />
+                          <td style={{ padding: "11px 16px", textAlign: "right", minWidth: 110 }}>
+                            <span style={{ color: "var(--muted)" }}>{formatNumber(e.calls)}</span>
+                            <span style={{ fontSize: 10, color: "var(--faint)", marginLeft: 4 }}>20%</span>
+                            <div style={{ height: 3, background: "var(--border)", borderRadius: 2, marginTop: 4 }}>
+                              <div style={{ width: `${Math.min(e.calls / 250 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "var(--amber)" }} />
                             </div>
                           </td>
-                          <td style={{ padding: "10px 12px", minWidth: 100 }}>
-                            <span style={{ color: "#64748B" }}>{formatDuration(e.avg_duration ?? 0)}</span>
-                            <span style={{ fontSize: 10, color: "#94A3B8", marginLeft: 4 }}>avg</span>
-                            <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
-                              <div style={{ width: `${Math.min((e.avg_duration ?? 0) / 120 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "#0EA5E9" }} />
+                          <td style={{ padding: "11px 16px", textAlign: "right", minWidth: 100 }}>
+                            <span style={{ color: "var(--muted)" }}>{formatDuration(e.avg_duration ?? 0)}</span>
+                            <div style={{ height: 3, background: "var(--border)", borderRadius: 2, marginTop: 4 }}>
+                              <div style={{ width: `${Math.min((e.avg_duration ?? 0) / 120 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "var(--blue)" }} />
                             </div>
                           </td>
                         </tr>
                       );
                     })}
                   </tbody>
-                  {filtered.length > 0 && (
-                    <tfoot>
-                      <tr style={{ background: "#334155", color: "white" }}>
-                        <td colSpan={2} style={{ padding: "12px 16px", fontWeight: 700, fontSize: 13 }}>
-                          TOTAL — {filtered.length} Agents
-                        </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700 }}>{formatNumber(totalCalls)}</div>
-                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
-                            <div style={{ width: `${Math.min(callsPct, 100)}%`, height: "100%", background: kpiColor(callsPct), borderRadius: 2 }} />
-                          </div>
-                          <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target ({formatNumber(targetTotalCalls)})</div>
-                        </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalOutgoing)}</td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalIncoming)}</td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{formatNumber(totalConnected)}</div>
-                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
-                            <div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} />
-                          </div>
-                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate (target {TARGET_CONNECT}%)</div>
-                        </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(talktimePct) }}>{formatDuration(totalTalkTime)}</div>
-                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
-                            <div style={{ width: `${Math.min(talktimePct, 100)}%`, height: "100%", background: kpiColor(talktimePct), borderRadius: 2 }} />
-                          </div>
-                          <div style={{ fontSize: 9, color: kpiColor(talktimePct), marginTop: 2 }}>{talktimePct.toFixed(0)}% of target</div>
-                        </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatDuration(Math.round(avgDuration))}</td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(productivePct) }}>{formatNumber(totalProductive)}</div>
-                        </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalLeads)}</td>
-                      </tr>
-                    </tfoot>
-                  )}
                 </table>
               )}
             </div>

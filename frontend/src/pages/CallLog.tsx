@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import Layout from "../components/Layout";
 import Badge from "../components/Badge";
 import Spinner from "../components/Spinner";
@@ -11,13 +11,18 @@ import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatDate, formatNumber } from "../lib/utils";
 
 const PAGE_SIZE = 50;
-const SOURCE_OPTIONS: { value: Source; label: string; color: string }[] = [
-  { value: "all",      label: "All",      color: "#6B7280" },
-  { value: "smartflo", label: "Smartflo", color: "#FF1493" },
-  { value: "callyzer", label: "Callyzer", color: "#0EA5E9" },
+const SOURCE_OPTS: { value: Source; label: string }[] = [
+  { value: "all",      label: "All"      },
+  { value: "smartflo", label: "Smartflo" },
+  { value: "callyzer", label: "Callyzer" },
 ];
 
-function missedLabel(direction: string) { return direction === "outbound" ? "Not Answered" : "Missed"; }
+const selSt: React.CSSProperties = {
+  fontSize: 12.5, fontFamily: "inherit",
+  border: "1px solid var(--border)", borderRadius: "var(--r-md)",
+  padding: "7px 12px", background: "var(--card)", color: "var(--muted)",
+  cursor: "pointer", outline: "none", fontWeight: 500,
+};
 
 export default function CallLog() {
   const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
@@ -30,6 +35,7 @@ export default function CallLog() {
   const [callType, setCallType] = useState<string>("all");
   const { data: perms } = usePermissions();
   const canViewPhone = perms?.calls?.view_phone ?? true;
+  const { data: teamsData } = useTeams();
 
   const params = {
     ...dates, page, limit: PAGE_SIZE, source,
@@ -38,85 +44,90 @@ export default function CallLog() {
     ...(direction && { direction }),
     ...(status && { status }),
   };
-
-  const { data: teamsData } = useTeams();
   const { data, isLoading } = useCalls({ ...params, ...(teamId ? { team_id: teamId } : {}) });
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1;
 
-  function handleSearch(v: string) { setSearch(v); setPage(1); }
-  function handleDirection(v: string) { setDirection(v); setPage(1); }
-  function handleStatus(v: string) { setStatus(v); setPage(1); }
+  const statCards = data ? [
+    { label: "Total",        value: formatNumber(data.stats.total),          cls: "accent-card-blue"  },
+    { label: "Connected",    value: formatNumber(data.stats.connected),       cls: "accent-card-green" },
+    { label: "Avg Duration", value: formatDuration(data.stats.avg_duration),  cls: "accent-card-amber" },
+  ] : [];
 
   return (
     <Layout>
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+      {/* Header */}
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 22, flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Call Log</h1>
-          <p className="text-slate-500 text-sm mt-0.5">Browse all CDR records</p>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--ink)", margin: 0, letterSpacing: "-0.5px" }}>Call Log</h1>
+          <p style={{ fontSize: 13, color: "var(--muted)", margin: "3px 0 0" }}>Browse all CDR records</p>
         </div>
-        <DateFilter preset={preset} fromDate={fromDate} toDate={toDate}
-          onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
+        <DateFilter preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
       </div>
 
-      {/* Source Toggle */}
-      <div style={{ display:"flex", gap:4, background:"#F3F4F6", borderRadius:8, padding:4, marginBottom:16, width:"fit-content" }}>
-        {SOURCE_OPTIONS.map(opt => (
-          <button key={opt.value} onClick={() => { setSource(opt.value); setPage(1); if (opt.value === 'callyzer') setCallType('all'); }}
-            style={{ padding:"5px 14px", borderRadius:6, border:"none", fontSize:12, fontWeight:600, cursor:"pointer",
-              background: source === opt.value ? "white" : "transparent",
-              color: source === opt.value ? opt.color : "#9CA3AF",
-              boxShadow: source === opt.value ? "0 1px 3px rgba(0,0,0,0.1)" : "none" }}>
-            {opt.label}
-          </button>
+      {/* Source tabs */}
+      <div style={{ display: "flex", gap: 2, background: "var(--subtle)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: 3, marginBottom: 20, width: "fit-content" }}>
+        {SOURCE_OPTS.map(opt => (
+          <button key={opt.value} onClick={() => { setSource(opt.value); setPage(1); if (opt.value === "callyzer") setCallType("all"); }}
+            style={{
+              padding: "5px 18px", borderRadius: 9, border: "none",
+              fontSize: 12.5, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
+              background: source === opt.value ? "var(--accent)" : "transparent",
+              color: source === opt.value ? "white" : "var(--muted)",
+              boxShadow: source === opt.value ? "0 4px 12px rgba(255,20,147,0.28)" : "none",
+              transition: "all 120ms",
+            }}>{opt.label}</button>
         ))}
       </div>
 
+      {/* Accent stat cards */}
       {data && (
-        <div className="grid grid-cols-3 gap-4 mb-4">
-          {[
-            { label: "Total",       value: formatNumber(data.stats.total) },
-            { label: "Connected",   value: formatNumber(data.stats.connected) },
-            { label: "Avg Duration",value: formatDuration(data.stats.avg_duration) },
-          ].map(s => (
-            <div key={s.label} className="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3">
-              <p className="text-xs text-slate-400 uppercase tracking-wide">{s.label}</p>
-              <p className="text-lg font-semibold text-slate-900 mt-0.5">{s.value}</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14, marginBottom: 22 }}>
+          {statCards.map(s => (
+            <div key={s.label} className={`accent-card ${s.cls} cm-lift`}>
+              <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(255,255,255,0.65)", margin: "0 0 12px" }}>{s.label}</p>
+              <p style={{ fontSize: 32, fontWeight: 800, color: "white", letterSpacing: "-0.8px", margin: 0 }}>{s.value}</p>
             </div>
           ))}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap gap-2">
-          <select value={teamId ?? ""} onChange={e => setTeamId(e.target.value ? Number(e.target.value) : undefined)}
-            style={{ fontSize: 12, border: "1px solid #E2E8F0", borderRadius: 8, padding: "7px 12px", color: teamId ? "#FF1493" : "#64748B", background: "white", cursor: "pointer" }}>
+      {/* Table card */}
+      <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--r-lg)", overflow: "hidden", boxShadow: "var(--shadow-sm)" }}>
+        {/* Filter bar */}
+        <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--border)", display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          <select value={teamId ?? ""} onChange={e => { setTeamId(e.target.value ? Number(e.target.value) : undefined); setPage(1); }}
+            style={{ ...selSt, color: teamId ? "var(--accent)" : "var(--muted)" }}>
             <option value="">All Teams</option>
             {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
-          <input type="text" placeholder="Search employee or number…" value={search}
-            onChange={e => handleSearch(e.target.value)}
-            className="flex-1 min-w-48 text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent" />
+
+          <div style={{ position: "relative", flex: 1, minWidth: 200 }}>
+            <Search size={13} style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "var(--faint)", pointerEvents: "none" }} />
+            <input type="text" placeholder="Search employee or number…" value={search}
+              onChange={e => { setSearch(e.target.value); setPage(1); }}
+              style={{ ...selSt, paddingLeft: 34, width: "100%", boxSizing: "border-box" }} />
+          </div>
+
           {source !== "callyzer" && (
-            <div style={{ display: "flex", gap: 4 }}>
-              {[{v:"Dialer",l:"Dialer"},{v:"ClickToCall",l:"Click to Call"}].map(ct => (
-                <button key={ct.v} onClick={() => setCallType(callType === ct.v ? "all" : ct.v)}
-                  style={{ padding: "5px 12px", borderRadius: 20, fontSize: 12, fontWeight: 500, cursor: "pointer",
-                    border: `1px solid ${callType === ct.v ? "#1E293B" : "#E2E8F0"}`,
-                    background: callType === ct.v ? "#1E293B" : "white",
-                    color: callType === ct.v ? "white" : "#64748B" }}>
-                  {ct.l}
-                </button>
+            <div style={{ display: "flex", gap: 6 }}>
+              {[{ v: "Dialer", l: "Dialer" }, { v: "ClickToCall", l: "Click to Call" }].map(ct => (
+                <button key={ct.v} onClick={() => setCallType(callType === ct.v ? "all" : ct.v)} style={{
+                  padding: "6px 14px", borderRadius: 20, fontSize: 12.5, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
+                  border: `1.5px solid ${callType === ct.v ? "var(--ink)" : "var(--border)"}`,
+                  background: callType === ct.v ? "var(--ink)" : "transparent",
+                  color: callType === ct.v ? "var(--canvas)" : "var(--muted)",
+                  transition: "all 110ms",
+                }}>{ct.l}</button>
               ))}
             </div>
           )}
-          <select value={direction} onChange={e => handleDirection(e.target.value)}
-            className="text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent">
+
+          <select value={direction} onChange={e => { setDirection(e.target.value); setPage(1); }} style={selSt}>
             <option value="">All Directions</option>
             <option value="outbound">Outbound</option>
             <option value="inbound">Inbound</option>
           </select>
-          <select value={status} onChange={e => handleStatus(e.target.value)}
-            className="text-sm border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent">
+          <select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }} style={selSt}>
             <option value="">All Statuses</option>
             <option value="connected">Connected</option>
             <option value="missed">Missed</option>
@@ -124,44 +135,51 @@ export default function CallLog() {
         </div>
 
         {isLoading ? <Spinner /> : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50">
-                  {["Employee","Client","Direction","Status","Date","Duration","Talk Time","Disposition"].map(h => (
-                    <th key={h} className="py-2.5 px-3 text-xs font-medium text-slate-500 text-left whitespace-nowrap">{h}</th>
+                <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--subtle)" }}>
+                  {["Employee", "Client", "Direction", "Status", "Date & Time", "Duration", "Talk Time", "Disposition"].map(h => (
+                    <th key={h} style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {(data?.results ?? []).map(c => (
-                  <tr key={c.call_id} className="border-b border-slate-50 hover:bg-slate-50/50">
-                    <td className="py-2.5 px-3 font-medium text-slate-800 whitespace-nowrap">{c.agent_name ?? "—"}</td>
-                    <td className="py-2.5 px-3 text-slate-600 font-mono text-xs">{canViewPhone ? (c.client_number ?? "—") : maskPhone(c.client_number)}</td>
-                    <td className="py-2.5 px-3"><Badge text={c.direction} /></td>
-                    <td className="py-2.5 px-3"><Badge text={c.status} /></td>
-                    <td className="py-2.5 px-3 text-slate-500 text-xs whitespace-nowrap">{formatDate(c.start_time)}</td>
-                    <td className="py-2.5 px-3 text-slate-600">{formatDuration(c.call_duration)}</td>
-                    <td className="py-2.5 px-3 text-slate-600">{formatDuration(c.talk_time)}</td>
-                    <td className="py-2.5 px-3 text-slate-500 text-xs">{c.disposition ?? "—"}</td>
+                  <tr key={c.call_id} style={{ borderBottom: "1px solid var(--border)", transition: "background 100ms" }}
+                    onMouseEnter={e => (e.currentTarget.style.background = "var(--card-hover)")}
+                    onMouseLeave={e => (e.currentTarget.style.background = "")}>
+                    <td style={{ padding: "11px 16px", fontWeight: 700, color: "var(--ink)", whiteSpace: "nowrap" }}>{c.agent_name ?? "—"}</td>
+                    <td style={{ padding: "11px 16px", color: "var(--muted)", fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>
+                      {canViewPhone ? (c.client_number ?? "—") : maskPhone(c.client_number)}
+                    </td>
+                    <td style={{ padding: "11px 16px" }}><Badge text={c.direction} /></td>
+                    <td style={{ padding: "11px 16px" }}><Badge text={c.status} /></td>
+                    <td style={{ padding: "11px 16px", color: "var(--muted)", fontSize: 12, whiteSpace: "nowrap" }}>{formatDate(c.start_time)}</td>
+                    <td style={{ padding: "11px 16px", color: "var(--ink-mid)" }}>{formatDuration(c.call_duration)}</td>
+                    <td style={{ padding: "11px 16px", color: "var(--ink-mid)" }}>{formatDuration(c.talk_time)}</td>
+                    <td style={{ padding: "11px 16px", color: "var(--faint)", fontSize: 12 }}>{c.disposition ?? "—"}</td>
                   </tr>
                 ))}
+                {!data?.results?.length && (
+                  <tr><td colSpan={8} style={{ padding: 52, textAlign: "center", color: "var(--faint)" }}>No records found</td></tr>
+                )}
               </tbody>
             </table>
           </div>
         )}
 
-        <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-xs text-slate-400">Page {page} of {totalPages} · {formatNumber(data?.total ?? 0)} total</span>
-          <div className="flex gap-1">
-            <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1}
-              className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
-              <ChevronLeft size={14} />
-            </button>
-            <button onClick={() => setPage(p => Math.min(totalPages, p+1))} disabled={page===totalPages}
-              className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
-              <ChevronRight size={14} />
-            </button>
+        <div style={{ padding: "12px 16px", borderTop: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span style={{ fontSize: 12.5, color: "var(--faint)" }}>Page {page} of {totalPages} · {formatNumber(data?.total ?? 0)} records</span>
+          <div style={{ display: "flex", gap: 4 }}>
+            {[{ dir: -1, Icon: ChevronLeft, dis: page === 1 }, { dir: 1, Icon: ChevronRight, dis: page === totalPages }].map(btn => (
+              <button key={btn.dir}
+                onClick={() => setPage(p => Math.max(1, Math.min(totalPages, p + btn.dir)))}
+                disabled={btn.dis}
+                style={{ padding: "5px 9px", borderRadius: "var(--r-md)", border: "1px solid var(--border)", background: "var(--card)", color: "var(--muted)", cursor: btn.dis ? "not-allowed" : "pointer", opacity: btn.dis ? 0.35 : 1, display: "flex", alignItems: "center", transition: "all 110ms" }}>
+                <btn.Icon size={14} />
+              </button>
+            ))}
           </div>
         </div>
       </div>
