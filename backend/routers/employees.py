@@ -185,3 +185,76 @@ async def employee_calls(
     """
     total = await pool.fetchval(total_sql, agent_number, dates.from_date, dates.to_date)
     return {"total": total, "page": page, "limit": limit, "results": [dict(r) for r in rows]}
+
+@router.get("/attendance")
+async def attendance(
+    from_date: str = Query(...),
+    to_date: str = Query(...),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
+    search: Optional[str] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    t = _source_table(source)
+    agent_names = await permissions.get_visible_agent_names(_user, pool)
+    team_filter = permissions.build_hierarchy_filter(agent_names, team_id)
+
+    from_date = from_date if hasattr(from_date, "toordinal") else __import__("datetime").date.fromisoformat(from_date)
+    to_date = to_date if hasattr(to_date, "toordinal") else __import__("datetime").date.fromisoformat(to_date)
+    rows = await pool.fetch(f"""
+        SELECT
+            agent_name,
+            (start_time AT TIME ZONE 'Asia/Kolkata')::date AS call_date,
+            COUNT(*)                                        AS calls,
+            COALESCE(SUM(talk_time), 0) / 60.0             AS talk_minutes
+        FROM {t}
+        WHERE start_time::date BETWEEN $1 AND $2
+          AND {_NO_BLACKLIST}
+          AND agent_name IS NOT NULL
+          AND ($3::text IS NULL OR LOWER(agent_name) LIKE '%' || LOWER($3) || '%')
+          {team_filter}
+        GROUP BY agent_name, call_date
+        ORDER BY agent_name, call_date
+    """, from_date, to_date, search)
+
+    # Build date range
+    from datetime import date, timedelta
+    start = date.fromisoformat(from_date)
+    end   = date.fromisoformat(to_date)
+    dates = []
+    cur = start
+    while cur <= end:
+        dates.append(str(cur))
+        cur += timedelta(days=1)
+
+    # Group by agent
+    agents: dict = {}
+    for row in rows:
+        name = row["agent_name"]
+        d    = str(row["call_date"])
+        calls = int(row["calls"])
+        mins  = float(row["talk_minutes"])
+        points = calls + mins
+        if name not in agents:
+            agents[name] = {}
+        agents[name][d] = {
+            "calls": calls,
+            "talk_minutes": round(mins, 1),
+            "points": round(points, 1),
+            "present": points >= 320
+        }
+
+    return {
+        "dates": dates,
+        "agents": [
+            {
+                "agent_name": name,
+                "days": data,
+                "present_count": sum(1 for d in data.values() if d["present"]),
+                "absent_count": len(dates) - sum(1 for d in data.values() if d["present"]),
+                "total_points": round(sum(d["points"] for d in data.values()), 1)
+            }
+            for name, data in sorted(agents.items())
+        ]
+    }

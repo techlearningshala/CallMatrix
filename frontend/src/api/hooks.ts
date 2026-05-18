@@ -178,3 +178,10 @@ export const usePermissions = () =>
 
 export const useAllPermissions = () =>
   useQuery({ queryKey: ["permissions-all"], queryFn: () => get<any>("/users/permissions/all"), staleTime: 5 * 60 * 1000 });
+
+export const useAttendance = (params: DateParams & { source?: string; team_id?: number; search?: string }) =>
+  useQuery({
+    queryKey: ["attendance", params],
+    queryFn: () => get<any>("/employees/attendance", params as any),
+    enabled: !!(params.from_date && params.to_date),
+  });
