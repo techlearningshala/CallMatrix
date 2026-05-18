@@ -3,7 +3,7 @@ import { Users, TrendingUp, Phone, Star, Download, PhoneIncoming, PhoneOutgoing,
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
-import { useEmployees, useTeams, usePermissions } from "../api/hooks";
+import { useEmployees, useTeams, usePermissions, useAttendance } from "../api/hooks";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatNumber, pct } from "../lib/utils";
@@ -14,7 +14,7 @@ const SOURCE_OPTIONS: { value: Source; label: string; color: string }[] = [
   { value: "callyzer", label: "Callyzer", color: "#0EA5E9" },
 ];
 
-const TABS = ["Leaderboard", "Scorecard"] as const;
+const TABS = ["Leaderboard", "Scorecard", "Attendance"] as const;
 type Tab = typeof TABS[number];
 
 type SortKey = "calls" | "outgoing" | "incoming" | "connected" | "connect_rate" | "talk_time" | "avg_duration" | "productive" | "unique_leads" | "score";
@@ -101,6 +101,7 @@ export default function Employees() {
   const [maxProductive, setMaxProductive] = useState("");
 
   const { data: teamsData } = useTeams();
+  const attData = useAttendance({ from_date: dates.from_date, to_date: dates.to_date, source, ...(teamId ? { team_id: teamId } : {}) });
   const { data: perms } = usePermissions();
   const canExport = perms?.employees?.export ?? true;
   const canEdit = perms?.employees?.edit ?? false;
@@ -419,7 +420,7 @@ export default function Employees() {
                     </tfoot>
                   )}
                 </table>
-              ) : (
+              ) : tab === "Scorecard" ? (
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid #F1F5F9", background: "#FAFAFA" }}>
@@ -507,11 +508,11 @@ export default function Employees() {
                           TOTAL — {filtered.length} Agents
                         </td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700 }}>{formatNumber(totalCalls)}</div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(callsPct) }}>{formatNumber(totalCalls)}</div>
                           <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
                             <div style={{ width: `${Math.min(callsPct, 100)}%`, height: "100%", background: kpiColor(callsPct), borderRadius: 2 }} />
                           </div>
-                          <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target ({formatNumber(targetTotalCalls)})</div>
+                          <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target</div>
                         </td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalOutgoing)}</td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalIncoming)}</td>
@@ -520,7 +521,14 @@ export default function Employees() {
                           <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
                             <div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} />
                           </div>
-                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate (target {TARGET_CONNECT}%)</div>
+                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{avgConnectRate.toFixed(1)}%</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                            <div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} />
+                          </div>
+                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>target {TARGET_CONNECT}%</div>
                         </td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
                           <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(talktimePct) }}>{formatDuration(totalTalkTime)}</div>
@@ -538,9 +546,82 @@ export default function Employees() {
                     </tfoot>
                   )}
                 </table>
-              )}
+              ) : null}
             </div>
           </div>
+        {tab === "Attendance" && (
+          <div style={{ overflowX: "auto", background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0" }}>
+            {attData.isLoading ? <Spinner /> : !attData.data?.agents?.length ? (
+              <p style={{ padding: 32, textAlign: "center", color: "#94A3B8" }}>No data</p>
+            ) : (
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+                <thead>
+                  <tr style={{ background: "#F8FAFC", borderBottom: "1.5px solid #E2E8F0" }}>
+                    <th style={{ padding: "10px 16px", textAlign: "left", minWidth: 160, position: "sticky", left: 0, background: "#F8FAFC" }}>Agent</th>
+                    <th style={{ padding: "10px 8px", textAlign: "center", color: "#10B981", minWidth: 70 }}>✅ Present</th>
+                    <th style={{ padding: "10px 8px", textAlign: "center", color: "#EF4444", minWidth: 70 }}>❌ Absent</th>
+                    {(attData.data?.dates ?? []).map((d: string) => {
+                      const dt = new Date(d);
+                      return (
+                        <th key={d} style={{ padding: "6px 8px", textAlign: "center", minWidth: 68, fontSize: 10,
+                          color: dt.getDay()===0 ? "#EF4444" : dt.getDay()===6 ? "#F59E0B" : "#64748B" }}>
+                          <div>{dt.toLocaleDateString("en-IN",{weekday:"short"})}</div>
+                          <div style={{fontSize:9,color:"#94A3B8"}}>{dt.toLocaleDateString("en-IN",{day:"2-digit",month:"short"})}</div>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(attData.data?.agents ?? []).map((agent: any, i: number) => (
+                    <tr key={agent.agent_name} style={{ borderBottom: "1px solid #F8FAFC", background: i%2===0?"white":"#FAFAFA" }}>
+                      <td style={{ padding: "8px 16px", fontWeight: 600, color: "#0F172A", position: "sticky", left: 0, background: i%2===0?"white":"#FAFAFA" }}>{agent.agent_name}</td>
+                      <td style={{ padding: "8px", textAlign: "center" }}>
+                        <span style={{ background:"#F0FDF4", color:"#10B981", fontWeight:700, padding:"2px 8px", borderRadius:10 }}>{agent.present_count}</span>
+                      </td>
+                      <td style={{ padding: "8px", textAlign: "center" }}>
+                        <span style={{ background: agent.absent_count>0?"#FEF2F2":"#F8FAFC", color: agent.absent_count>0?"#EF4444":"#94A3B8", fontWeight:700, padding:"2px 8px", borderRadius:10 }}>{agent.absent_count}</span>
+                      </td>
+                      {(attData.data?.dates ?? []).map((d: string) => {
+                        const day = agent.days[d];
+                        if (!day) return <td key={d} style={{padding:"8px",textAlign:"center",color:"#CBD5E1"}}>—</td>;
+                        return (
+                          <td key={d} style={{padding:"4px 6px",textAlign:"center"}}>
+                            <div style={{display:"inline-flex",flexDirection:"column",alignItems:"center",
+                              background:day.present?"#F0FDF4":"#FEF2F2",borderRadius:8,padding:"4px 6px",minWidth:54}}>
+                              <span>{day.present?"✅":"❌"}</span>
+                              <span style={{fontSize:9,color:day.present?"#10B981":"#EF4444",fontWeight:600}}>{Math.round(day.points)}pts</span>
+                              <span style={{fontSize:8,color:"#94A3B8"}}>{day.calls}c·{Math.round(day.talk_minutes)}m</span>
+                            </div>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr style={{background:"#334155",color:"white",fontWeight:700}}>
+                    <td style={{padding:"10px 16px",position:"sticky",left:0,background:"#334155"}}>SUMMARY</td>
+                    <td style={{padding:"10px 8px",textAlign:"center"}}>{(attData.data?.agents??[]).reduce((s:number,a:any)=>s+a.present_count,0)}</td>
+                    <td style={{padding:"10px 8px",textAlign:"center"}}>{(attData.data?.agents??[]).reduce((s:number,a:any)=>s+a.absent_count,0)}</td>
+                    {(attData.data?.dates??[]).map((d:string)=>{
+                      const ags=attData.data?.agents??[];
+                      const pc=ags.filter((a:any)=>a.days[d]?.present).length;
+                      const tot=ags.length;
+                      const pct=tot>0?Math.round(pc/tot*100):0;
+                      return (
+                        <td key={d} style={{padding:"6px 8px",textAlign:"center"}}>
+                          <div style={{fontSize:11}}>{pc}/{tot}</div>
+                          <div style={{fontSize:9,color:pct>=90?"#10B981":pct>=70?"#F59E0B":"#EF4444"}}>{pct}%</div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </tfoot>
+              </table>
+            )}
+          </div>
+        )}
         </>
       )}
     </Layout>

@@ -33,7 +33,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
     <aside className="w-56 h-full border-r border-line flex flex-col" style={{ background: sidebarBg, borderColor: borderColor }}>
       {/* Logo */}
       <div className="px-5 py-5 border-b border-line flex items-center justify-between">
-        <img src="/logo.jpeg" alt="CallMatrix" className="h-8 w-auto object-contain" />
+        <img src="/logo.jpeg" alt="CallMatrix" className="h-12 w-auto object-contain" />
         {onClose && (
           <button onClick={onClose} className="lg:hidden text-muted">
             <X size={18} />

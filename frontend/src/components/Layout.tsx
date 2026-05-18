@@ -29,7 +29,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <button onClick={() => setOpen(true)} className="text-muted p-1">
             <Menu size={22} />
           </button>
-          <img src="/logo.jpeg" alt="CallMatrix" className="h-7 w-auto object-contain" />
+          <img src="/logo.jpeg" alt="CallMatrix" className="h-10 w-auto object-contain" />
         </div>
 
         {/* Page content */}
