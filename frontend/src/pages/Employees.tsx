@@ -402,7 +402,14 @@ export default function Employees() {
                           <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
                             <div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} />
                           </div>
-                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate (target {TARGET_CONNECT}%)</div>
+                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{avgConnectRate.toFixed(1)}%</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                            <div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} />
+                          </div>
+                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>target {TARGET_CONNECT}%</div>
                         </td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
                           <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(talktimePct) }}>{formatDuration(totalTalkTime)}</div>
@@ -433,6 +440,7 @@ export default function Employees() {
                       <SortableTh label="Leads/Call"   col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Total Calls"  col="calls"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="ACHT"         col="avg_duration" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "right" }}>Points</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -496,6 +504,25 @@ export default function Employees() {
                             <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
                               <div style={{ width: `${Math.min((e.avg_duration ?? 0) / 120 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "#0EA5E9" }} />
                             </div>
+                          </td>
+                          <td style={{ padding: "10px 12px", minWidth: 110 }}>
+                            {(() => {
+                              const talkMins = Math.round((e.talk_time ?? 0) / 60);
+                              const pts = e.calls + talkMins;
+                              const days = Math.max(1, Math.ceil((new Date(dates.to_date).getTime() - new Date(dates.from_date).getTime()) / 86400000) + 1);
+                              const pct = Math.min(pts / (320 * days) * 100, 100);
+                              const col = pct >= 90 ? "#10B981" : pct >= 70 ? "#F59E0B" : "#EF4444";
+                              return (
+                                <>
+                                  <span style={{ color: col, fontWeight: 600 }}>{pts}pts</span>
+                                  <div style={{ fontSize: 9, color: "#94A3B8" }}>{e.calls}c·{talkMins}m</div>
+                                  <div style={{ height: 3, background: "#F1F5F9", borderRadius: 2, marginTop: 4 }}>
+                                    <div style={{ width: `${pct}%`, height: "100%", borderRadius: 2, background: col }} />
+                                  </div>
+                                  <div style={{ fontSize: 9, color: col, marginTop: 2 }}>{pct.toFixed(0)}% of target</div>
+                                </>
+                              );
+                            })()}
                           </td>
                         </tr>
                       );

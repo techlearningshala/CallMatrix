@@ -15767,3 +15767,21 @@ LINE 8: ... "1a7dc7bce1d211513c721cbecf5d5506"}','Outbound', NOW()),('1...
 2026-05-18 15:15:02,256 INFO __main__ upserting to database
 2026-05-18 15:15:02,310 INFO db upserted 50 records (0 dupes removed)
 2026-05-18 15:15:02,310 INFO __main__ done
+2026-05-18 15:30:01,570 INFO __main__ using permanent api key
+2026-05-18 15:30:01,571 INFO __main__ fetching records (window=20 min)
+2026-05-18 15:30:01,571 INFO client fetching 2026-05-18 20:40:01 -> 2026-05-18 21:00:01
+2026-05-18 15:30:02,355 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-18+20%3A40%3A01&to_date=2026-05-18+21%3A00%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-18 15:30:02,360 INFO client page=1 fetched=31 total=31
+2026-05-18 15:30:02,361 INFO __main__ transforming 31 records
+2026-05-18 15:30:02,368 INFO __main__ upserting to database
+2026-05-18 15:30:02,406 INFO db upserted 31 records (0 dupes removed)
+2026-05-18 15:30:02,407 INFO __main__ done
+2026-05-18 15:45:01,195 INFO __main__ using permanent api key
+2026-05-18 15:45:01,195 INFO __main__ fetching records (window=20 min)
+2026-05-18 15:45:01,195 INFO client fetching 2026-05-18 20:55:01 -> 2026-05-18 21:15:01
+2026-05-18 15:45:01,693 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-05-18+20%3A55%3A01&to_date=2026-05-18+21%3A15%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-05-18 15:45:01,694 INFO client page=1 fetched=2 total=2
+2026-05-18 15:45:01,694 INFO __main__ transforming 2 records
+2026-05-18 15:45:01,696 INFO __main__ upserting to database
+2026-05-18 15:45:01,753 INFO db upserted 2 records (0 dupes removed)
+2026-05-18 15:45:01,753 INFO __main__ done
