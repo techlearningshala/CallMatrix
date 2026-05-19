@@ -531,10 +531,9 @@ export default function Employees() {
                   {filtered.length > 0 && (
                     <tfoot>
                       <tr style={{ background: "#334155", color: "white" }}>
-                        <td colSpan={3} style={{ padding: "12px 16px", fontWeight: 700, fontSize: 13 }}>
+                        <td colSpan={4} style={{ padding: "12px 16px", fontWeight: 700, fontSize: 13 }}>
                           TOTAL — {filtered.length} Agents
                         </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>—</td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
                           <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{avgConnectRate.toFixed(1)}%</div>
                           <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
@@ -558,7 +557,6 @@ export default function Employees() {
                           <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target</div>
                         </td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatDuration(Math.round(avgDuration))}</td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalLeads)}</td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
                           {(() => {
                             const days = Math.max(1, Math.ceil((new Date(dates.to_date).getTime() - new Date(dates.from_date).getTime()) / 86400000) + 1);
