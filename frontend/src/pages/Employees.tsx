@@ -373,7 +373,12 @@ export default function Employees() {
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
                           <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{formatNumber(totalConnected)}</div>
                           <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}><div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} /></div>
-                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate (target {TARGET_CONNECT}%)</div>
+                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{avgConnectRate.toFixed(1)}%</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}><div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} /></div>
+                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>target {TARGET_CONNECT}%</div>
                         </td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
                           <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(talktimePct) }}>{formatDuration(totalTalkTime)}</div>
@@ -401,6 +406,7 @@ export default function Employees() {
                       <SortableTh label="Leads/Call"    col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Total Calls"   col="calls"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="ACHT"          col="avg_duration" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--faint)", textAlign: "right" }}>Points</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -452,10 +458,70 @@ export default function Employees() {
                             <span style={{ fontSize: 10, color: "var(--faint)", marginLeft: 4 }}>avg</span>
                             <div style={{ height: 3, background: "var(--subtle)", borderRadius: 2, marginTop: 4 }}><div style={{ width: `${Math.min((e.avg_duration ?? 0) / 120 * 100, 100)}%`, height: "100%", borderRadius: 2, background: "#0EA5E9" }} /></div>
                           </td>
+                          <td style={{ padding: "10px 12px", minWidth: 110, textAlign: "right" }}>
+                            {(() => {
+                              const talkMins = Math.round((e.talk_time ?? 0) / 60);
+                              const pts = e.calls + talkMins;
+                              const days = Math.max(1, Math.ceil((new Date(dates.to_date).getTime() - new Date(dates.from_date).getTime()) / 86400000) + 1);
+                              const p = Math.min(pts / (320 * days) * 100, 100);
+                              const col = p >= 90 ? "var(--green)" : p >= 70 ? "var(--amber)" : "var(--red)";
+                              return (
+                                <>
+                                  <span style={{ color: col, fontWeight: 600 }}>{pts}pts</span>
+                                  <div style={{ fontSize: 9, color: "var(--faint)" }}>{e.calls}c·{talkMins}m</div>
+                                  <div style={{ height: 3, background: "var(--subtle)", borderRadius: 2, marginTop: 4 }}><div style={{ width: `${p}%`, height: "100%", borderRadius: 2, background: col }} /></div>
+                                  <div style={{ fontSize: 9, color: col, marginTop: 2 }}>{p.toFixed(0)}% of target</div>
+                                </>
+                              );
+                            })()}
+                          </td>
                         </tr>
                       );
                     })}
                   </tbody>
+                  {filtered.length > 0 && (
+                    <tfoot>
+                      <tr style={{ background: "#1E293B", color: "white" }}>
+                        <td colSpan={3} style={{ padding: "12px 16px", fontWeight: 700, fontSize: 13 }}>TOTAL — {filtered.length} Agents</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>—</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{avgConnectRate.toFixed(1)}%</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}><div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} /></div>
+                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>target {TARGET_CONNECT}%</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(talktimePct) }}>{formatDuration(totalTalkTime)}</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}><div style={{ width: `${Math.min(talktimePct, 100)}%`, height: "100%", background: kpiColor(talktimePct), borderRadius: 2 }} /></div>
+                          <div style={{ fontSize: 9, color: kpiColor(talktimePct), marginTop: 2 }}>{talktimePct.toFixed(0)}% of target</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{(totalLeads / Math.max(totalCalls, 1)).toFixed(2)}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(callsPct) }}>{formatNumber(totalCalls)}</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}><div style={{ width: `${Math.min(callsPct, 100)}%`, height: "100%", background: kpiColor(callsPct), borderRadius: 2 }} /></div>
+                          <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target</div>
+                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatDuration(Math.round(avgDuration))}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          {(() => {
+                            const days = Math.max(1, Math.ceil((new Date(dates.to_date).getTime() - new Date(dates.from_date).getTime()) / 86400000) + 1);
+                            const totalPts = filtered.reduce((s, e) => s + e.calls + Math.round((e.talk_time ?? 0) / 60), 0);
+                            const targetPts = 320 * filtered.length * days;
+                            const p = targetPts > 0 ? Math.min(totalPts / targetPts * 100, 100) : 0;
+                            const col = p >= 90 ? "#10B981" : p >= 70 ? "#F59E0B" : "#EF4444";
+                            const totalMins = filtered.reduce((s, e) => s + Math.round((e.talk_time ?? 0) / 60), 0);
+                            return (
+                              <>
+                                <span style={{ color: col, fontWeight: 700 }}>{totalPts}pts</span>
+                                <div style={{ fontSize: 9, color: "rgba(255,255,255,0.6)" }}>{totalCalls}c·{totalMins}m</div>
+                                <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}><div style={{ width: `${p}%`, height: "100%", borderRadius: 2, background: col }} /></div>
+                                <div style={{ fontSize: 9, color: col, marginTop: 2 }}>{p.toFixed(0)}% of {targetPts}</div>
+                              </>
+                            );
+                          })()}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  )}
                 </table>
               )}
             </div>
