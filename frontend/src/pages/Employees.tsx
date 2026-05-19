@@ -531,25 +531,10 @@ export default function Employees() {
                   {filtered.length > 0 && (
                     <tfoot>
                       <tr style={{ background: "#334155", color: "white" }}>
-                        <td colSpan={2} style={{ padding: "12px 16px", fontWeight: 700, fontSize: 13 }}>
+                        <td colSpan={3} style={{ padding: "12px 16px", fontWeight: 700, fontSize: 13 }}>
                           TOTAL — {filtered.length} Agents
                         </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(callsPct) }}>{formatNumber(totalCalls)}</div>
-                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
-                            <div style={{ width: `${Math.min(callsPct, 100)}%`, height: "100%", background: kpiColor(callsPct), borderRadius: 2 }} />
-                          </div>
-                          <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target</div>
-                        </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalOutgoing)}</td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalIncoming)}</td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{formatNumber(totalConnected)}</div>
-                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
-                            <div style={{ width: `${Math.min(connectPct, 100)}%`, height: "100%", background: kpiColor(connectPct), borderRadius: 2 }} />
-                          </div>
-                          <div style={{ fontSize: 9, color: kpiColor(connectPct), marginTop: 2 }}>{avgConnectRate.toFixed(1)}% rate</div>
-                        </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>—</td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
                           <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(connectPct) }}>{avgConnectRate.toFixed(1)}%</div>
                           <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
@@ -564,11 +549,37 @@ export default function Employees() {
                           </div>
                           <div style={{ fontSize: 9, color: kpiColor(talktimePct), marginTop: 2 }}>{talktimePct.toFixed(0)}% of target</div>
                         </td>
-                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatDuration(Math.round(avgDuration))}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{(totalLeads / Math.max(totalCalls,1)).toFixed(2)}</td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(productivePct) }}>{formatNumber(totalProductive)}</div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(callsPct) }}>{formatNumber(totalCalls)}</div>
+                          <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                            <div style={{ width: `${Math.min(callsPct, 100)}%`, height: "100%", background: kpiColor(callsPct), borderRadius: 2 }} />
+                          </div>
+                          <div style={{ fontSize: 9, color: kpiColor(callsPct), marginTop: 2 }}>{callsPct.toFixed(0)}% of target</div>
                         </td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatDuration(Math.round(avgDuration))}</td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalLeads)}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          {(() => {
+                            const days = Math.max(1, Math.ceil((new Date(dates.to_date).getTime() - new Date(dates.from_date).getTime()) / 86400000) + 1);
+                            const totalPts = filtered.reduce((s, e) => s + e.calls + Math.round((e.talk_time ?? 0) / 60), 0);
+                            const targetPts = 320 * filtered.length * days;
+                            const pct = targetPts > 0 ? Math.min(totalPts / targetPts * 100, 100) : 0;
+                            const col = pct >= 90 ? "#10B981" : pct >= 70 ? "#F59E0B" : "#EF4444";
+                            const totalMins = filtered.reduce((s, e) => s + Math.round((e.talk_time ?? 0) / 60), 0);
+                            const totalCallsF = filtered.reduce((s, e) => s + e.calls, 0);
+                            return (
+                              <>
+                                <span style={{ color: col, fontWeight: 700 }}>{totalPts}pts</span>
+                                <div style={{ fontSize: 9, color: "rgba(255,255,255,0.6)" }}>{totalCallsF}c·{totalMins}m</div>
+                                <div style={{ height: 3, background: "rgba(255,255,255,0.2)", borderRadius: 2, marginTop: 4 }}>
+                                  <div style={{ width: `${pct}%`, height: "100%", borderRadius: 2, background: col }} />
+                                </div>
+                                <div style={{ fontSize: 9, color: col, marginTop: 2 }}>{pct.toFixed(0)}% of {targetPts}</div>
+                              </>
+                            );
+                          })()}
+                        </td>
                       </tr>
                     </tfoot>
                   )}
