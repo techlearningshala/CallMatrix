@@ -47,6 +47,7 @@ async def leaderboard(
     # campaign filter only applies to smartflo (callyzer has no campaign_name)
     campaign_filter = "AND ($5::text IS NULL OR campaign_name = $5)" if source == "smartflo" else ""
 
+    fake_sql = '0 AS fake_dials, 0 AS ctc_cancelled, 0 AS ctc_total' if source == 'callyzer' else         "COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND status = 'missed' AND raw::jsonb->>'description' = 'Call missed') AS fake_dials, COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND raw::jsonb->>'reason' = 'cancel') AS ctc_cancelled, COUNT(*) FILTER (WHERE call_type = 'ClickToCall') AS ctc_total"
     sql = f"""
         SELECT
             agent_name,
@@ -61,6 +62,7 @@ async def leaderboard(
             COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
             COUNT(DISTINCT client_number) AS unique_leads,
             COUNT(DISTINCT start_time::date) AS active_days,
+            {fake_sql},
             MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
             MAX(start_time AT TIME ZONE 'Asia/Kolkata') AS last_call
         FROM {t}
@@ -107,6 +109,7 @@ async def employee_profile(
             COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
             COUNT(DISTINCT client_number) AS unique_leads,
             COUNT(DISTINCT start_time::date) AS active_days,
+            {fake_sql},
             MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
             MAX(start_time AT TIME ZONE 'Asia/Kolkata') AS last_call
         FROM {t}
@@ -202,15 +205,18 @@ async def attendance(
 
     from_date = from_date if hasattr(from_date, "toordinal") else __import__("datetime").date.fromisoformat(from_date)
     to_date = to_date if hasattr(to_date, "toordinal") else __import__("datetime").date.fromisoformat(to_date)
+    # For callyzer source, fake_dials not applicable
+    ctc_sql = "0 AS fake_dials, 0 AS ctc_cancelled, 0 AS ctc_total" if source in ('callyzer',) else "COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND status = 'missed' AND raw::jsonb->>'description' = 'Call missed' AND (call_type != 'Callyzer')) AS fake_dials, COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND raw::jsonb->>'reason' = 'cancel' AND (call_type != 'Callyzer')) AS ctc_cancelled, COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND (call_type != 'Callyzer')) AS ctc_total"
     rows = await pool.fetch(f"""
         SELECT
             agent_name,
             (start_time AT TIME ZONE 'Asia/Kolkata')::date AS call_date,
             COUNT(*)                                        AS calls,
-            COALESCE(SUM(talk_time), 0) / 60.0             AS talk_minutes
+            COALESCE(SUM(talk_time), 0) / 60.0             AS talk_minutes,
+            {ctc_sql}
         FROM {t}
         WHERE start_time::date BETWEEN $1 AND $2
-          AND {_NO_BLACKLIST}
+          AND {_blacklist(source)}
           AND agent_name IS NOT NULL
           AND ($3::text IS NULL OR LOWER(agent_name) LIKE '%' || LOWER($3) || '%')
           {team_filter}
@@ -220,8 +226,8 @@ async def attendance(
 
     # Build date range
     from datetime import date, timedelta
-    start = date.fromisoformat(from_date)
-    end   = date.fromisoformat(to_date)
+    start = from_date if hasattr(from_date, "toordinal") else date.fromisoformat(str(from_date))
+    end   = to_date if hasattr(to_date, "toordinal") else date.fromisoformat(str(to_date))
     dates = []
     cur = start
     while cur <= end:
@@ -235,14 +241,22 @@ async def attendance(
         d    = str(row["call_date"])
         calls = int(row["calls"])
         mins  = float(row["talk_minutes"])
+        fake_dials = int(row.get("fake_dials", 0))
+        ctc_cancelled = int(row.get("ctc_cancelled", 0))
+        ctc_total = int(row.get("ctc_total", 0))
         points = calls + mins
+        net_points = max(points - fake_dials, 0)
         if name not in agents:
             agents[name] = {}
         agents[name][d] = {
             "calls": calls,
             "talk_minutes": round(mins, 1),
             "points": round(points, 1),
-            "present": points >= 320
+            "fake_dials": fake_dials,
+            "ctc_cancelled": ctc_cancelled,
+            "ctc_total": ctc_total,
+            "net_points": round(net_points, 1),
+            "present": net_points >= 320
         }
 
     return {
@@ -253,7 +267,11 @@ async def attendance(
                 "days": data,
                 "present_count": sum(1 for d in data.values() if d["present"]),
                 "absent_count": len(dates) - sum(1 for d in data.values() if d["present"]),
-                "total_points": round(sum(d["points"] for d in data.values()), 1)
+                "total_points": round(sum(d["points"] for d in data.values()), 1),
+                "total_net_points": round(sum(d.get("net_points", d["points"]) for d in data.values()), 1),
+                "total_fake_dials": sum(d.get("fake_dials", 0) for d in data.values()),
+                "total_ctc_cancelled": sum(d.get("ctc_cancelled", 0) for d in data.values()),
+                "total_ctc_total": sum(d.get("ctc_total", 0) for d in data.values())
             }
             for name, data in sorted(agents.items())
         ]

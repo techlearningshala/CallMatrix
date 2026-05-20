@@ -75,7 +75,7 @@ export const useTargets = () =>
 export const useSetTarget = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { target_type: string; value: number; team_id?: number }) =>
+    mutationFn: (body: { target_type: string; value: number; team_id?: number; shift_type?: string }) =>
       post("/settings/targets", body),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["targets"] }),
   });
@@ -129,7 +129,7 @@ export interface Performer {
   talk_time: number; avg_duration: number; productive: number; leads: number;
 }
 
-export interface Employee {
+export interface Employee { fake_dials?: number; ctc_cancelled?: number; ctc_total?: number;
   agent_name: string | null; agent_number: string | null;
   calls: number; outgoing: number; incoming: number;
   connected: number; connect_rate: number; talk_time: number;
@@ -161,7 +161,7 @@ export interface LeadParams { page?: number; limit?: number; search?: string; }
 export interface TeamMember { agent_number: string; agent_name: string | null; }
 export interface Team { id: number; name: string; members: TeamMember[]; }
 
-export interface Target { id: number; team_id: number | null; target_type: string; value: number; }
+export interface Target { id: number; team_id: number | null; target_type: string; value: number; shift_type?: string; }
 export interface BlacklistEntry { phone_number: string; reason: string | null; created_at: string; }
 
 export const useHourlyActivity = (dates: DateParams, source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number) =>

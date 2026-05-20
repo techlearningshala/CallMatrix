@@ -8,7 +8,14 @@ import { get, post, del } from "../api/client";
 import { formatDate } from "../lib/utils";
 import { useAuth } from "../lib/auth";
 
-const TARGET_TYPES = ["Daily Calls", "Connected Calls", "Talk Time (min)", "Productive Calls"];
+const TARGET_TYPES = [
+  { label: "Daily Calls",        key: "daily_calls",       unit: "calls",  hint: "Total calls per agent per day" },
+  { label: "Connected Calls",    key: "connected_calls",   unit: "calls",  hint: "Connected calls per agent per day" },
+  { label: "Talk Time",          key: "talk_time",         unit: "min",    hint: "Talk time in minutes per agent per day" },
+  { label: "Productive Calls",   key: "productive_calls",  unit: "calls",  hint: "Productive calls per agent per day" },
+  { label: "Connect Rate",       key: "connect_rate",      unit: "%",      hint: "Target connect rate percentage" },
+  { label: "Attendance Points",  key: "attendance_points", unit: "pts",    hint: "Points needed for present (calls + talk mins)" },
+];
 
 const ROLE_CONFIG: Record<number, { label: string; color: string; bg: string }> = {
   1: { label: "Super Admin", color: "#7C3AED", bg: "#F5F3FF" },
@@ -222,7 +229,8 @@ export default function Settings() {
   const deleteUser = useDeleteUser();
 
   const [activeTab, setActiveTab] = useState<"users" | "targets" | "blacklist" | "permissions">("users");
-  const [targetType, setTargetType] = useState(TARGET_TYPES[0]);
+  const [targetType, setTargetType] = useState(TARGET_TYPES[0].key);
+  const [shiftType, setShiftType] = useState<"full_day"|"half_day">("full_day");
   const [targetValue, setTargetValue] = useState("");
   const [phone, setPhone] = useState("");
   const [showUserModal, setShowUserModal] = useState(false);
@@ -345,22 +353,52 @@ export default function Settings() {
       {activeTab === "targets" && (
         <div style={{ display: "grid", gap: 20, maxWidth: 600 }}>
           <div style={{ background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0", padding: 20 }}>
-            <p style={{ fontSize: 13, fontWeight: 600, color: "#0F172A", marginBottom: 16 }}>Set Performance Target</p>
-            <form onSubmit={async e => {
-              e.preventDefault();
-              await setTarget.mutateAsync({ target_type: targetType, value: Number(targetValue) });
-              setTargetValue("");
-            }} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <select value={targetType} onChange={e => setTargetType(e.target.value)}
-                style={{ ...inputStyle, width: "auto", flex: 1, minWidth: 180 }}>
-                {TARGET_TYPES.map(t => <option key={t}>{t}</option>)}
-              </select>
-              <input type="number" placeholder="Value" value={targetValue} onChange={e => setTargetValue(e.target.value)} required
-                style={{ ...inputStyle, width: 100 }} />
-              <button type="submit" style={{ padding: "8px 16px", borderRadius: 8, border: "none", background: "#FF1493", color: "white", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
-                Set
-              </button>
-            </form>
+            <p style={{ fontSize: 13, fontWeight: 600, color: "#0F172A", marginBottom: 4 }}>Set Performance Targets</p>
+            <p style={{ fontSize: 12, color: "#94A3B8", marginBottom: 16 }}>Configure daily targets per agent for Full Day and Half Day shifts</p>
+            
+            {/* Shift Type Toggle */}
+            <div style={{ display: "flex", gap: 4, background: "#F8FAFC", borderRadius: 8, padding: 3, border: "1px solid #E2E8F0", marginBottom: 16, width: "fit-content" }}>
+              {(["full_day", "half_day"] as const).map(s => (
+                <button key={s} onClick={() => setShiftType(s)}
+                  style={{ padding: "5px 16px", borderRadius: 6, border: "none", fontSize: 12, fontWeight: 600, cursor: "pointer",
+                    background: shiftType === s ? "#1E293B" : "transparent",
+                    color: shiftType === s ? "white" : "#94A3B8" }}>
+                  {s === "full_day" ? "Full Day" : "Half Day"}
+                </button>
+              ))}
+            </div>
+
+            {/* Target Cards Grid */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 12, marginBottom: 16 }}>
+              {TARGET_TYPES.map(tt => {
+                const current = (targets.data ?? []).find((t: any) => t.target_type === tt.key && t.shift_type === shiftType);
+                return (
+                  <div key={tt.key} style={{ background: "#F8FAFC", borderRadius: 10, border: "1.5px solid #E2E8F0", padding: 14 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+                      <div>
+                        <p style={{ fontSize: 12, fontWeight: 700, color: "#0F172A", margin: 0 }}>{tt.label}</p>
+                        <p style={{ fontSize: 10, color: "#94A3B8", margin: "2px 0 0" }}>{tt.hint}</p>
+                      </div>
+                      <span style={{ fontSize: 10, background: "#E2E8F0", color: "#64748B", padding: "2px 6px", borderRadius: 4 }}>{tt.unit}</span>
+                    </div>
+                    <form onSubmit={async e => {
+                      e.preventDefault();
+                      const val = (e.currentTarget.querySelector("input") as HTMLInputElement).value;
+                      await setTarget.mutateAsync({ target_type: tt.key, value: Number(val), shift_type: shiftType });
+                    }} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                      <input type="number" defaultValue={current?.value ?? ""} placeholder={tt.key === "connect_rate" ? "60" : tt.key === "attendance_points" ? "320" : "—"}
+                        style={{ ...inputStyle, flex: 1, fontSize: 14, fontWeight: 700 }} required />
+                      <button type="submit" style={{ padding: "6px 12px", borderRadius: 7, border: "none", background: "#1E293B", color: "white", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+                        Save
+                      </button>
+                    </form>
+                    {current && (
+                      <p style={{ fontSize: 10, color: "#10B981", marginTop: 6 }}>✓ Current: {current.value} {tt.unit}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
           {targets.isLoading ? <Spinner /> : (
             <div style={{ background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0", overflow: "hidden" }}>

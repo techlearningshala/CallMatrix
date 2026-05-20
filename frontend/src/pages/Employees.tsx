@@ -101,6 +101,7 @@ export default function Employees() {
   const [maxProductive, setMaxProductive] = useState("");
 
   const { data: teamsData } = useTeams();
+  const [attFilter, setAttFilter] = useState<"all"|"present"|"absent">("all");
   const attData = useAttendance({ from_date: dates.from_date, to_date: dates.to_date, source, ...(teamId ? { team_id: teamId } : {}) });
   const { data: perms } = usePermissions();
   const canExport = perms?.employees?.export ?? true;
@@ -508,7 +509,9 @@ export default function Employees() {
                           <td style={{ padding: "10px 12px", minWidth: 110 }}>
                             {(() => {
                               const talkMins = Math.round((e.talk_time ?? 0) / 60);
-                              const pts = e.calls + talkMins;
+                              const grossPts = e.calls + talkMins;
+                              const fakeDials = e.fake_dials ?? 0;
+                              const pts = Math.max(grossPts - fakeDials, 0);
                               const days = Math.max(1, Math.ceil((new Date(dates.to_date).getTime() - new Date(dates.from_date).getTime()) / 86400000) + 1);
                               const pct = Math.min(pts / (320 * days) * 100, 100);
                               const col = pct >= 90 ? "#10B981" : pct >= 70 ? "#F59E0B" : "#EF4444";
@@ -520,6 +523,12 @@ export default function Employees() {
                                     <div style={{ width: `${pct}%`, height: "100%", borderRadius: 2, background: col }} />
                                   </div>
                                   <div style={{ fontSize: 9, color: col, marginTop: 2 }}>{pct.toFixed(0)}% of target</div>
+                                  {(e.fake_dials ?? 0) > 0 && (
+                                    <div style={{ fontSize: 9, color: "#EF4444", marginTop: 3 }}>⚠️ {e.fake_dials} fake dials</div>
+                                  )}
+                                  {(e.ctc_total ?? 0) > 0 && (
+                                    <div style={{ fontSize: 9, color: "#F59E0B", marginTop: 2 }}>📞 {e.ctc_cancelled}/{e.ctc_total} CTC cancelled</div>
+                                  )}
                                 </>
                               );
                             })()}
@@ -586,6 +595,25 @@ export default function Employees() {
             </div>
           </div>
         {tab === "Attendance" && (
+          <>
+          <div style={{ display: "flex", gap: 8, marginBottom: 12, alignItems: "center" }}>
+            <span style={{ fontSize: 12, color: "#64748B", fontWeight: 600 }}>Show:</span>
+            {(["all", "present", "absent"] as const).map(f => (
+              <button key={f} onClick={() => setAttFilter(f)}
+                style={{ padding: "5px 14px", borderRadius: 20, border: "1.5px solid",
+                  borderColor: attFilter === f ? (f === "present" ? "#10B981" : f === "absent" ? "#EF4444" : "#1E293B") : "#E2E8F0",
+                  background: attFilter === f ? (f === "present" ? "#F0FDF4" : f === "absent" ? "#FEF2F2" : "#1E293B") : "white",
+                  color: attFilter === f ? (f === "present" ? "#10B981" : f === "absent" ? "#EF4444" : "white") : "#64748B",
+                  fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+                {f === "all" ? "All Agents" : f === "present" ? "✅ Present" : "❌ Absent"}
+              </button>
+            ))}
+            <span style={{ fontSize: 11, color: "#94A3B8", marginLeft: 8 }}>
+              {attFilter === "all" ? (attData.data?.agents ?? []).length :
+               attFilter === "present" ? (attData.data?.agents ?? []).filter((a: any) => a.present_count > 0).length :
+               (attData.data?.agents ?? []).filter((a: any) => a.absent_count === (attData.data?.dates ?? []).length).length} agents
+            </span>
+          </div>
           <div style={{ overflowX: "auto", background: "white", borderRadius: 12, border: "1.5px solid #E2E8F0" }}>
             {attData.isLoading ? <Spinner /> : !attData.data?.agents?.length ? (
               <p style={{ padding: 32, textAlign: "center", color: "#94A3B8" }}>No data</p>
@@ -609,7 +637,11 @@ export default function Employees() {
                   </tr>
                 </thead>
                 <tbody>
-                  {(attData.data?.agents ?? []).map((agent: any, i: number) => (
+                  {(attData.data?.agents ?? []).filter((a: any) => 
+                      attFilter === "all" ? true :
+                      attFilter === "present" ? a.present_count > 0 :
+                      a.absent_count === (attData.data?.dates ?? []).length
+                    ).map((agent: any, i: number) => (
                     <tr key={agent.agent_name} style={{ borderBottom: "1px solid #F8FAFC", background: i%2===0?"white":"#FAFAFA" }}>
                       <td style={{ padding: "8px 16px", fontWeight: 600, color: "#0F172A", position: "sticky", left: 0, background: i%2===0?"white":"#FAFAFA" }}>{agent.agent_name}</td>
                       <td style={{ padding: "8px", textAlign: "center" }}>
@@ -626,7 +658,7 @@ export default function Employees() {
                             <div style={{display:"inline-flex",flexDirection:"column",alignItems:"center",
                               background:day.present?"#F0FDF4":"#FEF2F2",borderRadius:8,padding:"4px 6px",minWidth:54}}>
                               <span>{day.present?"✅":"❌"}</span>
-                              <span style={{fontSize:9,color:day.present?"#10B981":"#EF4444",fontWeight:600}}>{Math.round(day.points)}pts</span>
+                              <span style={{fontSize:9,color:day.present?"#10B981":"#EF4444",fontWeight:600}}>{Math.round(day.net_points ?? day.points)}pts</span>
                               <span style={{fontSize:8,color:"#94A3B8"}}>{day.calls}c·{Math.round(day.talk_minutes)}m</span>
                             </div>
                           </td>
@@ -657,6 +689,7 @@ export default function Employees() {
               </table>
             )}
           </div>
+          </>
         )}
         </>
       )}
