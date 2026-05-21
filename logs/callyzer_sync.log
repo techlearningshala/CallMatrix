@@ -14108,3 +14108,12 @@ For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/St
 2026-05-21 11:15:02,307 INFO __main__ upserting to database
 2026-05-21 11:15:02,345 INFO callyzer_db callyzer: upserted 38 records
 2026-05-21 11:15:02,346 INFO __main__ === done ===
+2026-05-21 11:30:01,614 INFO __main__ === Callyzer live sync started ===
+2026-05-21 11:30:01,614 INFO __main__ window: 2026-05-21 16:40:01 -> 2026-05-21 17:00:01
+2026-05-21 11:30:01,614 INFO callyzer_client callyzer: fetching 2026-05-21 16:40:01 -> 2026-05-21 17:00:01 (unix: 1779361801 -> 1779363001)
+2026-05-21 11:30:02,082 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-21 11:30:02,090 INFO callyzer_client callyzer: page=1 fetched=93 total=93/93
+2026-05-21 11:30:02,092 INFO __main__ transforming 93 records
+2026-05-21 11:30:02,100 INFO __main__ upserting to database
+2026-05-21 11:30:02,170 INFO callyzer_db callyzer: upserted 93 records
+2026-05-21 11:30:02,170 INFO __main__ === done ===
