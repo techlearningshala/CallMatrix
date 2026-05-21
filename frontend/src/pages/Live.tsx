@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 const API = import.meta.env.VITE_API_URL ?? "http://72.61.251.36:8001";
@@ -24,74 +25,68 @@ function formatDur(s: number) {
   return `${sec}s`;
 }
 
-function ProgressBar({ pct, color }: { pct: number; color: string }) {
-  return (
-    <div style={{ height: 4, background: "rgba(255,255,255,0.15)", borderRadius: 2, marginTop: 4 }}>
-      <div style={{ width: `${Math.min(pct, 100)}%`, height: "100%", background: color, borderRadius: 2, transition: "width 0.5s ease" }} />
-    </div>
-  );
-}
-
 function kpiColor(pct: number) {
   return pct >= 90 ? "#10B981" : pct >= 70 ? "#F59E0B" : "#EF4444";
 }
 
+function ProgressBar({ pct, color }: { pct: number; color: string }) {
+  return (
+    <div style={{ height: 4, background: "rgba(255,255,255,0.15)", borderRadius: 2, marginTop: 4 }}>
+      <div style={{ width: `${Math.min(pct, 100)}%`, height: "100%", background: color, borderRadius: 2, transition: "width 0.8s ease" }} />
+    </div>
+  );
+}
+
+function getNetPts(e: any) {
+  return Math.max(e.calls + Math.round((e.talk_time ?? 0) / 60) - (e.fake_dials ?? 0), 0);
+}
+
 const PAGE_SIZE = 10;
-const SECTION_DURATION = 25000; // 25 seconds per page
 
 export default function Live() {
   const td = today();
+  const [isPaused, setIsPaused] = useState(false);
+  const [speed, setSpeed] = useState(25);
+  const [sectionIndex, setSectionIndex] = useState(0);
+  const [lastUpdate, setLastUpdate] = useState(new Date());
+  const navigate = useNavigate();
 
-  // Fetch all employees for today
-  const { data: employees = [], dataUpdatedAt } = useQuery({
+  const { data: rawEmployees = [], dataUpdatedAt } = useQuery({
     queryKey: ["live-employees", td],
-    queryFn: () => get("/employees", { from_date: td, to_date: td, limit: "200" }),
+    queryFn: () => get("/employees", { from_date: td, to_date: td, limit: "500" }),
     refetchInterval: 60000,
     select: (d: any) => Array.isArray(d) ? d.filter((e: any) => e.agent_name) : [],
   });
 
-  // Fetch teams
-  const { data: teams = [] } = useQuery({
-    queryKey: ["live-teams"],
-    queryFn: () => get("/teams"),
-    select: (d: any) => Array.isArray(d) ? d : [],
+  useEffect(() => { if (dataUpdatedAt) setLastUpdate(new Date(dataUpdatedAt)); }, [dataUpdatedAt]);
+
+  // Sort all agents by net points
+  const agents = [...rawEmployees].sort((a: any, b: any) => getNetPts(b) - getNetPts(a));
+
+  // Group by team leader
+  const teamLeaderMap: Record<string, any[]> = {};
+  agents.forEach((e: any) => {
+    const tl = e.team_leader ?? "Unassigned";
+    if (!teamLeaderMap[tl]) teamLeaderMap[tl] = [];
+    teamLeaderMap[tl].push(e);
   });
+  const teamLeaders = Object.entries(teamLeaderMap).sort((a, b) => b[1].length - a[1].length);
 
-  const [sectionIndex, setSectionIndex] = useState(0);
-  const [pageIndex, setPageIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [speed, setSpeed] = useState(25);
-  const [lastUpdate, setLastUpdate] = useState(new Date());
+  // Build sections:
+  // 1. Agent pages (PAGE_SIZE each)
+  // 2. Team Leader pages (one per team leader)
+  // 3. Top 3 & Bottom 3 final page
+  const agentPages = Math.ceil(agents.length / PAGE_SIZE);
+  const tlPages = teamLeaders.length;
+  const totalSections = agentPages + tlPages + 1;
 
-  // Sort employees by points desc
-  const sorted = [...employees].sort((a: any, b: any) => {
-    const aPts = a.calls + Math.round((a.talk_time ?? 0) / 60) - (a.fake_dials ?? 0);
-    const bPts = b.calls + Math.round((b.talk_time ?? 0) / 60) - (b.fake_dials ?? 0);
-    return bPts - aPts;
-  });
+  // KPI totals
+  const totalCalls = agents.reduce((s: number, e: any) => s + (e.calls ?? 0), 0);
+  const totalConnected = agents.reduce((s: number, e: any) => s + (e.connected ?? 0), 0);
+  const totalTalk = agents.reduce((s: number, e: any) => s + (e.talk_time ?? 0), 0);
+  const avgConnect = totalCalls > 0 ? Math.round(totalConnected / totalCalls * 100) : 0;
 
-  const totalAgentPages = Math.ceil(sorted.length / PAGE_SIZE);
-  const top3 = sorted.slice(0, 3);
-  const bottom3 = [...sorted].reverse().slice(0, 3);
-
-  // Team summary
-  const teamSummary = teams.map((t: any) => {
-    const members = employees.filter((e: any) => e.team_name === t.name);
-    const calls = members.reduce((s: number, e: any) => s + (e.calls ?? 0), 0);
-    const connected = members.reduce((s: number, e: any) => s + (e.connected ?? 0), 0);
-    const talkTime = members.reduce((s: number, e: any) => s + (e.talk_time ?? 0), 0);
-    const connectRate = calls > 0 ? Math.round(connected / calls * 100) : 0;
-    return { name: t.name, members: members.length, calls, connected, connectRate, talkTime };
-  }).filter((t: any) => t.calls > 0).sort((a: any, b: any) => b.calls - a.calls);
-
-  const totalTeamPages = Math.ceil(teamSummary.length / PAGE_SIZE);
-
-  // Sections: agent pages + team pages + top/bottom
-  const totalSections = totalAgentPages + totalTeamPages + 1;
-
-  const advance = useCallback(() => {
-    setSectionIndex(prev => (prev + 1) % totalSections);
-  }, [totalSections]);
+  const advance = useCallback(() => setSectionIndex(p => (p + 1) % totalSections), [totalSections]);
 
   useEffect(() => {
     if (isPaused || totalSections === 0) return;
@@ -99,127 +94,215 @@ export default function Live() {
     return () => clearInterval(t);
   }, [isPaused, speed, advance, totalSections]);
 
-  useEffect(() => {
-    if (dataUpdatedAt) setLastUpdate(new Date(dataUpdatedAt));
-  }, [dataUpdatedAt]);
-
-  // Determine what to show
-  let section: "agents" | "teams" | "topperbottom" = "agents";
+  // Determine current section
+  let section: "agents" | "teamleader" | "topbottom" = "agents";
   let agentPage = 0;
-  let teamPage = 0;
+  let tlIndex = 0;
 
-  if (sectionIndex < totalAgentPages) {
+  if (sectionIndex < agentPages) {
     section = "agents";
     agentPage = sectionIndex;
-  } else if (sectionIndex < totalAgentPages + totalTeamPages) {
-    section = "teams";
-    teamPage = sectionIndex - totalAgentPages;
+  } else if (sectionIndex < agentPages + tlPages) {
+    section = "teamleader";
+    tlIndex = sectionIndex - agentPages;
   } else {
-    section = "topperbottom";
+    section = "topbottom";
   }
 
-  const visibleAgents = sorted.slice(agentPage * PAGE_SIZE, (agentPage + 1) * PAGE_SIZE);
-  const visibleTeams = teamSummary.slice(teamPage * PAGE_SIZE, (teamPage + 1) * PAGE_SIZE);
+  const visibleAgents = agents.slice(agentPage * PAGE_SIZE, (agentPage + 1) * PAGE_SIZE);
+  const currentTL = teamLeaders[tlIndex];
+  const top3 = agents.slice(0, 3);
+  const bottom3 = [...agents].reverse().slice(0, 3);
 
-  // KPI totals
-  const totalCalls = employees.reduce((s: number, e: any) => s + (e.calls ?? 0), 0);
-  const totalConnected = employees.reduce((s: number, e: any) => s + (e.connected ?? 0), 0);
-  const totalTalk = employees.reduce((s: number, e: any) => s + (e.talk_time ?? 0), 0);
-  const avgConnect = totalCalls > 0 ? Math.round(totalConnected / totalCalls * 100) : 0;
+  // Agent row component
+  function AgentRow({ e, rank }: { e: any; rank: number }) {
+    const pts = getNetPts(e);
+    const ptsPct = Math.min(pts / 320 * 100, 100);
+    const crPct = Math.min((e.connect_rate ?? 0) / 60 * 100, 100);
+    const talkMins = Math.round((e.talk_time ?? 0) / 60);
+    const talkPct = Math.min(talkMins / 120 * 100, 100);
+    return (
+      <tr style={{ borderBottom: "1px solid #1E293B", background: rank % 2 === 0 ? "rgba(255,255,255,0.02)" : "transparent" }}>
+        <td style={{ padding: "10px 12px", fontSize: 16, fontWeight: 800, color: rank <= 3 ? ["#FFD700","#C0C0C0","#CD7F32"][rank-1] : "#475569", width: 36, textAlign: "center" }}>{rank}</td>
+        <td style={{ padding: "10px 12px" }}>
+          <div style={{ fontWeight: 700, fontSize: 13 }}>{e.agent_name}</div>
+          <div style={{ fontSize: 10, color: "#64748B" }}>{e.team_leader ?? "—"} · {e.manager ?? "—"}</div>
+        </td>
+        <td style={{ padding: "10px 12px", textAlign: "right", minWidth: 80 }}>
+          <div style={{ color: kpiColor(crPct), fontWeight: 700 }}>{e.connect_rate ?? 0}%</div>
+          <ProgressBar pct={crPct} color={kpiColor(crPct)} />
+        </td>
+        <td style={{ padding: "10px 12px", textAlign: "right", minWidth: 80 }}>
+          <div style={{ color: kpiColor(talkPct), fontWeight: 700 }}>{talkMins}m</div>
+          <ProgressBar pct={talkPct} color={kpiColor(talkPct)} />
+        </td>
+        <td style={{ padding: "10px 12px", textAlign: "right", minWidth: 100 }}>
+          <div style={{ color: kpiColor(ptsPct), fontWeight: 800, fontSize: 16 }}>{pts}pts</div>
+          {(e.fake_dials ?? 0) > 0 && <div style={{ fontSize: 9, color: "#EF4444" }}>⚠️ {e.fake_dials} fake</div>}
+          <ProgressBar pct={ptsPct} color={kpiColor(ptsPct)} />
+        </td>
+      </tr>
+    );
+  }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0F172A", color: "white", fontFamily: "Inter, sans-serif", display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100vh", background: "#0F172A", color: "white", fontFamily: "Inter, system-ui, sans-serif", display: "flex", flexDirection: "column" }}>
 
       {/* TOP KPI BAR */}
-      <div style={{ background: "#1E293B", borderBottom: "1px solid #334155", padding: "10px 24px", display: "flex", alignItems: "center", gap: 32, justifyContent: "space-between" }}>
+      <div style={{ background: "#1E293B", borderBottom: "1px solid #334155", padding: "10px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <img src="/logo.jpeg" alt="logo" style={{ height: 32, objectFit: "contain" }} />
-          <span style={{ fontSize: 14, fontWeight: 700, color: "#94A3B8" }}>LIVE DASHBOARD</span>
+          <img src="/logo.jpeg" alt="logo" style={{ height: 30, objectFit: "contain" }} />
+          <span style={{ fontSize: 12, fontWeight: 700, color: "#94A3B8", letterSpacing: "0.1em" }}>LIVE DASHBOARD</span>
         </div>
-        <div style={{ display: "flex", gap: 32 }}>
+        <div style={{ display: "flex", gap: 28 }}>
           {[
+            { label: "Active Agents", value: agents.length, color: "#F97316" },
             { label: "Total Calls", value: totalCalls.toLocaleString(), color: "#8B5CF6" },
             { label: "Connected", value: totalConnected.toLocaleString(), color: "#10B981" },
             { label: "Connect Rate", value: `${avgConnect}%`, color: avgConnect >= 60 ? "#10B981" : avgConnect >= 40 ? "#F59E0B" : "#EF4444" },
             { label: "Talk Time", value: formatDur(totalTalk), color: "#3B82F6" },
-            { label: "Active Agents", value: employees.length.toString(), color: "#F97316" },
           ].map(k => (
             <div key={k.label} style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: k.color }}>{k.value}</div>
-              <div style={{ fontSize: 10, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.06em" }}>{k.label}</div>
+              <div style={{ fontSize: 17, fontWeight: 800, color: k.color }}>{k.value}</div>
+              <div style={{ fontSize: 9, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>{k.label}</div>
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 10, color: "#475569" }}>Updated {lastUpdate.toLocaleTimeString()}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 10, color: "#475569" }}>↻ {lastUpdate.toLocaleTimeString()}</span>
           <select value={speed} onChange={e => setSpeed(Number(e.target.value))}
-            style={{ background: "#334155", border: "none", color: "white", padding: "4px 8px", borderRadius: 6, fontSize: 12 }}>
+            style={{ background: "#334155", border: "none", color: "white", padding: "4px 8px", borderRadius: 6, fontSize: 11 }}>
             <option value={15}>15s</option>
             <option value={25}>25s</option>
             <option value={45}>45s</option>
           </select>
           <button onClick={() => setIsPaused(p => !p)}
-            style={{ background: isPaused ? "#10B981" : "#EF4444", border: "none", color: "white", padding: "4px 12px", borderRadius: 6, fontSize: 12, cursor: "pointer", fontWeight: 600 }}>
+            style={{ background: isPaused ? "#10B981" : "#EF4444", border: "none", color: "white", padding: "4px 12px", borderRadius: 6, fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
             {isPaused ? "▶ Resume" : "⏸ Pause"}
           </button>
           <button onClick={() => document.documentElement.requestFullscreen?.()}
-            style={{ background: "#334155", border: "none", color: "white", padding: "4px 8px", borderRadius: 6, fontSize: 12, cursor: "pointer" }}>⛶</button>
+            style={{ background: "#334155", border: "none", color: "white", padding: "4px 8px", borderRadius: 6, fontSize: 11, cursor: "pointer" }}>⛶</button>
+          <button onClick={() => navigate("/")}
+            style={{ background: "#334155", border: "none", color: "white", padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer" }}>🏠 Home</button>
         </div>
       </div>
 
-      {/* SECTION INDICATOR */}
-      <div style={{ background: "#1E293B", padding: "6px 24px", display: "flex", gap: 4, alignItems: "center" }}>
+      {/* PROGRESS BAR */}
+      <div style={{ background: "#1E293B", padding: "6px 24px", display: "flex", gap: 3, alignItems: "center" }}>
         {Array.from({ length: totalSections }).map((_, i) => (
-          <div key={i} onClick={() => setSectionIndex(i)} style={{ height: 3, flex: 1, borderRadius: 2, cursor: "pointer",
-            background: i === sectionIndex ? "#FF1493" : "#334155", transition: "background 0.3s" }} />
+          <div key={i} onClick={() => setSectionIndex(i)}
+            style={{ height: 3, flex: 1, borderRadius: 2, cursor: "pointer",
+              background: i < sectionIndex ? "#334155" : i === sectionIndex ? "#FF1493" : "#1E293B",
+              transition: "background 0.3s" }} />
         ))}
-        <span style={{ fontSize: 10, color: "#475569", marginLeft: 8, whiteSpace: "nowrap" }}>
-          {sectionIndex + 1}/{totalSections}
-        </span>
+        <span style={{ fontSize: 9, color: "#475569", marginLeft: 8, whiteSpace: "nowrap" }}>{sectionIndex + 1}/{totalSections}</span>
       </div>
 
       {/* MAIN CONTENT */}
-      <div style={{ flex: 1, padding: "20px 24px" }}>
+      <div style={{ flex: 1, padding: "16px 24px", overflow: "hidden" }}>
 
-        {/* AGENT LEADERBOARD SECTION */}
+        {/* AGENT LEADERBOARD */}
         {section === "agents" && (
-          <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: "white", margin: 0 }}>
-                🏆 Agent Leaderboard — Today
-              </h2>
-              <span style={{ fontSize: 13, color: "#64748B" }}>
-                Page {agentPage + 1} of {totalAgentPages} · Agents {agentPage * PAGE_SIZE + 1}–{Math.min((agentPage + 1) * PAGE_SIZE, sorted.length)} of {sorted.length}
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0 }}>🏆 Agent Leaderboard — Today</h2>
+              <span style={{ fontSize: 12, color: "#64748B" }}>
+                {agentPage * PAGE_SIZE + 1}–{Math.min((agentPage + 1) * PAGE_SIZE, agents.length)} of {agents.length} agents · Page {agentPage + 1}/{agentPages}
               </span>
             </div>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid #334155" }}>
-                  {["#", "Agent", "Team", "Calls", "Connected", "Connect%", "Talk Time", "Points"].map(h => (
-                    <th key={h} style={{ padding: "8px 12px", fontSize: 11, fontWeight: 600, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.06em", textAlign: h === "#" || h === "Agent" || h === "Team" ? "left" : "right" }}>{h}</th>
+                  {["#", "Agent · Team Lead · Manager", "Connect%", "Talk Time", "Points"].map(h => (
+                    <th key={h} style={{ padding: "8px 12px", fontSize: 10, fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", textAlign: h === "#" || h.includes("Agent") ? "left" : "right" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {visibleAgents.map((e: any, i: number) => {
-                  const rank = agentPage * PAGE_SIZE + i + 1;
-                  const pts = e.calls + Math.round((e.talk_time ?? 0) / 60) - (e.fake_dials ?? 0);
+                {visibleAgents.map((e: any, i: number) => (
+                  <AgentRow key={e.agent_name} e={e} rank={agentPage * PAGE_SIZE + i + 1} />
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+
+        {/* TEAM LEADER WISE */}
+        {section === "teamleader" && currentTL && (
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <div>
+                <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0 }}>👥 Team: {currentTL[0]}</h2>
+                <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>
+                  {currentTL[1][0]?.manager ? `Manager: ${currentTL[1][0].manager}` : ""} · {currentTL[1].length} agents
+                </div>
+              </div>
+              <span style={{ fontSize: 12, color: "#64748B" }}>Team {tlIndex + 1} of {tlPages}</span>
+            </div>
+
+            {/* Team KPI summary */}
+            <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
+              {(() => {
+                const tlAgents = currentTL[1];
+                const tlCalls = tlAgents.reduce((s: number, e: any) => s + (e.calls ?? 0), 0);
+                const tlConn = tlAgents.reduce((s: number, e: any) => s + (e.connected ?? 0), 0);
+                const tlTalk = tlAgents.reduce((s: number, e: any) => s + (e.talk_time ?? 0), 0);
+                const tlCR = tlCalls > 0 ? Math.round(tlConn / tlCalls * 100) : 0;
+                const tlPts = tlAgents.reduce((s: number, e: any) => s + getNetPts(e), 0);
+                return [
+                  { label: "Total Calls", value: tlCalls, color: "#8B5CF6" },
+                  { label: "Connected", value: tlConn, color: "#10B981" },
+                  { label: "Connect Rate", value: `${tlCR}%`, color: kpiColor(tlCR / 60 * 100) },
+                  { label: "Talk Time", value: formatDur(tlTalk), color: "#3B82F6" },
+                  { label: "Total Points", value: tlPts, color: "#F97316" },
+                ].map(k => (
+                  <div key={k.label} style={{ background: "#1E293B", borderRadius: 8, padding: "10px 16px", flex: 1, textAlign: "center" }}>
+                    <div style={{ fontSize: 20, fontWeight: 800, color: k.color }}>{k.value}</div>
+                    <div style={{ fontSize: 9, color: "#475569", textTransform: "uppercase" }}>{k.label}</div>
+                  </div>
+                ));
+              })()}
+            </div>
+
+            {/* All agents in team ranked */}
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr style={{ borderBottom: "1px solid #334155" }}>
+                  {["#", "Agent", "Calls", "Connect%", "Talk Time", "Points"].map(h => (
+                    <th key={h} style={{ padding: "7px 12px", fontSize: 10, fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", textAlign: h==="#"||h==="Agent" ? "left" : "right" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {currentTL[1].map((e: any, i: number) => {
+                  const pts = getNetPts(e);
                   const ptsPct = Math.min(pts / 320 * 100, 100);
                   const crPct = Math.min((e.connect_rate ?? 0) / 60 * 100, 100);
+                  const talkMins = Math.round((e.talk_time ?? 0) / 60);
+                  const talkPct = Math.min(talkMins / 120 * 100, 100);
+                  const rank = i + 1;
+                  const isTop = rank <= 3;
+                  const isBottom = rank > currentTL[1].length - 3;
                   return (
-                    <tr key={e.agent_name} style={{ borderBottom: "1px solid #1E293B", background: i % 2 === 0 ? "rgba(255,255,255,0.02)" : "transparent" }}>
-                      <td style={{ padding: "12px", fontSize: 18, fontWeight: 800, color: rank <= 3 ? ["#FFD700","#C0C0C0","#CD7F32"][rank-1] : "#475569", width: 40 }}>{rank}</td>
-                      <td style={{ padding: "12px", fontWeight: 700, fontSize: 14 }}>{e.agent_name}</td>
-                      <td style={{ padding: "12px", fontSize: 12, color: "#94A3B8" }}>{e.team_name ?? "—"}</td>
-                      <td style={{ padding: "12px", textAlign: "right", fontWeight: 700 }}>{e.calls}</td>
-                      <td style={{ padding: "12px", textAlign: "right", color: "#10B981", fontWeight: 700 }}>{e.connected}</td>
-                      <td style={{ padding: "12px", textAlign: "right", minWidth: 90 }}>
+                    <tr key={e.agent_name} style={{ borderBottom: "1px solid #1E293B",
+                      background: isTop ? "rgba(16,185,129,0.05)" : isBottom ? "rgba(239,68,68,0.05)" : "transparent" }}>
+                      <td style={{ padding: "9px 12px", fontWeight: 800, fontSize: 14, width: 36, textAlign: "center",
+                        color: rank===1?"#FFD700":rank===2?"#C0C0C0":rank===3?"#CD7F32":isBottom?"#EF4444":"#475569" }}>
+                        {rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":rank}
+                      </td>
+                      <td style={{ padding: "9px 12px", fontWeight: 700, fontSize: 13 }}>{e.agent_name}</td>
+                      <td style={{ padding: "9px 12px", textAlign: "right", fontWeight: 700 }}>{e.calls}</td>
+                      <td style={{ padding: "9px 12px", textAlign: "right", minWidth: 80 }}>
                         <div style={{ color: kpiColor(crPct), fontWeight: 700 }}>{e.connect_rate ?? 0}%</div>
                         <ProgressBar pct={crPct} color={kpiColor(crPct)} />
                       </td>
-                      <td style={{ padding: "12px", textAlign: "right" }}>{formatDur(e.talk_time ?? 0)}</td>
-                      <td style={{ padding: "12px", textAlign: "right", minWidth: 100 }}>
+                      <td style={{ padding: "9px 12px", textAlign: "right", minWidth: 80 }}>
+                        <div style={{ color: kpiColor(talkPct), fontWeight: 700 }}>{talkMins}m</div>
+                        <ProgressBar pct={talkPct} color={kpiColor(talkPct)} />
+                      </td>
+                      <td style={{ padding: "9px 12px", textAlign: "right", minWidth: 100 }}>
                         <div style={{ color: kpiColor(ptsPct), fontWeight: 800, fontSize: 15 }}>{pts}pts</div>
+                        {(e.fake_dials??0)>0 && <div style={{ fontSize: 9, color: "#EF4444" }}>⚠️{e.fake_dials} fake</div>}
                         <ProgressBar pct={ptsPct} color={kpiColor(ptsPct)} />
                       </td>
                     </tr>
@@ -227,112 +310,83 @@ export default function Live() {
                 })}
               </tbody>
             </table>
-          </div>
+          </>
         )}
 
-        {/* TEAM SUMMARY SECTION */}
-        {section === "teams" && (
-          <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: "white", margin: 0 }}>👥 Team Performance — Today</h2>
-              <span style={{ fontSize: 13, color: "#64748B" }}>Page {teamPage + 1} of {totalTeamPages}</span>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 16 }}>
-              {visibleTeams.map((t: any) => {
-                const crPct = Math.min(t.connectRate / 60 * 100, 100);
-                return (
-                  <div key={t.name} style={{ background: "#1E293B", borderRadius: 12, padding: 20, border: "1px solid #334155" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
-                      <div>
-                        <div style={{ fontSize: 15, fontWeight: 800 }}>{t.name}</div>
-                        <div style={{ fontSize: 11, color: "#64748B" }}>{t.members} agents</div>
-                      </div>
-                      <div style={{ fontSize: 24, fontWeight: 900, color: kpiColor(crPct) }}>{t.connectRate}%</div>
-                    </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
-                      {[
-                        { label: "Calls", value: t.calls },
-                        { label: "Connected", value: t.connected },
-                        { label: "Talk Time", value: formatDur(t.talkTime) },
-                      ].map(m => (
-                        <div key={m.label} style={{ textAlign: "center" }}>
-                          <div style={{ fontSize: 16, fontWeight: 700 }}>{m.value}</div>
-                          <div style={{ fontSize: 9, color: "#64748B", textTransform: "uppercase" }}>{m.label}</div>
+        {/* TOP 3 & BOTTOM 3 OVERALL */}
+        {section === "topbottom" && (
+          <>
+            <h2 style={{ fontSize: 18, fontWeight: 800, marginBottom: 16, textAlign: "center" }}>🌟 Overall Top & Bottom Performers — Today</h2>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+              <div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#10B981", marginBottom: 12 }}>🏆 Top 3 Performers</div>
+                {top3.map((e: any, i: number) => {
+                  const pts = getNetPts(e);
+                  const ptsPct = Math.min(pts / 320 * 100, 100);
+                  return (
+                    <div key={e.agent_name} style={{ background: "#1E293B", borderRadius: 12, padding: "16px 20px", marginBottom: 12, border: `1px solid ${["#FFD700","#C0C0C0","#CD7F32"][i]}40` }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                        <span style={{ fontSize: 36 }}>{["🥇","🥈","🥉"][i]}</span>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: 16, fontWeight: 800 }}>{e.agent_name}</div>
+                          <div style={{ fontSize: 11, color: "#64748B" }}>{e.team_leader ?? "—"} · {e.manager ?? "—"}</div>
+                          <div style={{ display: "flex", gap: 16, marginTop: 6 }}>
+                            <span style={{ fontSize: 12, color: "#94A3B8" }}>{e.calls} calls</span>
+                            <span style={{ fontSize: 12, color: "#10B981" }}>{e.connect_rate ?? 0}% CR</span>
+                            <span style={{ fontSize: 12, color: "#3B82F6" }}>{Math.round((e.talk_time ?? 0) / 60)}m</span>
+                          </div>
+                          <ProgressBar pct={ptsPct} color={kpiColor(ptsPct)} />
                         </div>
-                      ))}
-                    </div>
-                    <ProgressBar pct={crPct} color={kpiColor(crPct)} />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* TOP & BOTTOM PERFORMERS */}
-        {section === "topperbottom" && (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
-            <div>
-              <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 16 }}>🥇 Top Performers</h2>
-              {top3.map((e: any, i: number) => {
-                const pts = e.calls + Math.round((e.talk_time ?? 0) / 60) - (e.fake_dials ?? 0);
-                const medals = ["🥇", "🥈", "🥉"];
-                return (
-                  <div key={e.agent_name} style={{ background: "#1E293B", borderRadius: 12, padding: 16, marginBottom: 12, border: "1px solid #334155", display: "flex", alignItems: "center", gap: 16 }}>
-                    <span style={{ fontSize: 32 }}>{medals[i]}</span>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 16, fontWeight: 800 }}>{e.agent_name}</div>
-                      <div style={{ fontSize: 11, color: "#64748B" }}>{e.team_name ?? "—"}</div>
-                      <div style={{ display: "flex", gap: 16, marginTop: 6 }}>
-                        <span style={{ fontSize: 12, color: "#94A3B8" }}>{e.calls} calls</span>
-                        <span style={{ fontSize: 12, color: "#10B981" }}>{e.connect_rate ?? 0}% CR</span>
-                        <span style={{ fontSize: 12, color: "#3B82F6" }}>{formatDur(e.talk_time ?? 0)}</span>
+                        <div style={{ textAlign: "right" }}>
+                          <div style={{ fontSize: 28, fontWeight: 900, color: kpiColor(ptsPct) }}>{pts}</div>
+                          <div style={{ fontSize: 10, color: "#64748B" }}>pts</div>
+                        </div>
                       </div>
                     </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: 24, fontWeight: 900, color: "#10B981" }}>{pts}</div>
-                      <div style={{ fontSize: 10, color: "#64748B" }}>pts</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <div>
-              <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 16 }}>💪 Needs Boost</h2>
-              {bottom3.map((e: any) => {
-                const pts = e.calls + Math.round((e.talk_time ?? 0) / 60) - (e.fake_dials ?? 0);
-                return (
-                  <div key={e.agent_name} style={{ background: "#1E293B", borderRadius: 12, padding: 16, marginBottom: 12, border: "1px solid #334155", display: "flex", alignItems: "center", gap: 16 }}>
-                    <span style={{ fontSize: 28, color: "#EF4444" }}>⚡</span>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 16, fontWeight: 800 }}>{e.agent_name}</div>
-                      <div style={{ fontSize: 11, color: "#64748B" }}>{e.team_name ?? "—"}</div>
-                      <div style={{ display: "flex", gap: 16, marginTop: 6 }}>
-                        <span style={{ fontSize: 12, color: "#94A3B8" }}>{e.calls} calls</span>
-                        <span style={{ fontSize: 12, color: "#F59E0B" }}>{e.connect_rate ?? 0}% CR</span>
-                        <span style={{ fontSize: 12, color: "#3B82F6" }}>{formatDur(e.talk_time ?? 0)}</span>
+                  );
+                })}
+              </div>
+              <div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#EF4444", marginBottom: 12 }}>💪 Needs Boost</div>
+                {bottom3.map((e: any) => {
+                  const pts = getNetPts(e);
+                  const ptsPct = Math.min(pts / 320 * 100, 100);
+                  return (
+                    <div key={e.agent_name} style={{ background: "#1E293B", borderRadius: 12, padding: "16px 20px", marginBottom: 12, border: "1px solid #EF444420" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                        <span style={{ fontSize: 36 }}>⚡</span>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: 16, fontWeight: 800 }}>{e.agent_name}</div>
+                          <div style={{ fontSize: 11, color: "#64748B" }}>{e.team_leader ?? "—"} · {e.manager ?? "—"}</div>
+                          <div style={{ display: "flex", gap: 16, marginTop: 6 }}>
+                            <span style={{ fontSize: 12, color: "#94A3B8" }}>{e.calls} calls</span>
+                            <span style={{ fontSize: 12, color: "#F59E0B" }}>{e.connect_rate ?? 0}% CR</span>
+                            <span style={{ fontSize: 12, color: "#3B82F6" }}>{Math.round((e.talk_time ?? 0) / 60)}m</span>
+                          </div>
+                          <ProgressBar pct={ptsPct} color={kpiColor(ptsPct)} />
+                        </div>
+                        <div style={{ textAlign: "right" }}>
+                          <div style={{ fontSize: 28, fontWeight: 900, color: "#EF4444" }}>{pts}</div>
+                          <div style={{ fontSize: 10, color: "#64748B" }}>pts</div>
+                        </div>
                       </div>
                     </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: 24, fontWeight: 900, color: "#EF4444" }}>{pts}</div>
-                      <div style={{ fontSize: 10, color: "#64748B" }}>pts</div>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          </>
         )}
       </div>
 
-      {/* BOTTOM TICKER */}
-      <div style={{ background: "#1E293B", borderTop: "1px solid #334155", padding: "8px 24px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: 11, color: "#475569" }}>
+      {/* BOTTOM BAR */}
+      <div style={{ background: "#1E293B", borderTop: "1px solid #334155", padding: "6px 24px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ fontSize: 10, color: "#475569" }}>
           {new Date().toLocaleDateString("en-IN", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
         </span>
-        <span style={{ fontSize: 11, color: "#475569" }}>Auto-refreshes every 60s · Data from Smartflo + Callyzer</span>
-        <span style={{ fontSize: 11, color: isPaused ? "#F59E0B" : "#10B981" }}>
-          {isPaused ? "⏸ Paused" : "▶ Live"}
+        <span style={{ fontSize: 10, color: "#475569" }}>Auto-refreshes every 60s</span>
+        <span style={{ fontSize: 10, color: isPaused ? "#F59E0B" : "#10B981", fontWeight: 700 }}>
+          {isPaused ? "⏸ PAUSED" : "● LIVE"}
         </span>
       </div>
     </div>
