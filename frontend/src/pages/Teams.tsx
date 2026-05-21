@@ -437,7 +437,7 @@ export default function Teams() {
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
               <tr style={{ borderBottom: "1.5px solid #E2E8F0", background: "#FAFAFA" }}>
-                {["Name","Email","Role","Team","Agent Number","Status","Actions"].map(h => (
+                {["Name","Email","Role","Reporting To","Team","Agent Number","Status","Actions"].map(h => (
                   <th key={h} style={{ padding: "11px 16px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "#94A3B8", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
                 ))}
               </tr>
@@ -450,6 +450,7 @@ export default function Teams() {
                   <td style={{ padding: "11px 16px", fontWeight: 600, color: "#0F172A" }}>{u.name}</td>
                   <td style={{ padding: "11px 16px", color: "#64748B" }}>{u.email}</td>
                   <td style={{ padding: "11px 16px" }}><RoleBadge roleId={u.role_id} roleName={u.role_name} /></td>
+                  <td style={{ padding: "11px 16px", color: "#64748B", fontSize: 12 }}>{u.reporting_to_name ?? "—"}</td>
                   <td style={{ padding: "11px 16px", color: "#64748B" }}>{u.team_name ?? "—"}</td>
                   <td style={{ padding: "11px 16px", color: "#64748B", fontFamily: "monospace", fontSize: 12 }}>{u.agent_number ?? "—"}</td>
                   <td style={{ padding: "11px 16px" }}>

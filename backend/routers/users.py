@@ -35,7 +35,10 @@ async def list_roles(pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depen
 
 @router.get("")
 async def list_users(pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depends(auth.get_current_user)):
-    rows = await pool.fetch("""
+    role_level = _user.get("role_level", 5)
+    # Operations (level 6) cannot see Super Admin (1) and Admin (2)
+    level_filter = "AND r.level > 2" if role_level == 6 else ""
+    rows = await pool.fetch(f"""
         SELECT u.id, u.name, u.email, u.agent_number, u.is_active, u.created_at, u.reporting_to,
                r.id as role_id, r.name as role_name, r.level as role_level,
                t.id as team_id, t.name as team_name,
@@ -44,6 +47,7 @@ async def list_users(pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depen
         JOIN roles r ON u.role_id = r.id
         LEFT JOIN teams t ON u.team_id = t.id
         LEFT JOIN users m ON u.reporting_to = m.id
+        WHERE 1=1 {level_filter}
         ORDER BY r.level, u.name
     """)
     return [dict(r) for r in rows]

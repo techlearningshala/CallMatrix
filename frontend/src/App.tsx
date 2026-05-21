@@ -8,6 +8,7 @@ import CallLog from "./pages/CallLog";
 import Leads from "./pages/Leads";
 import Teams from "./pages/Teams";
 import Settings from "./pages/Settings";
+import Live from "./pages/Live";
 import Spinner from "./components/Spinner";
 
 const qc = new QueryClient({
@@ -31,6 +32,7 @@ function AppRoutes() {
       <Route path="/leads" element={<Guard><Leads /></Guard>} />
       <Route path="/teams" element={<Guard><Teams /></Guard>} />
       <Route path="/settings" element={<Guard><Settings /></Guard>} />
+      <Route path="/live" element={<Live />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

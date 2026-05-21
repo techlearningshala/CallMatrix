@@ -51,7 +51,7 @@ async def leaderboard(
     sql = f"""
         SELECT
             agent_name,
-            STRING_AGG(DISTINCT agent_number, ', ') AS agent_number,
+            STRING_AGG(DISTINCT {t}.agent_number, ', ') AS agent_number,
             COUNT(*) AS calls,
             COUNT(*) FILTER (WHERE direction = 'outbound') AS outgoing,
             COUNT(*) FILTER (WHERE direction = 'inbound') AS incoming,
@@ -61,17 +61,24 @@ async def leaderboard(
             ROUND(AVG(call_duration) FILTER (WHERE status = 'connected')) AS avg_duration,
             COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
             COUNT(DISTINCT client_number) AS unique_leads,
+            MAX(tl.name) AS team_leader,
+            MAX(mgr.name) AS manager,
+            MAX(r.name) AS role_name,
             COUNT(DISTINCT start_time::date) AS active_days,
             {fake_sql},
             MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
             MAX(start_time AT TIME ZONE 'Asia/Kolkata') AS last_call
         FROM {t}
+        LEFT JOIN users u ON u.name = {t}.agent_name AND u.is_active = true
+        LEFT JOIN users tl ON tl.id = u.reporting_to
+        LEFT JOIN users mgr ON mgr.id = tl.reporting_to
+        LEFT JOIN roles r ON r.id = u.role_id
         WHERE start_time::date BETWEEN $1 AND $2
           AND {_blacklist(source)}
           AND ($4::text IS NULL OR LOWER(agent_name) LIKE '%' || LOWER($4) || '%')
           {campaign_filter}
           {team_filter}
-        GROUP BY agent_name
+        GROUP BY agent_name, tl.name, mgr.name, r.name
         ORDER BY {order} DESC
     """
 
@@ -97,7 +104,7 @@ async def employee_profile(
     sql = f"""
         SELECT
             agent_name,
-            STRING_AGG(DISTINCT agent_number, ', ') AS agent_number,
+            STRING_AGG(DISTINCT {t}.agent_number, ', ') AS agent_number,
             COUNT(*) AS total_calls,
             COUNT(*) FILTER (WHERE direction = 'outbound') AS outgoing,
             COUNT(*) FILTER (WHERE direction = 'inbound') AS incoming,
