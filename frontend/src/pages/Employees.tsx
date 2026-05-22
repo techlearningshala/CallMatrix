@@ -174,8 +174,8 @@ export default function Employees() {
         <div style={{ display: "flex", gap: 2, background: "var(--subtle)", borderRadius: 8, padding: 3, border: "1px solid var(--border)" }}>
           {TABS.map(t => (
             <button key={t} onClick={() => setTab(t)} style={{ padding: "5px 16px", borderRadius: 6, border: "none", fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-              background: tab === t ? "var(--card)" : "transparent", color: tab === t ? "var(--ink)" : "var(--muted)",
-              boxShadow: tab === t ? "var(--shadow-xs)" : "none", transition: "all 110ms" }}>{t}</button>
+              background: tab === t ? "#FF1493" : "transparent", color: tab === t ? "white" : "#64748B",
+              boxShadow: tab === t ? "0 4px 14px rgba(255,20,147,0.40)" : "none", fontWeight: tab === t ? 700 : 500, transition: "all 150ms" }}>{t}</button>
           ))}
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -461,16 +461,20 @@ export default function Employees() {
                           <td style={{ padding: "10px 12px", minWidth: 110, textAlign: "right" }}>
                             {(() => {
                               const talkMins = Math.round((e.talk_time ?? 0) / 60);
-                              const pts = e.calls + talkMins;
+                              const grossPts = e.calls + talkMins;
+                              const fakeDials = e.fake_dials ?? 0;
+                              const pts = Math.max(grossPts - fakeDials, 0);
                               const days = Math.max(1, Math.ceil((new Date(dates.to_date).getTime() - new Date(dates.from_date).getTime()) / 86400000) + 1);
                               const p = Math.min(pts / (320 * days) * 100, 100);
                               const col = p >= 90 ? "var(--green)" : p >= 70 ? "var(--amber)" : "var(--red)";
                               return (
                                 <>
                                   <span style={{ color: col, fontWeight: 600 }}>{pts}pts</span>
-                                  <div style={{ fontSize: 9, color: "var(--faint)" }}>{e.calls}c·{talkMins}m</div>
+                                  <div style={{ fontSize: 9, color: "var(--muted)" }}>{e.calls}c·{talkMins}m</div>
                                   <div style={{ height: 3, background: "var(--subtle)", borderRadius: 2, marginTop: 4 }}><div style={{ width: `${p}%`, height: "100%", borderRadius: 2, background: col }} /></div>
                                   <div style={{ fontSize: 9, color: col, marginTop: 2 }}>{p.toFixed(0)}% of target</div>
+                                  {fakeDials > 0 && <div style={{ fontSize: 9, color: "var(--red)", marginTop: 3 }}>⚠️ {fakeDials} fake dials</div>}
+                                  {(e.ctc_total ?? 0) > 0 && <div style={{ fontSize: 9, color: "var(--amber)", marginTop: 2 }}>📞 {e.ctc_cancelled}/{e.ctc_total} CTC cancelled</div>}
                                 </>
                               );
                             })()}
