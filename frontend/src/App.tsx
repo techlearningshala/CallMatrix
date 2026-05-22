@@ -8,6 +8,7 @@ import CallLog from "./pages/CallLog";
 import Leads from "./pages/Leads";
 import Teams from "./pages/Teams";
 import Settings from "./pages/Settings";
+import Live from "./pages/Live";
 import NotFound from "./pages/NotFound";
 import Spinner from "./components/Spinner";
 
@@ -17,7 +18,7 @@ const qc = new QueryClient({
 
 function Guard({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div style={{ minHeight: "100vh", background: "#080A12", display: "flex", alignItems: "center", justifyContent: "center" }}><Spinner /></div>;
+  if (loading) return <div style={{ minHeight: "100vh", background: "var(--canvas)", display: "flex", alignItems: "center", justifyContent: "center" }}><Spinner /></div>;
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
@@ -32,6 +33,7 @@ function AppRoutes() {
       <Route path="/leads" element={<Guard><Leads /></Guard>} />
       <Route path="/teams" element={<Guard><Teams /></Guard>} />
       <Route path="/settings" element={<Guard><Settings /></Guard>} />
+      <Route path="/live" element={<Live />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
