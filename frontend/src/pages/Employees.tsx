@@ -17,7 +17,7 @@ const SOURCE_OPTIONS: { value: Source; label: string; color: string }[] = [
 const TABS = ["Leaderboard", "Scorecard", "Attendance"] as const;
 type Tab = typeof TABS[number];
 
-type SortKey = "calls" | "outgoing" | "incoming" | "connected" | "connect_rate" | "talk_time" | "avg_duration" | "productive" | "unique_leads" | "score";
+type SortKey = "calls" | "outgoing" | "incoming" | "connected" | "connect_rate" | "talk_time" | "avg_duration" | "productive" | "unique_leads" | "score" | "points";
 type SortDir = "asc" | "desc";
 
 function MiniBar({ value, max, color = "#FF1493" }: { value: number; max: number; color?: string }) {
@@ -92,6 +92,8 @@ export default function Employees() {
   const [minProductive, setMinProductive] = useState(""); const [maxProductive, setMaxProductive] = useState("");
 
   const { data: teamsData } = useTeams();
+  const [attSort, setAttSort] = useState<"name"|"present"|"absent"|"points">("points");
+  const [attSortDir, setAttSortDir] = useState<"asc"|"desc">("desc");
   const attData = useAttendance({ from_date: dates.from_date, to_date: dates.to_date, source, ...(teamId ? { team_id: teamId } : {}) });
   const { data: perms } = usePermissions();
   const canExport = perms?.employees?.export ?? true;
@@ -112,8 +114,8 @@ export default function Employees() {
       return true;
     });
     return [...result].sort((a, b) => {
-      const av = sortKey === "score" ? calcScore(a) : (a as any)[sortKey] ?? 0;
-      const bv = sortKey === "score" ? calcScore(b) : (b as any)[sortKey] ?? 0;
+      const av = sortKey === "score" ? calcScore(a) : sortKey === "points" ? Math.max(a.calls + Math.round((a.talk_time??0)/60) - (a.fake_dials??0), 0) : (a as any)[sortKey] ?? 0;
+      const bv = sortKey === "score" ? calcScore(b) : sortKey === "points" ? Math.max(b.calls + Math.round((b.talk_time??0)/60) - (b.fake_dials??0), 0) : (b as any)[sortKey] ?? 0;
       return sortDir === "asc" ? av - bv : bv - av;
     });
   }, [agents, search, minCalls, maxCalls, minTalkTime, maxTalkTime, minConnectRate, maxConnectRate, minProductive, maxProductive, sortKey, sortDir]);
@@ -406,7 +408,7 @@ export default function Employees() {
                       <SortableTh label="Leads/Call"    col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Total Calls"   col="calls"        sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="ACHT"          col="avg_duration" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
-                      <th style={{ padding: "10px 12px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--faint)", textAlign: "right" }}>Points</th>
+                      <SortableTh label="Points" col="points" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                     </tr>
                   </thead>
                   <tbody>
@@ -533,7 +535,21 @@ export default function Employees() {
 
           {/* Attendance Tab */}
           {tab === "Attendance" && (
-            <div style={{ overflowX: "auto", background: "var(--card)", borderRadius: 12, border: "1px solid var(--border)", marginTop: 16, boxShadow: "var(--shadow-sm)" }}>
+            <>
+            <div style={{ display: "flex", gap: 8, marginTop: 12, marginBottom: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <span style={{ fontSize: 12, color: "var(--faint)", fontWeight: 600 }}>Sort by:</span>
+              {([{k:"points",l:"Points"},{k:"present",l:"✅ Present"},{k:"absent",l:"❌ Absent"},{k:"name",l:"Name"}] as const).map(s => (
+                <button key={s.k} onClick={() => { if(attSort===s.k) setAttSortDir(d=>d==="asc"?"desc":"asc"); else {setAttSort(s.k);setAttSortDir("desc");} }}
+                  style={{ padding: "4px 12px", borderRadius: 16, border: "1.5px solid",
+                    borderColor: attSort===s.k ? "var(--accent)" : "var(--border)",
+                    background: attSort===s.k ? "var(--accent)" : "transparent",
+                    color: attSort===s.k ? "white" : "var(--faint)",
+                    fontSize: 11, fontWeight: 600, cursor: "pointer" }}>
+                  {s.l} {attSort===s.k ? (attSortDir==="desc"?"↓":"↑") : ""}
+                </button>
+              ))}
+            </div>
+            <div style={{ overflowX: "auto", background: "var(--card)", borderRadius: 12, border: "1px solid var(--border)", marginTop: 0, boxShadow: "var(--shadow-sm)" }}>
               {attData.isLoading ? <Spinner /> : !attData.data?.agents?.length ? (
                 <p style={{ padding: 32, textAlign: "center", color: "var(--faint)" }}>No attendance data for this period</p>
               ) : (
@@ -556,7 +572,13 @@ export default function Employees() {
                     </tr>
                   </thead>
                   <tbody>
-                    {(attData.data?.agents ?? []).map((agent: any, i: number) => (
+                    {[...(attData.data?.agents ?? [])].sort((a: any, b: any) => {
+                        const mul = attSortDir === "desc" ? -1 : 1;
+                        if (attSort === "name") return mul * a.agent_name.localeCompare(b.agent_name);
+                        if (attSort === "present") return mul * (a.present_count - b.present_count);
+                        if (attSort === "absent") return mul * (a.absent_count - b.absent_count);
+                        return mul * ((a.total_net_points ?? a.total_points) - (b.total_net_points ?? b.total_points));
+                      }).map((agent: any, i: number) => (
                       <tr key={agent.agent_name} style={{ borderBottom: "1px solid var(--border)", background: i % 2 === 0 ? "var(--card)" : "var(--subtle)" }}>
                         <td style={{ padding: "8px 16px", fontWeight: 600, color: "var(--ink)", position: "sticky", left: 0, background: i % 2 === 0 ? "var(--card)" : "var(--subtle)" }}>{agent.agent_name}</td>
                         <td style={{ padding: "8px", textAlign: "center" }}>
@@ -604,6 +626,7 @@ export default function Employees() {
                 </table>
               )}
             </div>
+            </>
           )}
         </>
       )}
