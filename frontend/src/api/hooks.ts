@@ -133,7 +133,7 @@ export interface Employee {
   agent_name: string | null; agent_number: string | null;
   calls: number; outgoing: number; incoming: number;
   connected: number; connect_rate: number; talk_time: number;
-  avg_duration: number; productive: number; unique_leads: number; active_days: number;
+  avg_duration: number; productive: number; unique_leads: number; active_days: number; fake_dials?: number; ctc_total?: number; ctc_cancelled?: number; team_leader?: string; manager?: string; role_name?: string;
 }
 
 export interface CallRecord {

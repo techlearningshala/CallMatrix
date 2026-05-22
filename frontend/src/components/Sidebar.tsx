@@ -78,7 +78,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
               const el = e.currentTarget as HTMLElement;
               if (el.getAttribute("aria-current") !== "page") {
                 el.style.background = "";
-                el.style.color = "";
+                el.style.color = "#94A3B8";
               }
             }}>
             <Icon size={15} strokeWidth={2} />

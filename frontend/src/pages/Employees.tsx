@@ -175,7 +175,7 @@ export default function Employees() {
           {TABS.map(t => (
             <button key={t} onClick={() => setTab(t)} style={{ padding: "5px 16px", borderRadius: 6, border: "none", fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
               background: tab === t ? "#FF1493" : "transparent", color: tab === t ? "white" : "#64748B",
-              boxShadow: tab === t ? "0 4px 14px rgba(255,20,147,0.40)" : "none", fontWeight: tab === t ? 700 : 500, transition: "all 150ms" }}>{t}</button>
+              boxShadow: tab === t ? "0 4px 14px rgba(255,20,147,0.40)" : "none", transition: "all 150ms" }}>{t}</button>
           ))}
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

@@ -335,7 +335,7 @@ export default function Settings() {
                     <form onSubmit={async e => {
                       e.preventDefault();
                       const val = (e.currentTarget.querySelector("input") as HTMLInputElement).value;
-                      await setTarget.mutateAsync({ target_type: tt.key, value: Number(val), shift_type: shiftType });
+                      await setTarget.mutateAsync({ target_type: tt.key, value: Number(val) });
                     }} style={{ display: "flex", gap: 6, alignItems: "center" }}>
                       <input type="number" defaultValue={current?.value ?? ""} placeholder="—" style={{ ...inp, flex: 1, fontSize: 14, fontWeight: 700 }} required />
                       <button type="submit" style={{ padding: "6px 14px", borderRadius: "var(--r-md)", border: "none", background: "var(--ink)", color: "var(--canvas)", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Save</button>
