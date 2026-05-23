@@ -45,12 +45,26 @@ function SortableTh({ label, col, sortKey, sortDir, onSort }: { label: string; c
   );
 }
 
-function exportCSV(agents: any[]) {
-  const headers = ["Name","Number","Calls","Outgoing","Incoming","Connected","Connect%","TalkTime","AvgDur","Productive","Leads"];
-  const rows = agents.map(e => [
-    `"${e.agent_name ?? ""}"`, `"${(e.agent_number ?? "").split(",")[0].trim()}"`,
-    e.calls, e.outgoing, e.incoming, e.connected, e.connect_rate, e.talk_time, e.avg_duration ?? 0, e.productive, e.unique_leads
-  ]);
+function exportCSV(agents: any[], fromDate: string, toDate: string) {
+  const headers = ["Date","Name","Designation","Team Leader","Manager","Number","Calls","Outgoing","Incoming","Connected","Connect%","TalkTime(min)","AvgDur","Productive","Leads","Points","FakeDials","NetPoints"];
+  const rows = agents.map(e => {
+    const talkMins = Math.round((e.talk_time ?? 0) / 60);
+    const grossPts = Math.round(e.calls + talkMins);
+    const fake = e.fake_dials ?? 0;
+    const netPts = Math.max(grossPts - fake, 0);
+    return [
+      `"${fromDate === toDate ? fromDate : fromDate + " to " + toDate}"`,
+      `"${e.agent_name ?? ""}"`,
+      `"${e.role_name === "Agent" ? "Counselor" : e.role_name === "Team Lead" ? "Team Lead" : e.role_name === "Manager" ? "Team Head" : e.role_name ?? ""}"`,
+      `"${e.team_leader ?? ""}"`,
+      `"${e.manager ?? ""}"`,
+      `="${(e.agent_number ?? "").split(",")[0].trim()}"`,
+      e.calls, e.outgoing, e.incoming, e.connected,
+      e.connect_rate, talkMins, e.avg_duration ?? 0,
+      e.productive, e.unique_leads,
+      grossPts, fake, netPts
+    ];
+  });
   const totalCalls = agents.reduce((s, e) => s + e.calls, 0);
   const totalConn = agents.reduce((s, e) => s + e.connected, 0);
   const totalTT = agents.reduce((s, e) => s + e.talk_time, 0);
@@ -64,7 +78,7 @@ function exportCSV(agents: any[]) {
   const blob = new Blob([csv], { type: "text/csv" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = "employees.csv"; a.click();
+  a.href = url; a.download = `employees_${fromDate === toDate ? fromDate : fromDate + "_to_" + toDate}.csv`; a.click();
   URL.revokeObjectURL(url);
 }
 
@@ -203,7 +217,7 @@ export default function Employees() {
             {hasFilters && <span style={{ background: "var(--accent)", color: "white", borderRadius: 10, padding: "1px 6px", fontSize: 10, marginLeft: 2 }}>ON</span>}
           </button>
           {canExport && (
-            <button onClick={() => exportCSV(filtered)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, fontFamily: "inherit",
+            <button onClick={() => exportCSV(filtered, dates.from_date, dates.to_date)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, fontFamily: "inherit",
               border: "1px solid var(--border)", background: "var(--card)", fontSize: 12, fontWeight: 600, color: "var(--muted)", cursor: "pointer" }}>
               <Download size={13} /> CSV
             </button>
