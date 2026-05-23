@@ -136,10 +136,24 @@ export default function Live() {
 
   return (
     <div style={{ minHeight: "100vh", background: "#0F172A", color: "white", fontFamily: "'Plus Jakarta Sans', Inter, system-ui, sans-serif", display: "flex", flexDirection: "column" }}>
+      <style>{`
+        @media (max-width: 768px) {
+          .live-kpi-bar { flex-wrap: wrap; padding: 8px 12px !important; gap: 8px !important; }
+          .live-kpi-values { gap: 12px !important; flex-wrap: wrap; }
+          .live-kpi-item { font-size: 13px !important; }
+          .live-kpi-label { font-size: 8px !important; }
+          .live-controls { gap: 6px !important; }
+          .live-content { padding: 8px 10px !important; overflow-x: auto; }
+          .live-table { font-size: 11px !important; }
+          .live-table td, .live-table th { padding: 6px 6px !important; }
+          .live-topbottom { grid-template-columns: 1fr !important; }
+          .live-team-kpis { flex-wrap: wrap !important; }
+        }
+      `}</style>
 
       {/* TOP KPI BAR */}
-      <div style={{ background: "#1E293B", borderBottom: "1px solid #334155", padding: "10px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div className="live-kpi-bar" style={{ background: "#1E293B", borderBottom: "1px solid #334155", padding: "10px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+        <div className="live-controls" style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <img src="/logo.png" alt="CallMatrix" style={{ width: 32, height: 32, objectFit: "contain" }}
             onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
           <div>
@@ -147,7 +161,7 @@ export default function Live() {
             <p style={{ fontSize: 9, color: "#475569", margin: 0, letterSpacing: "0.1em", textTransform: "uppercase" }}>Live Dashboard</p>
           </div>
         </div>
-        <div style={{ display: "flex", gap: 28 }}>
+        <div className="live-kpi-values" style={{ display: "flex", gap: 28 }}>
           {[
             { label: "Active Agents",  value: agents.length,                color: "#F97316" },
             { label: "Total Calls",    value: totalCalls.toLocaleString(),   color: "#8B5CF6" },
@@ -192,7 +206,7 @@ export default function Live() {
       </div>
 
       {/* MAIN CONTENT */}
-      <div style={{ flex: 1, padding: "16px 24px", overflow: "hidden" }}>
+      <div className="live-content" style={{ flex: 1, padding: "16px 24px", overflow: "auto" }}>
 
         {/* AGENT LEADERBOARD */}
         {section === "agents" && (
@@ -203,7 +217,7 @@ export default function Live() {
                 {agentPage * PAGE_SIZE + 1}–{Math.min((agentPage + 1) * PAGE_SIZE, agents.length)} of {agents.length} agents · Page {agentPage + 1}/{agentPages}
               </span>
             </div>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className="live-table" style={{ width: "100%", borderCollapse: "collapse", minWidth: 320 }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid #334155" }}>
                   {["#", "Agent · Team Lead · Manager", "Connect%", "Talk Time", "Points"].map(h => (
@@ -232,7 +246,7 @@ export default function Live() {
               </div>
               <span style={{ fontSize: 12, color: "#64748B" }}>Team {tlIndex + 1} of {tlPages}</span>
             </div>
-            <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
+            <div className="live-team-kpis" style={{ display: "flex", gap: 16, marginBottom: 16 }}>
               {(() => {
                 const tlAgents = currentTL[1];
                 const tlCalls = tlAgents.reduce((s: number, e: any) => s + (e.calls ?? 0), 0);
@@ -254,7 +268,7 @@ export default function Live() {
                 ));
               })()}
             </div>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className="live-table" style={{ width: "100%", borderCollapse: "collapse", minWidth: 320 }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid #334155" }}>
                   {["#", "Agent", "Calls", "Connect%", "Talk Time", "Points"].map(h => (
@@ -305,7 +319,7 @@ export default function Live() {
         {section === "topbottom" && (
           <>
             <h2 style={{ fontSize: 18, fontWeight: 800, marginBottom: 16, textAlign: "center" }}>🌟 Overall Top & Bottom Performers — Today</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+            <div className="live-topbottom" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
               <div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: "#10B981", marginBottom: 12 }}>🏆 Top 3 Performers</div>
                 {top3.map((e: any, i: number) => {

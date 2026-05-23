@@ -37,10 +37,21 @@ export default function Login() {
       <div style={{ position: "absolute", top: "-10%", left: "-5%", width: 700, height: 700, borderRadius: "50%", background: "radial-gradient(circle, rgba(220,38,38,0.07) 0%, transparent 65%)", pointerEvents: "none" }} />
       <div style={{ position: "absolute", bottom: "-20%", left: "30%", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(220,38,38,0.04) 0%, transparent 65%)", pointerEvents: "none" }} />
 
-      {/* ── LEFT PANEL ── */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "48px 64px", position: "relative", minWidth: 0 }}>
+      <style>{`
+        @media (max-width: 768px) {
+          .login-left { display: none !important; }
+          .login-right {
+            width: 100% !important;
+            border-left: none !important;
+            padding: 32px 24px !important;
+            min-height: 100vh;
+            justify-content: center;
+          }
+        }
+      `}</style>
 
-        {/* Logo + brand */}
+      {/* ── LEFT PANEL ── */}
+      <div className="login-left" style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "48px 64px", position: "relative", minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <img src="/logo.png" alt="LearningShala"
             style={{ width: 44, height: 44, objectFit: "contain", flexShrink: 0 }}
@@ -50,8 +61,6 @@ export default function Login() {
             <p style={{ fontSize: 10.5, color: "#3E4460", margin: 0, letterSpacing: "0.02em", lineHeight: 1.2 }}>Powered by LearningShala</p>
           </div>
         </div>
-
-        {/* Hero */}
         <div style={{ maxWidth: 500 }}>
           <h1 style={{ fontSize: 52, fontWeight: 800, color: "#ECEEF5", letterSpacing: "-1.5px", lineHeight: 1.08, margin: "0 0 22px" }}>
             Call &amp; performance<br />
@@ -62,8 +71,6 @@ export default function Login() {
           <p style={{ fontSize: 16, color: "#4A5075", lineHeight: 1.75, margin: "0 0 48px", maxWidth: 400 }}>
             Call intelligence meets business performance. One platform to track, measure, and grow your entire sales operation.
           </p>
-
-          {/* Feature dots */}
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {[
               { label: "Real-time call monitoring & CDR analytics",       color: "#DC2626" },
@@ -77,8 +84,6 @@ export default function Login() {
             ))}
           </div>
         </div>
-
-        {/* Bottom wordmark */}
         <div>
           <p style={{ fontSize: 11, color: "#1A1E30", margin: 0, fontWeight: 600, letterSpacing: "0.05em" }}>
             CALLMATRIX · LEARNINGSHALA · {new Date().getFullYear()}
@@ -87,7 +92,7 @@ export default function Login() {
       </div>
 
       {/* ── RIGHT PANEL — Form ── */}
-      <div style={{
+      <div className="login-right" style={{
         width: 440, flexShrink: 0,
         display: "flex", alignItems: "center", justifyContent: "center",
         padding: 40,
@@ -95,8 +100,7 @@ export default function Login() {
         backdropFilter: "blur(28px)",
         borderLeft: "1px solid #12152B",
       }}>
-        <div style={{ width: "100%" }}>
-          {/* Mobile logo */}
+        <div style={{ width: "100%", maxWidth: 400 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 36 }}>
             <img src="/logo.png" alt="LearningShala"
               style={{ width: 36, height: 36, objectFit: "contain", flexShrink: 0 }}
