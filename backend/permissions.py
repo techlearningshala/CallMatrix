@@ -13,7 +13,7 @@ async def get_visible_agent_names(user: dict, pool: asyncpg.Pool) -> list:
         return []
 
     if role_level == 6:
-        return ["__NO_ACCESS__"]
+        return []  # Operations sees all agents like Admin
 
     if role_level == 5:
         return [user_name]
