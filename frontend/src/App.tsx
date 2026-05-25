@@ -9,6 +9,7 @@ import Leads from "./pages/Leads";
 import Teams from "./pages/Teams";
 import Settings from "./pages/Settings";
 import Live from "./pages/Live";
+import Reports from "./pages/Reports";
 import NotFound from "./pages/NotFound";
 import Spinner from "./components/Spinner";
 
@@ -34,6 +35,7 @@ function AppRoutes() {
       <Route path="/teams" element={<Guard><Teams /></Guard>} />
       <Route path="/settings" element={<Guard><Settings /></Guard>} />
       <Route path="/live" element={<Live />} />
+      <Route path="/reports" element={<Guard><Reports /></Guard>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

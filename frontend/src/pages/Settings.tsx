@@ -420,7 +420,7 @@ export default function Settings() {
                     </tr>
                   </thead>
                   <tbody>
-                    {["dashboard","employees","calls","leads","teams","settings"].map((page, pi) => {
+                    {["dashboard","employees","calls","leads","teams","settings","reports"].map((page, pi) => {
                       const actions = (page === "calls" || page === "leads") ? ["view","export","edit","view_phone"] : ["view","export","edit"];
                       return actions.map((action, ai) => (
                         <tr key={`${page}-${action}`} style={{

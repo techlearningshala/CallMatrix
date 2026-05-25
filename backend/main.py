@@ -8,7 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 import auth
 import config
 import db
-from routers import calls, dashboard, employees, leads, settings, teams, users, login
+from routers import calls, dashboard, employees, leads, settings, teams, users, login, reports
+from report_runner import check_and_run_due_reports
+import asyncio
 
 logging.basicConfig(
     level=logging.INFO,
@@ -43,6 +45,7 @@ app.include_router(teams.router, prefix="/teams", tags=["Teams"])
 app.include_router(settings.router, prefix="/settings", tags=["Settings"])
 app.include_router(users.router, prefix="/users", tags=["Users"])
 app.include_router(login.router, tags=["Auth"])
+app.include_router(reports.router, prefix="/reports", tags=["Reports"])
 
 
 @app.get("/health", tags=["Health"])

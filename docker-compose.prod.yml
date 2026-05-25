@@ -25,6 +25,11 @@ services:
       DATABASE_URL: postgresql://callyser:callyser@db:5432/callyser
       PRODUCTIVE_THRESHOLD: "60"
       SKIP_AUTH: "true"
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: "587"
+      SMTP_USER: salesintelligence.learningshala@gmail.com
+      SMTP_PASSWORD: eksd frqg fpqf clja
+      SMTP_FROM_NAME: SalesIntelligence Reports
     depends_on:
       db:
         condition: service_healthy
