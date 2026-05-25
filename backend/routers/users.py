@@ -57,10 +57,10 @@ async def create_user(body: UserCreate, pool: asyncpg.Pool = Depends(get_pool), 
     try:
         pw_hash = auth.hash_password(body.password) if body.password else None
         row = await pool.fetchrow("""
-            INSERT INTO users (name, email, role_id, team_id, agent_number, password_hash)
-            VALUES ($1, $2, $3, $4, $5, $6)
-            RETURNING id, name, email, role_id, team_id, agent_number, is_active, created_at
-        """, body.name, body.email, body.role_id, body.team_id, body.agent_number, pw_hash)
+            INSERT INTO users (name, email, role_id, team_id, agent_number, password_hash, reporting_to)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            RETURNING id, name, email, role_id, team_id, agent_number, is_active, created_at, reporting_to
+        """, body.name, body.email, body.role_id, body.team_id, body.agent_number, pw_hash, body.reporting_to)
         return dict(row)
     except asyncpg.UniqueViolationError:
         raise HTTPException(status_code=409, detail="Email already exists")
