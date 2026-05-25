@@ -14532,3 +14532,25 @@ httpx.ReadTimeout: The read operation timed out
 2026-05-25 06:45:05,040 INFO __main__ upserting to database
 2026-05-25 06:45:05,117 INFO callyzer_db callyzer: upserted 128 records
 2026-05-25 06:45:05,117 INFO __main__ === done ===
+2026-05-25 07:00:01,185 INFO __main__ === Callyzer live sync started ===
+2026-05-25 07:00:01,185 INFO __main__ window: 2026-05-25 12:10:01 -> 2026-05-25 12:30:01
+2026-05-25 07:00:01,185 INFO callyzer_client callyzer: fetching 2026-05-25 12:10:01 -> 2026-05-25 12:30:01 (unix: 1779691201 -> 1779692401)
+2026-05-25 07:00:01,606 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-25 07:00:01,610 INFO callyzer_client callyzer: page=1 fetched=100 total=100/133
+2026-05-25 07:00:03,997 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-25 07:00:03,997 INFO callyzer_client callyzer: page=2 fetched=33 total=133/133
+2026-05-25 07:00:03,998 INFO __main__ transforming 133 records
+2026-05-25 07:00:04,002 INFO __main__ upserting to database
+2026-05-25 07:00:04,110 INFO callyzer_db callyzer: upserted 133 records
+2026-05-25 07:00:04,110 INFO __main__ === done ===
+2026-05-25 07:15:02,186 INFO __main__ === Callyzer live sync started ===
+2026-05-25 07:15:02,186 INFO __main__ window: 2026-05-25 12:25:02 -> 2026-05-25 12:45:02
+2026-05-25 07:15:02,186 INFO callyzer_client callyzer: fetching 2026-05-25 12:25:02 -> 2026-05-25 12:45:02 (unix: 1779692102 -> 1779693302)
+2026-05-25 07:15:02,646 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-25 07:15:02,650 INFO callyzer_client callyzer: page=1 fetched=100 total=100/102
+2026-05-25 07:15:04,853 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-25 07:15:04,853 INFO callyzer_client callyzer: page=2 fetched=2 total=102/102
+2026-05-25 07:15:04,853 INFO __main__ transforming 102 records
+2026-05-25 07:15:04,859 INFO __main__ upserting to database
+2026-05-25 07:15:04,914 INFO callyzer_db callyzer: upserted 102 records
+2026-05-25 07:15:04,914 INFO __main__ === done ===

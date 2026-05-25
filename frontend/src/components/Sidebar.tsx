@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Users, PhoneCall, BookUser, UsersRound, Settings, LogOut, X, Sun, Moon } from "lucide-react";
+import { LayoutDashboard, Users, PhoneCall, BookUser, UsersRound, Settings, LogOut, X, Sun, Moon, Radio } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { usePermissions } from "../api/hooks";
 import { useTheme } from "../lib/useTheme";
@@ -11,6 +11,7 @@ const ALL_LINKS = [
   { to: "/leads",     icon: BookUser,        label: "Leads",      permKey: "leads"     },
   { to: "/teams",     icon: UsersRound,      label: "Teams",      permKey: "teams"     },
   { to: "/settings",  icon: Settings,        label: "Settings",   permKey: "settings"  },
+  { to: "/live",      icon: Radio,           label: "Live",       permKey: null        },
 ];
 
 export default function Sidebar({ onClose }: { onClose?: () => void }) {
@@ -19,6 +20,7 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const { dark, toggle } = useTheme();
 
   const links = ALL_LINKS.filter(l => {
+    if (!l.permKey) return true;  // Always show (e.g. Live page)
     if (perms && l.permKey) return perms[l.permKey]?.view === true;
     return (user?.role_level ?? 4) <= 5;
   });
