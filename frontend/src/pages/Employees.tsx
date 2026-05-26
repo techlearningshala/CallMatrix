@@ -70,10 +70,19 @@ function exportCSV(agents: any[], fromDate: string, toDate: string) {
   const totalTT = agents.reduce((s, e) => s + e.talk_time, 0);
   const avgCR = totalCalls > 0 ? (totalConn / totalCalls * 100).toFixed(1) : 0;
   const avgDurCSV = totalConn > 0 ? Math.round(agents.reduce((s,e) => s + (e.avg_duration??0)*e.connected,0)/totalConn) : 0;
-  const summaryRow = ["TOTAL - " + agents.length + " Agents","",totalCalls,
-    agents.reduce((s,e)=>s+e.outgoing,0),agents.reduce((s,e)=>s+e.incoming,0),
-    totalConn,avgCR,totalTT,avgDurCSV,
-    agents.reduce((s,e)=>s+e.productive,0),agents.reduce((s,e)=>s+(e.unique_leads??0),0)];
+  const totalOut = agents.reduce((s,e)=>s+e.outgoing,0);
+  const totalIn = agents.reduce((s,e)=>s+e.incoming,0);
+  const totalProd = agents.reduce((s,e)=>s+e.productive,0);
+  const totalLeadsCSV = agents.reduce((s,e)=>s+(e.unique_leads??0),0);
+  const totalPts = agents.reduce((s,e)=>s+Math.round(e.calls+Math.round((e.talk_time??0)/60)),0);
+  const totalFake = agents.reduce((s,e)=>s+(e.fake_dials??0),0);
+  const totalNetPts = agents.reduce((s,e)=>s+Math.max(Math.round(e.calls+Math.round((e.talk_time??0)/60))-(e.fake_dials??0),0),0);
+  const summaryRow = [
+    "", "TOTAL - " + agents.length + " Agents", "", "", "", "",
+    totalCalls, totalOut, totalIn, totalConn,
+    avgCR, Math.round(totalTT/60), avgDurCSV,
+    totalProd, totalLeadsCSV, totalPts, totalFake, totalNetPts
+  ];
   const csv = [headers, ...rows, summaryRow].map(r => r.join(",")).join("\n");
   const blob = new Blob([csv], { type: "text/csv" });
   const url = URL.createObjectURL(blob);
