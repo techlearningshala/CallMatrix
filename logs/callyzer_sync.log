@@ -15419,3 +15419,12 @@ httpx.ReadTimeout: The read operation timed out
 2026-05-26 08:30:02,222 INFO __main__ upserting to database
 2026-05-26 08:30:02,286 INFO callyzer_db callyzer: upserted 89 records
 2026-05-26 08:30:02,287 INFO __main__ === done ===
+2026-05-26 08:45:01,628 INFO __main__ === Callyzer live sync started ===
+2026-05-26 08:45:01,628 INFO __main__ window: 2026-05-26 13:55:01 -> 2026-05-26 14:15:01
+2026-05-26 08:45:01,628 INFO callyzer_client callyzer: fetching 2026-05-26 13:55:01 -> 2026-05-26 14:15:01 (unix: 1779783901 -> 1779785101)
+2026-05-26 08:45:02,086 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-26 08:45:02,087 INFO callyzer_client callyzer: page=1 fetched=78 total=78/78
+2026-05-26 08:45:02,088 INFO __main__ transforming 78 records
+2026-05-26 08:45:02,091 INFO __main__ upserting to database
+2026-05-26 08:45:02,145 INFO callyzer_db callyzer: upserted 78 records
+2026-05-26 08:45:02,145 INFO __main__ === done ===

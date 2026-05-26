@@ -49,6 +49,17 @@ app.include_router(reports.router, prefix="/reports", tags=["Reports"])
 app.include_router(password_reset.router, prefix="/auth", tags=["Auth"])
 
 
+@app.on_event("startup")
+async def start_scheduler():
+    async def scheduler_loop():
+        while True:
+            try:
+                await check_and_run_due_reports(db.pool)
+            except Exception as e:
+                pass
+            await asyncio.sleep(60)
+    asyncio.create_task(scheduler_loop())
+
 @app.get("/health", tags=["Health"])
 async def health():
     return {"status": "ok"}
