@@ -220,8 +220,8 @@ async def attendance(
 
     # Build date range
     from datetime import date, timedelta
-    start = date.fromisoformat(from_date)
-    end   = date.fromisoformat(to_date)
+    start = from_date if hasattr(from_date, "toordinal") else date.fromisoformat(str(from_date))
+    end   = to_date if hasattr(to_date, "toordinal") else date.fromisoformat(str(to_date))
     dates = []
     cur = start
     while cur <= end:
