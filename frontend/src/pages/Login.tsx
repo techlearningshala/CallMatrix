@@ -9,6 +9,24 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [showForgot, setShowForgot] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotMsg, setForgotMsg] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const API = import.meta.env.VITE_API_URL ?? "http://72.61.251.36:8001";
+
+  async function handleForgot(e: React.FormEvent) {
+    e.preventDefault();
+    setForgotLoading(true);
+    try {
+      const r = await fetch(API + "/auth/forgot-password", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: forgotEmail })
+      });
+      const d = await r.json();
+    } catch { setForgotMsg("Network error. Try again."); }
+    setForgotLoading(false);
+  }
   const [loading, setLoading] = useState(false);
 
   async function handle(e: React.FormEvent) {
@@ -17,6 +35,41 @@ export default function Login() {
     catch { setError("Invalid email or password. Please try again."); }
     finally { setLoading(false); }
   }
+
+
+  if (showForgot) return (
+    <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div style={{ background: "var(--card)", borderRadius: 16, padding: 36, width: "100%", maxWidth: 400, boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}>
+        <div style={{ textAlign: "center", marginBottom: 20 }}>
+          <div style={{ fontSize: 36 }}>📧</div>
+          <h2 style={{ fontSize: 18, fontWeight: 800, margin: "8px 0 4px" }}>Forgot Password</h2>
+          <p style={{ color: "var(--faint)", fontSize: 13 }}>Enter your email to receive a reset link</p>
+        </div>
+        {forgotMsg ? (
+          <div style={{ textAlign: "center" }}>
+            <p style={{ color: "#10B981", fontWeight: 600 }}>{forgotMsg}</p>
+            <button onClick={() => { setShowForgot(false); setForgotMsg(""); }}
+              style={{ marginTop: 16, padding: "10px 24px", borderRadius: 8, border: "none", background: "var(--accent)", color: "white", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+              Back to Login
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleForgot}>
+            <input type="email" value={forgotEmail} onChange={e => setForgotEmail(e.target.value)}
+              placeholder="your@email.com" required
+              style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: "1.5px solid var(--border)", fontSize: 14, background: "var(--bg)", color: "var(--text)", boxSizing: "border-box" }} />
+            <button type="submit" disabled={forgotLoading}
+              style={{ width: "100%", padding: "11px", borderRadius: 8, border: "none", background: "var(--accent)", color: "white", fontSize: 14, fontWeight: 700, cursor: "pointer", marginTop: 12 }}>
+              {forgotLoading ? "Sending..." : "Send Reset Link"}
+            </button>
+            <p style={{ textAlign: "center", marginTop: 12, fontSize: 12 }}>
+              <span onClick={() => setShowForgot(false)} style={{ color: "var(--accent)", cursor: "pointer", fontWeight: 600 }}>← Back to Login</span>
+            </p>
+          </form>
+        )}
+      </div>
+    </div>
+  );
 
   const inp: React.CSSProperties = {
     width: "100%", fontSize: 14, fontFamily: "inherit",
@@ -152,6 +205,7 @@ export default function Login() {
               {loading ? "Signing in…" : <><span>Sign in</span><ArrowRight size={16} /></>}
             </button>
           </form>
+              <p style={{ textAlign: "center", marginTop: 12, fontSize: 12 }}><span onClick={() => setShowForgot(true)} style={{ color: "var(--accent)", cursor: "pointer", fontWeight: 600 }}>Forgot Password?</span></p>
 
           <p style={{ textAlign: "center", fontSize: 11, color: "#1E2338", marginTop: 32 }}>
             CallMatrix · Powered by LearningShala
