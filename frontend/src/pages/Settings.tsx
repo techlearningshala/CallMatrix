@@ -187,6 +187,7 @@ function SetPasswordModal({ user, onClose }: { user: any; onClose: () => void })
 }
 
 export default function Settings() {
+  const qc = useQueryClient();
   const { user: me } = useAuth();
   const targets   = useTargets();
   const blacklist = useBlacklist();
@@ -195,6 +196,8 @@ export default function Settings() {
   const removeBl  = useRemoveBlacklist();
   const { data: roles } = useRoles();
   const { data: allPerms, refetch: refetchPerms } = useAllPermissions();
+  const [localPerms, setLocalPerms] = useState<any>(null);
+  const effectivePerms = localPerms ?? allPerms;
   const { data: users, isLoading: usersLoading } = useUsers();
   const { data: teams } = useTeams();
   const deleteUser = useDeleteUser();
@@ -404,14 +407,14 @@ export default function Settings() {
               <p style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)", margin: 0 }}>Role Permissions Matrix</p>
               <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 3 }}>Click checkboxes to toggle permissions per role</p>
             </div>
-            {allPerms && (
+            {effectivePerms && (
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--subtle)" }}>
                       <th style={{ ...thStyle, width: 120 }}>Page</th>
                       <th style={{ ...thStyle, width: 90 }}>Action</th>
-                      {Object.entries(allPerms).map(([role, data]: [string, any]) => (
+                      {Object.entries(effectivePerms).map(([role, data]: [string, any]) => (
                         <th key={role} style={{ ...thStyle, textAlign: "center",
                           color: data.level === 1 ? "#7C3AED" : data.level === 2 ? "#2563EB" : data.level === 3 ? "#F79009" : "var(--muted)" }}>
                           {role}
@@ -433,7 +436,7 @@ export default function Settings() {
                             </td>
                           )}
                           <td style={{ ...tdStyle, color: "var(--muted)", fontSize: 12, textTransform: "capitalize" }}>{action === "view_phone" ? "View Phone" : action}</td>
-                          {Object.entries(allPerms).map(([role, data]: [string, any]) => {
+                          {Object.entries(effectivePerms).map(([role, data]: [string, any]) => {
                             const perm = data.pages[page];
                             const checked = perm?.[action] ?? false;
                             const isAdmin = data.level === 1;
@@ -444,11 +447,13 @@ export default function Settings() {
                                     const API = import.meta.env.VITE_API_URL ?? "http://72.61.251.36:8001";
                                     const token = localStorage.getItem("cm_token");
                                     const newPerm = { ...perm, [action]: e.target.checked };
+                                    setLocalPerms((prev: any) => { const p = prev ?? allPerms; return { ...p, [role]: { ...p[role], pages: { ...p[role].pages, [page]: newPerm } } }; });
                                     await fetch(`${API}/users/permissions/${data.role_id}/${page}`, {
                                       method: "PUT",
                                       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
                                       body: JSON.stringify({ view: newPerm.view, export: newPerm.export, edit: newPerm.edit, view_phone: newPerm.view_phone }),
                                     });
+                                    qc.removeQueries({ queryKey: ["permissions-all"] });
                                     refetchPerms();
                                   }}
                                   style={{ width: 16, height: 16, cursor: isAdmin ? "default" : "pointer", accentColor: "var(--accent)" }}

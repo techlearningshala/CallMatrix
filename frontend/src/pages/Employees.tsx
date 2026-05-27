@@ -3,7 +3,8 @@ import { Users, TrendingUp, Phone, Star, Download, PhoneIncoming, PhoneOutgoing,
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
-import { useEmployees, useTeams, usePermissions, useAttendance } from "../api/hooks";
+import { useAuth } from "../lib/auth";
+import { useEmployees, useTeams, usePermissions, useAttendance, useTeamLeaders } from "../api/hooks";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatNumber, pct } from "../lib/utils";
@@ -107,6 +108,7 @@ export default function Employees() {
   const [tab, setTab] = useState<Tab>("Leaderboard");
   const [showFilters, setShowFilters] = useState(false);
   const [teamId, setTeamId] = useState<number | undefined>(undefined);
+  const [teamLeader, setTeamLeader] = useState<string>("");
   const [sortKey, setSortKey] = useState<SortKey>("calls");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [minCalls, setMinCalls] = useState(""); const [maxCalls, setMaxCalls] = useState("");
@@ -115,12 +117,15 @@ export default function Employees() {
   const [minProductive, setMinProductive] = useState(""); const [maxProductive, setMaxProductive] = useState("");
 
   const { data: teamsData } = useTeams();
+  const { data: teamLeadersData } = useTeamLeaders();
   const [attSort, setAttSort] = useState<"name"|"present"|"absent"|"points">("points");
   const [attSortDir, setAttSortDir] = useState<"asc"|"desc">("desc");
   const attData = useAttendance({ from_date: dates.from_date, to_date: dates.to_date, source, ...(teamId ? { team_id: teamId } : {}) });
+  const { user } = useAuth();
   const { data: perms } = usePermissions();
+  const roleLevel = (user as any)?.role_level ?? 5;
   const canExport = perms?.employees?.export ?? true;
-  const { data, isLoading } = useEmployees(dates, source, teamId);
+  const { data, isLoading } = useEmployees(dates, source, teamId, teamLeader);
   const agents = useMemo(() => (data ?? []).filter(e => e.agent_name), [data]);
 
   const filtered = useMemo(() => {
@@ -212,11 +217,25 @@ export default function Employees() {
                 boxShadow: source === opt.value ? "var(--shadow-xs)" : "none", transition: "all 110ms" }}>{opt.label}</button>
             ))}
           </div>
-          <select value={teamId ?? ""} onChange={e => setTeamId(e.target.value ? Number(e.target.value) : undefined)}
-            style={{ fontSize: 12, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 12px", color: teamId ? "var(--accent)" : "var(--muted)", background: "var(--card)", cursor: "pointer", fontWeight: 500 }}>
-            <option value="">All Teams</option>
-            {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select>
+
+          {/* Team filter - Admin/SuperAdmin only */}
+          {(roleLevel <= 2 || roleLevel === 25) && (
+            <select value={teamId ?? ""} onChange={e => { setTeamId(e.target.value ? Number(e.target.value) : undefined); setTeamLeader(""); }}
+              style={{ fontSize: 12, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 12px", color: teamId ? "var(--accent)" : "var(--muted)", background: "var(--card)", cursor: "pointer", fontWeight: 500 }}>
+              <option value="">All Teams</option>
+              {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          )}
+          {/* Team Leader filter - Admin/SuperAdmin + Manager */}
+          {(roleLevel <= 3 || roleLevel === 25) && (teamLeadersData ?? []).length > 0 && (
+            <select value={teamLeader} onChange={e => { setTeamLeader(e.target.value); setTeamId(undefined); }}
+              style={{ fontSize: 12, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 12px", color: teamLeader ? "var(--accent)" : "var(--muted)", background: "var(--card)", cursor: "pointer", fontWeight: 500 }}>
+              <option value="">All Team Leaders</option>
+              {(teamLeadersData ?? []).map((tl: any) => (
+                <option key={tl.id} value={tl.name}>{tl.name}</option>
+              ))}
+            </select>
+          )}
           <button onClick={() => setShowFilters(f => !f)}
             style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, fontFamily: "inherit",
               border: `1px solid ${showFilters ? "var(--accent)" : "var(--border)"}`,

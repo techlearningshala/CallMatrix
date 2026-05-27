@@ -8,9 +8,12 @@ import { get, post, del } from "../api/client";
 
 const ROLE_CONFIG: Record<number, { label: string; color: string; bg: string; icon: any }> = {
   1: { label: "Super Admin", color: "#7C3AED", bg: "rgba(124,58,237,0.10)", icon: Crown  },
+  6: { label: "Admin",       color: "#DC2626", bg: "rgba(220,38,38,0.10)",  icon: Crown  },
+  7: { label: "Director",    color: "#0891B2", bg: "rgba(8,145,178,0.10)",  icon: Crown  },
   2: { label: "Manager",     color: "#2563EB", bg: "rgba(37,99,235,0.10)",  icon: Shield },
   3: { label: "Team Lead",   color: "#F79009", bg: "rgba(247,144,9,0.10)",  icon: Shield },
   4: { label: "Agent",       color: "var(--muted)", bg: "var(--subtle)",    icon: User   },
+  5: { label: "Operations",  color: "#10B981", bg: "rgba(16,185,129,0.10)", icon: Shield },
 };
 
 function RoleBadge({ roleId, roleName }: { roleId: number; roleName: string }) {
@@ -102,7 +105,7 @@ function UserModal({ teams, roles, user, allUsers, onClose }: { teams: any[]; ro
               <label style={lbl}>Reporting To</label>
               <select style={{ ...inputStyle, marginTop: 6 }} value={form.reporting_to} onChange={e => setForm(f => ({ ...f, reporting_to: e.target.value }))}>
                 <option value="">No Manager</option>
-                {allUsers.filter((u: any) => u.role_level <= 4 && u.id !== user?.id).map((u: any) => (
+                {allUsers.filter((u: any) => (u.role_level <= 4 || u.role_level === 25) && u.id !== user?.id).map((u: any) => (
                   <option key={u.id} value={u.id}>{u.name} ({u.role_name})</option>
                 ))}
               </select>

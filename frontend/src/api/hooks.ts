@@ -17,8 +17,8 @@ export const useDailyActivity = (dates: DateParams, source: Source = "all", team
 export const useTopPerformers = (dates: DateParams, source: Source = "all", teamId?: number, callType = "all") =>
   useQuery({ queryKey: ["top-performers", dates, source, teamId, callType], queryFn: () => get<Performer[]>("/dashboard/top-performers", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}), ...(callType !== "all" ? { call_type: callType } : {}) } as Record<string, string | number>) });
 
-export const useEmployees = (dates: DateParams, source: Source = "all", teamId?: number) =>
-  useQuery({ queryKey: ["employees", dates, source, teamId], queryFn: () => get<Employee[]>("/employees", { ...dates, source, ...(teamId ? { team_id: teamId } : {}) } as Record<string, string | number>) });
+export const useEmployees = (dates: DateParams, source: Source = "all", teamId?: number, teamLeader?: string) =>
+  useQuery({ queryKey: ["employees", dates, source, teamId, teamLeader], queryFn: () => get<Employee[]>("/employees", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}), ...(teamLeader ? { team_leader: teamLeader } : {}) } as Record<string, string | number>) });
 
 export const useCalls = (params: CallParams & DateParams & { team_id?: number }) =>
   useQuery({
@@ -177,7 +177,7 @@ export const usePermissions = () =>
   useQuery({ queryKey: ["permissions"], queryFn: () => get<Permissions>("/users/permissions"), staleTime: 5 * 60 * 1000 });
 
 export const useAllPermissions = () =>
-  useQuery({ queryKey: ["permissions-all"], queryFn: () => get<any>("/users/permissions/all"), staleTime: 5 * 60 * 1000 });
+  useQuery({ queryKey: ["permissions-all"], queryFn: () => get<any>("/users/permissions/all"), staleTime: 0 });
 
 export const useAttendance = (params: DateParams & { source?: string; team_id?: number; search?: string }) =>
   useQuery({
@@ -185,3 +185,6 @@ export const useAttendance = (params: DateParams & { source?: string; team_id?: 
     queryFn: () => get<any>("/employees/attendance", params as any),
     enabled: !!(params.from_date && params.to_date),
   });
+
+export const useTeamLeaders = () =>
+  useQuery({ queryKey: ["team-leaders"], queryFn: () => get<{id:number;name:string}[]>("/employees/team-leaders") });

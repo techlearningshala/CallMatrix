@@ -225,7 +225,7 @@ function ReportModal({ report, users, onClose }: { report?: any; users: any[]; o
         <div style={card}>
           <label style={label}>Send To — Specific Users</label>
           <div style={{ maxHeight: 180, overflowY: "auto", display: "flex", flexDirection: "column", gap: 4 }}>
-            {users.filter((u: any) => u.email && u.role_level <= 4).map((u: any) => (
+            {users.filter((u: any) => u.email && (u.role_level <= 4 || u.role_level === 25)).map((u: any) => (
               <label key={u.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px", borderRadius: 6, cursor: "pointer",
                 background: form.recipient_user_ids.includes(u.id) ? "var(--subtle)" : "transparent" }}>
                 <input type="checkbox" checked={form.recipient_user_ids.includes(u.id)} onChange={() => toggleUser(u.id)} />

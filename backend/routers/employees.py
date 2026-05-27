@@ -35,6 +35,7 @@ async def leaderboard(
     productive_threshold: int = Query(default=60),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     team_id: Optional[int] = Query(default=None),
+    team_leader: Optional[str] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
@@ -76,6 +77,7 @@ async def leaderboard(
           AND ($4::text IS NULL OR LOWER(agent_name) LIKE '%' || LOWER($4) || '%')
           {campaign_filter}
           {team_filter}
+          {f"AND tl.name = '{team_leader.replace(chr(39), chr(39)*2)}' " if team_leader else ""}
         GROUP BY agent_name, tl.name, mgr.name, r.name
         ORDER BY {order} DESC
     """
@@ -268,3 +270,33 @@ async def attendance(
             for name, data in sorted(agents.items())
         ]
     }
+
+@router.get("/team-leaders")
+async def get_team_leaders(
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Get team leaders visible to current user based on hierarchy."""
+    role_level = _user.get("role_level", 5)
+    user_id = int(_user.get("sub", 0))
+    
+    if role_level <= 2:
+        # Admin/Super Admin - all team leads
+        rows = await pool.fetch("""
+            SELECT u.id, u.name FROM users u
+            JOIN roles r ON u.role_id = r.id
+            WHERE r.level = 4 AND u.is_active = true
+            ORDER BY u.name
+        """)
+    elif role_level in (3, 25):  # Manager or Director
+        # Manager - only team leads reporting to them
+        rows = await pool.fetch("""
+            SELECT id, name FROM users
+            WHERE reporting_to =  AND is_active = true
+            AND role_id IN (SELECT id FROM roles WHERE level = 4)
+            ORDER BY name
+        """, user_id)
+    else:
+        rows = []
+    
+    return [dict(r) for r in rows]
