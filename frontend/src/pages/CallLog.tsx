@@ -33,6 +33,11 @@ export default function CallLog() {
   const [source, setSource] = useState<Source>("all");
   const [teamId, setTeamId] = useState<number | undefined>(undefined);
   const [callType, setCallType] = useState<string>("all");
+  const [showFilters, setShowFilters] = useState(false);
+  const [minDuration, setMinDuration] = useState("");
+  const [maxDuration, setMaxDuration] = useState("");
+  const [minTalkTime, setMinTalkTime] = useState("");
+  const [maxTalkTime, setMaxTalkTime] = useState("");
   const { data: perms } = usePermissions();
   const canViewPhone = perms?.calls?.view_phone ?? true;
   const { data: teamsData } = useTeams();
@@ -44,7 +49,14 @@ export default function CallLog() {
     ...(direction && { direction }),
     ...(status && { status }),
   };
-  const { data, isLoading } = useCalls({ ...params, ...(teamId ? { team_id: teamId } : {}) });
+  const { data, isLoading } = useCalls({ 
+    ...params, 
+    ...(teamId ? { team_id: teamId } : {}),
+    ...(minDuration ? { min_duration: minDuration } : {}),
+    ...(maxDuration ? { max_duration: maxDuration } : {}),
+    ...(minTalkTime ? { min_talk_time: minTalkTime } : {}),
+    ...(maxTalkTime ? { max_talk_time: maxTalkTime } : {}),
+  });
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1;
 
   const statCards = data ? [
@@ -132,7 +144,46 @@ export default function CallLog() {
             <option value="connected">Connected</option>
             <option value="missed">Missed</option>
           </select>
+          <button onClick={() => setShowFilters(f => !f)}
+            style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, fontFamily: "inherit",
+              border: `1px solid ${showFilters ? "var(--accent)" : "var(--border)"}`,
+              background: showFilters ? "var(--accent-soft)" : "var(--card)", fontSize: 12, fontWeight: 600,
+              color: showFilters ? "var(--accent)" : "var(--muted)", cursor: "pointer" }}>
+            ⚙ Filters {(minDuration || maxDuration || minTalkTime || maxTalkTime) ? "●" : ""}
+          </button>
         </div>
+
+        {/* Advanced Filters Panel */}
+        {showFilters && (
+          <div style={{ padding: "14px 16px", borderBottom: "1px solid var(--border)", background: "var(--subtle)", display: "flex", flexWrap: "wrap", gap: 16 }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: "var(--faint)", marginBottom: 6, textTransform: "uppercase" }}>Duration (seconds)</div>
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <input type="number" placeholder="Min" value={minDuration} onChange={e => { setMinDuration(e.target.value); setPage(1); }}
+                  style={{ width: 80, padding: "5px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--card)", color: "var(--text)" }} />
+                <span style={{ color: "var(--faint)", fontSize: 12 }}>–</span>
+                <input type="number" placeholder="Max" value={maxDuration} onChange={e => { setMaxDuration(e.target.value); setPage(1); }}
+                  style={{ width: 80, padding: "5px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--card)", color: "var(--text)" }} />
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: "var(--faint)", marginBottom: 6, textTransform: "uppercase" }}>Talk Time (seconds)</div>
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <input type="number" placeholder="Min" value={minTalkTime} onChange={e => { setMinTalkTime(e.target.value); setPage(1); }}
+                  style={{ width: 80, padding: "5px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--card)", color: "var(--text)" }} />
+                <span style={{ color: "var(--faint)", fontSize: 12 }}>–</span>
+                <input type="number" placeholder="Max" value={maxTalkTime} onChange={e => { setMaxTalkTime(e.target.value); setPage(1); }}
+                  style={{ width: 80, padding: "5px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--card)", color: "var(--text)" }} />
+              </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "flex-end" }}>
+              <button onClick={() => { setMinDuration(""); setMaxDuration(""); setMinTalkTime(""); setMaxTalkTime(""); setPage(1); }}
+                style={{ padding: "5px 14px", borderRadius: 7, border: "1px solid var(--border)", background: "var(--card)", color: "var(--faint)", fontSize: 12, cursor: "pointer" }}>
+                Clear Filters
+              </button>
+            </div>
+          </div>
+        )}
 
         {isLoading ? <Spinner /> : (
           <div style={{ overflowX: "auto" }}>

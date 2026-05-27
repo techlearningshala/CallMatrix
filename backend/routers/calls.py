@@ -38,6 +38,10 @@ async def call_log(
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     call_type: Optional[str] = Query(default=None),
     team_id: Optional[int] = Query(default=None),
+    min_duration: Optional[int] = Query(default=None),
+    max_duration: Optional[int] = Query(default=None),
+    min_talk_time: Optional[int] = Query(default=None),
+    max_talk_time: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
@@ -47,6 +51,11 @@ async def call_log(
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     team_filter = permissions.build_hierarchy_filter(agent_names, team_id)
     ctf = f"AND call_type = '{call_type}'" if call_type else ""
+    dur_filter = ""
+    if min_duration: dur_filter += f" AND call_duration >= {min_duration}"
+    if max_duration: dur_filter += f" AND call_duration <= {max_duration}"
+    if min_talk_time: dur_filter += f" AND talk_time >= {min_talk_time}"
+    if max_talk_time: dur_filter += f" AND talk_time <= {max_talk_time}"
 
     rows = await pool.fetch(
         f"""
@@ -68,6 +77,7 @@ async def call_log(
           )
           {team_filter}
           {ctf}
+          {dur_filter}
         ORDER BY start_time DESC
         LIMIT $7 OFFSET $8
         """,
@@ -88,6 +98,8 @@ async def call_log(
               OR client_number ILIKE '%' || $6 || '%'
           )
           {team_filter}
+          {ctf}
+          {dur_filter}
         """,
         dates.from_date, dates.to_date, agent, direction, status, search,
     )
@@ -110,6 +122,8 @@ async def call_log(
               OR client_number ILIKE '%' || $6 || '%'
           )
           {team_filter}
+          {ctf}
+          {dur_filter}
         """,
         dates.from_date, dates.to_date, agent, direction, status, search,
     )
