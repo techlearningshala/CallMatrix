@@ -189,7 +189,7 @@ async def check_and_run_due_reports(pool: asyncpg.Pool):
             ORDER BY sent_at DESC LIMIT 1
         """, report["id"])
 
-        if last_log and (now - last_log["sent_at"].replace(tzinfo=IST)).total_seconds() < 3600:
+        if last_log and (now - last_log["sent_at"].replace(tzinfo=IST)).total_seconds() < 3300:
             continue
 
         log.info(f"Running scheduled report: {report['name']}")
