@@ -47,6 +47,16 @@ async def leaderboard(
 
     # campaign filter only applies to smartflo (callyzer has no campaign_name)
     campaign_filter = "AND ($5::text IS NULL OR campaign_name = $5)" if source == "smartflo" else ""
+    fake_dial_filter = """
+            COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND status = 'missed'
+                AND raw::jsonb->>'description' = 'Call missed') AS fake_dials,
+            COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND status = 'missed'
+                AND raw::jsonb->>'description' = 'Call missed by customer'
+                AND raw::jsonb->>'reason' = 'cancel') AS ctc_cancelled,
+            COUNT(*) FILTER (WHERE call_type = 'ClickToCall') AS ctc_total,""" if source != "callyzer" else """
+            0 AS fake_dials,
+            0 AS ctc_cancelled,
+            0 AS ctc_total,"""
 
     sql = f"""
         SELECT
@@ -61,12 +71,7 @@ async def leaderboard(
             ROUND(AVG(call_duration) FILTER (WHERE status = 'connected')) AS avg_duration,
             COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
             COUNT(DISTINCT client_number) AS unique_leads,
-            COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND status = 'missed'
-                AND raw::jsonb->>'description' = 'Call missed') AS fake_dials,
-            COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND status = 'missed'
-                AND raw::jsonb->>'description' = 'Call missed by customer'
-                AND raw::jsonb->>'reason' = 'cancel') AS ctc_cancelled,
-            COUNT(*) FILTER (WHERE call_type = 'ClickToCall') AS ctc_total,
+            {fake_dial_filter}
             MAX(tl.name) AS team_leader,
             MAX(mgr.name) AS manager,
             MAX(r.name) AS role_name,
