@@ -17784,3 +17784,12 @@ httpx.ConnectTimeout: timed out
 2026-05-28 08:45:02,613 INFO __main__ upserting to database
 2026-05-28 08:45:02,673 INFO callyzer_db callyzer: upserted 91 records
 2026-05-28 08:45:02,674 INFO __main__ === done ===
+2026-05-28 09:00:01,686 INFO __main__ === Callyzer live sync started ===
+2026-05-28 09:00:01,686 INFO __main__ window: 2026-05-28 14:10:01 -> 2026-05-28 14:30:01
+2026-05-28 09:00:01,687 INFO callyzer_client callyzer: fetching 2026-05-28 14:10:01 -> 2026-05-28 14:30:01 (unix: 1779957601 -> 1779958801)
+2026-05-28 09:00:02,246 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 09:00:02,247 INFO callyzer_client callyzer: page=1 fetched=77 total=77/77
+2026-05-28 09:00:02,247 INFO __main__ transforming 77 records
+2026-05-28 09:00:02,252 INFO __main__ upserting to database
+2026-05-28 09:00:02,322 INFO callyzer_db callyzer: upserted 77 records
+2026-05-28 09:00:02,322 INFO __main__ === done ===
