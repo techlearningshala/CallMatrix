@@ -38,6 +38,7 @@ async def call_log(
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     call_type: Optional[str] = Query(default=None),
     team_id: Optional[int] = Query(default=None),
+    has_recording: Optional[str] = Query(default=None),
     min_duration: Optional[int] = Query(default=None),
     max_duration: Optional[int] = Query(default=None),
     min_talk_time: Optional[int] = Query(default=None),
@@ -51,6 +52,7 @@ async def call_log(
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     team_filter = permissions.build_hierarchy_filter(agent_names, team_id)
     ctf = f"AND call_type = '{call_type}'" if call_type else ""
+    rec_filter = "AND recording_url IS NOT NULL AND recording_url != ''" if has_recording == 'yes' else "AND (recording_url IS NULL OR recording_url = '')" if has_recording == 'no' else ""
     dur_filter = ""
     if min_duration: dur_filter += f" AND call_duration >= {min_duration}"
     if max_duration: dur_filter += f" AND call_duration <= {max_duration}"
@@ -78,6 +80,7 @@ async def call_log(
           {team_filter}
           {ctf}
           {dur_filter}
+          {rec_filter}
         ORDER BY start_time DESC
         LIMIT $7 OFFSET $8
         """,
@@ -100,6 +103,7 @@ async def call_log(
           {team_filter}
           {ctf}
           {dur_filter}
+          {rec_filter}
         """,
         dates.from_date, dates.to_date, agent, direction, status, search,
     )
@@ -124,6 +128,7 @@ async def call_log(
           {team_filter}
           {ctf}
           {dur_filter}
+          {rec_filter}
         """,
         dates.from_date, dates.to_date, agent, direction, status, search,
     )

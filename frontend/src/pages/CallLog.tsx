@@ -34,6 +34,8 @@ export default function CallLog() {
   const [teamId, setTeamId] = useState<number | undefined>(undefined);
   const [callType, setCallType] = useState<string>("all");
   const [showFilters, setShowFilters] = useState(false);
+  const [hasRecording, setHasRecording] = useState<string>("");
+  const [hasRecording, setHasRecording] = useState<string>("");
   const [minDuration, setMinDuration] = useState("");
   const [maxDuration, setMaxDuration] = useState("");
   const [minTalkTime, setMinTalkTime] = useState("");
@@ -56,6 +58,7 @@ export default function CallLog() {
     ...(maxDuration ? { max_duration: maxDuration } : {}),
     ...(minTalkTime ? { min_talk_time: minTalkTime } : {}),
     ...(maxTalkTime ? { max_talk_time: maxTalkTime } : {}),
+    ...(hasRecording ? { has_recording: hasRecording } : {}),
   });
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1;
 
@@ -134,6 +137,26 @@ export default function CallLog() {
             </div>
           )}
 
+          <div style={{ display: "flex", gap: 6 }}>
+            {[{ v: "yes", l: "🎙 Has Recording" }, { v: "no", l: "No Recording" }].map(r => (
+              <button key={r.v} onClick={() => { setHasRecording(hasRecording === r.v ? "" : r.v); setPage(1); }} style={{
+                padding: "6px 14px", borderRadius: 20, fontSize: 12.5, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
+                border: `1.5px solid ${hasRecording === r.v ? "var(--ink)" : "var(--border)"}`,
+                background: hasRecording === r.v ? "var(--ink)" : "transparent",
+                color: hasRecording === r.v ? "var(--canvas)" : "var(--muted)",
+              }}>{r.l}</button>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 6 }}>
+            {[{ v: "yes", l: "🎙 Has Recording" }, { v: "no", l: "No Recording" }].map(r => (
+              <button key={r.v} onClick={() => { setHasRecording(hasRecording === r.v ? "" : r.v); setPage(1); }} style={{
+                padding: "6px 14px", borderRadius: 20, fontSize: 12.5, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
+                border: `1.5px solid ${hasRecording === r.v ? "var(--ink)" : "var(--border)"}`,
+                background: hasRecording === r.v ? "var(--ink)" : "transparent",
+                color: hasRecording === r.v ? "var(--canvas)" : "var(--muted)",
+              }}>{r.l}</button>
+            ))}
+          </div>
           <select value={direction} onChange={e => { setDirection(e.target.value); setPage(1); }} style={selSt}>
             <option value="">All Directions</option>
             <option value="outbound">Outbound</option>
@@ -190,7 +213,7 @@ export default function CallLog() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--subtle)" }}>
-                  {["Employee", "Client", "Direction", "Status", "Date & Time", "Duration", "Talk Time", "Disposition"].map(h => (
+                  {["Employee", "Client", "Direction", "Status", "Date & Time", "Duration", "Talk Time", "Disposition", "Recording"].map(h => (
                     <th key={h} style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
@@ -210,10 +233,20 @@ export default function CallLog() {
                     <td style={{ padding: "11px 16px", color: "var(--ink-mid)" }}>{formatDuration(c.call_duration)}</td>
                     <td style={{ padding: "11px 16px", color: "var(--ink-mid)" }}>{formatDuration(c.talk_time)}</td>
                     <td style={{ padding: "11px 16px", color: "var(--faint)", fontSize: 12 }}>{c.disposition ?? "—"}</td>
+                    <td style={{ padding: "11px 16px" }}>
+                      {c.recording_url ? (
+                        <a href={c.recording_url} target="_blank" rel="noopener noreferrer"
+                          style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600,
+                            color: "var(--accent)", textDecoration: "none", padding: "3px 8px",
+                            borderRadius: 6, border: "1px solid var(--accent)", background: "var(--accent-soft)" }}>
+                          ▶ Play
+                        </a>
+                      ) : <span style={{ color: "var(--faint)", fontSize: 11 }}>—</span>}
+                    </td>
                   </tr>
                 ))}
                 {!data?.results?.length && (
-                  <tr><td colSpan={8} style={{ padding: 52, textAlign: "center", color: "var(--faint)" }}>No records found</td></tr>
+                  <tr><td colSpan={9} style={{ padding: 52, textAlign: "center", color: "var(--faint)" }}>No records found</td></tr>
                 )}
               </tbody>
             </table>

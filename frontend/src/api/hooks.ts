@@ -146,7 +146,7 @@ export interface CallRecord {
 
 export interface CallsStats { total: number; connected: number; avg_duration: number; }
 export interface CallsResponse { stats: CallsStats; total: number; page: number; limit: number; results: CallRecord[]; }
-export interface CallParams { page?: number; limit?: number; search?: string; direction?: string; status?: string; source?: string; call_type?: string; min_duration?: string; max_duration?: string; min_talk_time?: string; max_talk_time?: string; }
+export interface CallParams { page?: number; limit?: number; search?: string; direction?: string; status?: string; source?: string; call_type?: string; min_duration?: string; max_duration?: string; min_talk_time?: string; max_talk_time?: string; has_recording?: string; }
 
 export interface LeadRecord {
   client_number: string; calls: number; connected: number;
