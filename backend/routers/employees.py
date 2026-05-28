@@ -49,7 +49,8 @@ async def leaderboard(
     campaign_filter = "AND ($5::text IS NULL OR campaign_name = $5)" if source == "smartflo" else ""
     fake_dial_filter = """
             COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND status = 'missed'
-                AND raw::jsonb->>'description' = 'Call missed') AS fake_dials,
+                AND raw::jsonb->>'description' = 'Call missed'
+                AND raw::jsonb->>'reason' != 'c2c_channel_limit_utilized') AS fake_dials,
             COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND status = 'missed'
                 AND raw::jsonb->>'description' = 'Call missed by customer'
                 AND raw::jsonb->>'reason' = 'cancel') AS ctc_cancelled,
