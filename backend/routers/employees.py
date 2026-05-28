@@ -61,6 +61,12 @@ async def leaderboard(
             ROUND(AVG(call_duration) FILTER (WHERE status = 'connected')) AS avg_duration,
             COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
             COUNT(DISTINCT client_number) AS unique_leads,
+            COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND status = 'missed'
+                AND raw::jsonb->>'description' = 'Call missed') AS fake_dials,
+            COUNT(*) FILTER (WHERE call_type = 'ClickToCall' AND status = 'missed'
+                AND raw::jsonb->>'description' = 'Call missed by customer'
+                AND raw::jsonb->>'reason' = 'cancel') AS ctc_cancelled,
+            COUNT(*) FILTER (WHERE call_type = 'ClickToCall') AS ctc_total,
             MAX(tl.name) AS team_leader,
             MAX(mgr.name) AS manager,
             MAX(r.name) AS role_name,

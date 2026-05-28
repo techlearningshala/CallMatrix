@@ -16549,3 +16549,1133 @@ For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/St
 2026-05-27 13:45:05,010 INFO __main__ upserting to database
 2026-05-27 13:45:05,036 INFO callyzer_db callyzer: upserted 108 records
 2026-05-27 13:45:05,037 INFO __main__ === done ===
+2026-05-27 14:00:01,522 INFO __main__ === Callyzer live sync started ===
+2026-05-27 14:00:01,522 INFO __main__ window: 2026-05-27 19:10:01 -> 2026-05-27 19:30:01
+2026-05-27 14:00:01,522 INFO callyzer_client callyzer: fetching 2026-05-27 19:10:01 -> 2026-05-27 19:30:01 (unix: 1779889201 -> 1779890401)
+2026-05-27 14:00:01,880 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 14:00:01,883 INFO callyzer_client callyzer: page=1 fetched=89 total=89/89
+2026-05-27 14:00:01,884 INFO __main__ transforming 89 records
+2026-05-27 14:00:01,891 INFO __main__ upserting to database
+2026-05-27 14:00:01,933 INFO callyzer_db callyzer: upserted 89 records
+2026-05-27 14:00:01,933 INFO __main__ === done ===
+2026-05-27 14:15:01,873 INFO __main__ === Callyzer live sync started ===
+2026-05-27 14:15:01,873 INFO __main__ window: 2026-05-27 19:25:01 -> 2026-05-27 19:45:01
+2026-05-27 14:15:01,873 INFO callyzer_client callyzer: fetching 2026-05-27 19:25:01 -> 2026-05-27 19:45:01 (unix: 1779890101 -> 1779891301)
+2026-05-27 14:15:02,863 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 14:15:02,864 INFO callyzer_client callyzer: page=1 fetched=39 total=39/39
+2026-05-27 14:15:02,864 INFO __main__ transforming 39 records
+2026-05-27 14:15:02,867 INFO __main__ upserting to database
+2026-05-27 14:15:02,895 INFO callyzer_db callyzer: upserted 39 records
+2026-05-27 14:15:02,896 INFO __main__ === done ===
+2026-05-27 14:30:02,035 INFO __main__ === Callyzer live sync started ===
+2026-05-27 14:30:02,035 INFO __main__ window: 2026-05-27 19:40:02 -> 2026-05-27 20:00:02
+2026-05-27 14:30:02,035 INFO callyzer_client callyzer: fetching 2026-05-27 19:40:02 -> 2026-05-27 20:00:02 (unix: 1779891002 -> 1779892202)
+2026-05-27 14:30:02,385 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 14:30:02,386 INFO callyzer_client callyzer: page=1 fetched=34 total=34/34
+2026-05-27 14:30:02,386 INFO __main__ transforming 34 records
+2026-05-27 14:30:02,391 INFO __main__ upserting to database
+2026-05-27 14:30:02,439 INFO callyzer_db callyzer: upserted 34 records
+2026-05-27 14:30:02,439 INFO __main__ === done ===
+2026-05-27 14:45:01,358 INFO __main__ === Callyzer live sync started ===
+2026-05-27 14:45:01,358 INFO __main__ window: 2026-05-27 19:55:01 -> 2026-05-27 20:15:01
+2026-05-27 14:45:01,358 INFO callyzer_client callyzer: fetching 2026-05-27 19:55:01 -> 2026-05-27 20:15:01 (unix: 1779891901 -> 1779893101)
+2026-05-27 14:45:01,656 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 14:45:01,657 INFO callyzer_client callyzer: page=1 fetched=20 total=20/20
+2026-05-27 14:45:01,657 INFO __main__ transforming 20 records
+2026-05-27 14:45:01,661 INFO __main__ upserting to database
+2026-05-27 14:45:01,688 INFO callyzer_db callyzer: upserted 20 records
+2026-05-27 14:45:01,688 INFO __main__ === done ===
+2026-05-27 15:00:01,130 INFO __main__ === Callyzer live sync started ===
+2026-05-27 15:00:01,130 INFO __main__ window: 2026-05-27 20:10:01 -> 2026-05-27 20:30:01
+2026-05-27 15:00:01,130 INFO callyzer_client callyzer: fetching 2026-05-27 20:10:01 -> 2026-05-27 20:30:01 (unix: 1779892801 -> 1779894001)
+2026-05-27 15:00:01,518 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 15:00:01,519 INFO callyzer_client callyzer: page=1 fetched=20 total=20/20
+2026-05-27 15:00:01,519 INFO __main__ transforming 20 records
+2026-05-27 15:00:01,525 INFO __main__ upserting to database
+2026-05-27 15:00:01,590 INFO callyzer_db callyzer: upserted 20 records
+2026-05-27 15:00:01,590 INFO __main__ === done ===
+2026-05-27 15:15:01,125 INFO __main__ === Callyzer live sync started ===
+2026-05-27 15:15:01,126 INFO __main__ window: 2026-05-27 20:25:01 -> 2026-05-27 20:45:01
+2026-05-27 15:15:01,126 INFO callyzer_client callyzer: fetching 2026-05-27 20:25:01 -> 2026-05-27 20:45:01 (unix: 1779893701 -> 1779894901)
+2026-05-27 15:15:01,395 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 15:15:01,396 INFO callyzer_client callyzer: page=1 fetched=24 total=24/24
+2026-05-27 15:15:01,396 INFO __main__ transforming 24 records
+2026-05-27 15:15:01,398 INFO __main__ upserting to database
+2026-05-27 15:15:01,426 INFO callyzer_db callyzer: upserted 24 records
+2026-05-27 15:15:01,426 INFO __main__ === done ===
+2026-05-27 15:30:01,755 INFO __main__ === Callyzer live sync started ===
+2026-05-27 15:30:01,756 INFO __main__ window: 2026-05-27 20:40:01 -> 2026-05-27 21:00:01
+2026-05-27 15:30:01,756 INFO callyzer_client callyzer: fetching 2026-05-27 20:40:01 -> 2026-05-27 21:00:01 (unix: 1779894601 -> 1779895801)
+2026-05-27 15:30:02,282 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 15:30:02,283 INFO callyzer_client callyzer: page=1 fetched=29 total=29/29
+2026-05-27 15:30:02,283 INFO __main__ transforming 29 records
+2026-05-27 15:30:02,288 INFO __main__ upserting to database
+2026-05-27 15:30:02,326 INFO callyzer_db callyzer: upserted 29 records
+2026-05-27 15:30:02,327 INFO __main__ === done ===
+2026-05-27 15:45:01,699 INFO __main__ === Callyzer live sync started ===
+2026-05-27 15:45:01,699 INFO __main__ window: 2026-05-27 20:55:01 -> 2026-05-27 21:15:01
+2026-05-27 15:45:01,699 INFO callyzer_client callyzer: fetching 2026-05-27 20:55:01 -> 2026-05-27 21:15:01 (unix: 1779895501 -> 1779896701)
+2026-05-27 15:45:02,235 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 15:45:02,236 INFO callyzer_client callyzer: page=1 fetched=25 total=25/25
+2026-05-27 15:45:02,236 INFO __main__ transforming 25 records
+2026-05-27 15:45:02,240 INFO __main__ upserting to database
+2026-05-27 15:45:02,257 INFO callyzer_db callyzer: upserted 25 records
+2026-05-27 15:45:02,257 INFO __main__ === done ===
+2026-05-27 16:00:01,666 INFO __main__ === Callyzer live sync started ===
+2026-05-27 16:00:01,667 INFO __main__ window: 2026-05-27 21:10:01 -> 2026-05-27 21:30:01
+2026-05-27 16:00:01,668 INFO callyzer_client callyzer: fetching 2026-05-27 21:10:01 -> 2026-05-27 21:30:01 (unix: 1779896401 -> 1779897601)
+2026-05-27 16:00:02,426 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 16:00:02,426 INFO callyzer_client callyzer: page=1 fetched=28 total=28/28
+2026-05-27 16:00:02,427 INFO __main__ transforming 28 records
+2026-05-27 16:00:02,430 INFO __main__ upserting to database
+2026-05-27 16:00:02,489 INFO callyzer_db callyzer: upserted 28 records
+2026-05-27 16:00:02,490 INFO __main__ === done ===
+2026-05-27 16:15:02,164 INFO __main__ === Callyzer live sync started ===
+2026-05-27 16:15:02,166 INFO __main__ window: 2026-05-27 21:25:02 -> 2026-05-27 21:45:02
+2026-05-27 16:15:02,166 INFO callyzer_client callyzer: fetching 2026-05-27 21:25:02 -> 2026-05-27 21:45:02 (unix: 1779897302 -> 1779898502)
+2026-05-27 16:15:02,477 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 16:15:02,478 INFO callyzer_client callyzer: page=1 fetched=28 total=28/28
+2026-05-27 16:15:02,478 INFO __main__ transforming 28 records
+2026-05-27 16:15:02,480 INFO __main__ upserting to database
+2026-05-27 16:15:02,506 INFO callyzer_db callyzer: upserted 28 records
+2026-05-27 16:15:02,506 INFO __main__ === done ===
+2026-05-27 16:30:01,924 INFO __main__ === Callyzer live sync started ===
+2026-05-27 16:30:01,924 INFO __main__ window: 2026-05-27 21:40:01 -> 2026-05-27 22:00:01
+2026-05-27 16:30:01,924 INFO callyzer_client callyzer: fetching 2026-05-27 21:40:01 -> 2026-05-27 22:00:01 (unix: 1779898201 -> 1779899401)
+2026-05-27 16:30:02,414 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 16:30:02,415 INFO callyzer_client callyzer: page=1 fetched=2 total=2/2
+2026-05-27 16:30:02,415 INFO __main__ transforming 2 records
+2026-05-27 16:30:02,417 INFO __main__ upserting to database
+2026-05-27 16:30:02,439 INFO callyzer_db callyzer: upserted 2 records
+2026-05-27 16:30:02,440 INFO __main__ === done ===
+2026-05-27 16:45:01,751 INFO __main__ === Callyzer live sync started ===
+2026-05-27 16:45:01,751 INFO __main__ window: 2026-05-27 21:55:01 -> 2026-05-27 22:15:01
+2026-05-27 16:45:01,752 INFO callyzer_client callyzer: fetching 2026-05-27 21:55:01 -> 2026-05-27 22:15:01 (unix: 1779899101 -> 1779900301)
+2026-05-27 16:45:02,063 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 16:45:02,063 INFO callyzer_client callyzer: page=1 fetched=4 total=4/4
+2026-05-27 16:45:02,064 INFO __main__ transforming 4 records
+2026-05-27 16:45:02,071 INFO __main__ upserting to database
+2026-05-27 16:45:02,098 INFO callyzer_db callyzer: upserted 4 records
+2026-05-27 16:45:02,099 INFO __main__ === done ===
+2026-05-27 17:00:01,349 INFO __main__ === Callyzer live sync started ===
+2026-05-27 17:00:01,349 INFO __main__ window: 2026-05-27 22:10:01 -> 2026-05-27 22:30:01
+2026-05-27 17:00:01,349 INFO callyzer_client callyzer: fetching 2026-05-27 22:10:01 -> 2026-05-27 22:30:01 (unix: 1779900001 -> 1779901201)
+2026-05-27 17:00:01,896 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 17:00:01,913 INFO callyzer_client callyzer: page=1 fetched=4 total=4/4
+2026-05-27 17:00:01,913 INFO __main__ transforming 4 records
+2026-05-27 17:00:01,926 INFO __main__ upserting to database
+2026-05-27 17:00:02,021 INFO callyzer_db callyzer: upserted 4 records
+2026-05-27 17:00:02,021 INFO __main__ === done ===
+2026-05-27 17:15:01,973 INFO __main__ === Callyzer live sync started ===
+2026-05-27 17:15:01,973 INFO __main__ window: 2026-05-27 22:25:01 -> 2026-05-27 22:45:01
+2026-05-27 17:15:01,973 INFO callyzer_client callyzer: fetching 2026-05-27 22:25:01 -> 2026-05-27 22:45:01 (unix: 1779900901 -> 1779902101)
+2026-05-27 17:15:02,256 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 17:15:02,256 INFO callyzer_client callyzer: page=1 fetched=1 total=1/1
+2026-05-27 17:15:02,257 INFO __main__ transforming 1 records
+2026-05-27 17:15:02,259 INFO __main__ upserting to database
+2026-05-27 17:15:02,280 INFO callyzer_db callyzer: upserted 1 records
+2026-05-27 17:15:02,280 INFO __main__ === done ===
+2026-05-27 17:30:01,644 INFO __main__ === Callyzer live sync started ===
+2026-05-27 17:30:01,644 INFO __main__ window: 2026-05-27 22:40:01 -> 2026-05-27 23:00:01
+2026-05-27 17:30:01,644 INFO callyzer_client callyzer: fetching 2026-05-27 22:40:01 -> 2026-05-27 23:00:01 (unix: 1779901801 -> 1779903001)
+2026-05-27 17:30:01,977 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 17:30:01,979 INFO callyzer_client callyzer: page=1 fetched=1 total=1/1
+2026-05-27 17:30:01,981 INFO __main__ transforming 1 records
+2026-05-27 17:30:01,992 INFO __main__ upserting to database
+2026-05-27 17:30:02,048 INFO callyzer_db callyzer: upserted 1 records
+2026-05-27 17:30:02,048 INFO __main__ === done ===
+2026-05-27 17:45:01,286 INFO __main__ === Callyzer live sync started ===
+2026-05-27 17:45:01,286 INFO __main__ window: 2026-05-27 22:55:01 -> 2026-05-27 23:15:01
+2026-05-27 17:45:01,286 INFO callyzer_client callyzer: fetching 2026-05-27 22:55:01 -> 2026-05-27 23:15:01 (unix: 1779902701 -> 1779903901)
+2026-05-27 17:45:01,565 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 17:45:01,566 INFO callyzer_client callyzer: page=1 fetched=1 total=1/1
+2026-05-27 17:45:01,566 INFO __main__ transforming 1 records
+2026-05-27 17:45:01,570 INFO __main__ upserting to database
+2026-05-27 17:45:01,603 INFO callyzer_db callyzer: upserted 1 records
+2026-05-27 17:45:01,603 INFO __main__ === done ===
+2026-05-27 18:00:01,981 INFO __main__ === Callyzer live sync started ===
+2026-05-27 18:00:01,981 INFO __main__ window: 2026-05-27 23:10:01 -> 2026-05-27 23:30:01
+2026-05-27 18:00:01,981 INFO callyzer_client callyzer: fetching 2026-05-27 23:10:01 -> 2026-05-27 23:30:01 (unix: 1779903601 -> 1779904801)
+2026-05-27 18:00:02,259 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 18:00:02,263 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 18:00:02,263 INFO __main__ no records in window, exiting
+2026-05-27 18:15:01,581 INFO __main__ === Callyzer live sync started ===
+2026-05-27 18:15:01,581 INFO __main__ window: 2026-05-27 23:25:01 -> 2026-05-27 23:45:01
+2026-05-27 18:15:01,581 INFO callyzer_client callyzer: fetching 2026-05-27 23:25:01 -> 2026-05-27 23:45:01 (unix: 1779904501 -> 1779905701)
+2026-05-27 18:15:01,896 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 18:15:01,897 INFO callyzer_client callyzer: page=1 fetched=2 total=2/2
+2026-05-27 18:15:01,897 INFO __main__ transforming 2 records
+2026-05-27 18:15:01,900 INFO __main__ upserting to database
+2026-05-27 18:15:01,926 INFO callyzer_db callyzer: upserted 2 records
+2026-05-27 18:15:01,927 INFO __main__ === done ===
+2026-05-27 18:30:01,145 INFO __main__ === Callyzer live sync started ===
+2026-05-27 18:30:01,146 INFO __main__ window: 2026-05-27 23:40:01 -> 2026-05-28 00:00:01
+2026-05-27 18:30:01,146 INFO callyzer_client callyzer: fetching 2026-05-27 23:40:01 -> 2026-05-28 00:00:01 (unix: 1779905401 -> 1779906601)
+2026-05-27 18:30:01,461 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 18:30:01,461 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 18:30:01,462 INFO __main__ no records in window, exiting
+2026-05-27 18:45:01,871 INFO __main__ === Callyzer live sync started ===
+2026-05-27 18:45:01,872 INFO __main__ window: 2026-05-27 23:55:01 -> 2026-05-28 00:15:01
+2026-05-27 18:45:01,872 INFO callyzer_client callyzer: fetching 2026-05-27 23:55:01 -> 2026-05-28 00:15:01 (unix: 1779906301 -> 1779907501)
+2026-05-27 18:45:02,281 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 18:45:02,282 INFO callyzer_client callyzer: page=1 fetched=4 total=4/4
+2026-05-27 18:45:02,282 INFO __main__ transforming 4 records
+2026-05-27 18:45:02,286 INFO __main__ upserting to database
+2026-05-27 18:45:02,320 INFO callyzer_db callyzer: upserted 4 records
+2026-05-27 18:45:02,320 INFO __main__ === done ===
+2026-05-27 19:00:01,527 INFO __main__ === Callyzer live sync started ===
+2026-05-27 19:00:01,528 INFO __main__ window: 2026-05-28 00:10:01 -> 2026-05-28 00:30:01
+2026-05-27 19:00:01,528 INFO callyzer_client callyzer: fetching 2026-05-28 00:10:01 -> 2026-05-28 00:30:01 (unix: 1779907201 -> 1779908401)
+2026-05-27 19:00:02,113 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 19:00:02,114 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 19:00:02,115 INFO __main__ no records in window, exiting
+2026-05-27 19:15:01,503 INFO __main__ === Callyzer live sync started ===
+2026-05-27 19:15:01,503 INFO __main__ window: 2026-05-28 00:25:01 -> 2026-05-28 00:45:01
+2026-05-27 19:15:01,503 INFO callyzer_client callyzer: fetching 2026-05-28 00:25:01 -> 2026-05-28 00:45:01 (unix: 1779908101 -> 1779909301)
+2026-05-27 19:15:01,783 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 19:15:01,784 INFO callyzer_client callyzer: page=1 fetched=2 total=2/2
+2026-05-27 19:15:01,785 INFO __main__ transforming 2 records
+2026-05-27 19:15:01,788 INFO __main__ upserting to database
+2026-05-27 19:15:01,812 INFO callyzer_db callyzer: upserted 2 records
+2026-05-27 19:15:01,812 INFO __main__ === done ===
+2026-05-27 19:30:01,218 INFO __main__ === Callyzer live sync started ===
+2026-05-27 19:30:01,218 INFO __main__ window: 2026-05-28 00:40:01 -> 2026-05-28 01:00:01
+2026-05-27 19:30:01,218 INFO callyzer_client callyzer: fetching 2026-05-28 00:40:01 -> 2026-05-28 01:00:01 (unix: 1779909001 -> 1779910201)
+2026-05-27 19:30:01,510 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 19:30:01,511 INFO callyzer_client callyzer: page=1 fetched=2 total=2/2
+2026-05-27 19:30:01,511 INFO __main__ transforming 2 records
+2026-05-27 19:30:01,514 INFO __main__ upserting to database
+2026-05-27 19:30:01,544 INFO callyzer_db callyzer: upserted 2 records
+2026-05-27 19:30:01,544 INFO __main__ === done ===
+2026-05-27 19:45:02,073 INFO __main__ === Callyzer live sync started ===
+2026-05-27 19:45:02,073 INFO __main__ window: 2026-05-28 00:55:02 -> 2026-05-28 01:15:02
+2026-05-27 19:45:02,073 INFO callyzer_client callyzer: fetching 2026-05-28 00:55:02 -> 2026-05-28 01:15:02 (unix: 1779909902 -> 1779911102)
+2026-05-27 19:45:02,441 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 19:45:02,441 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 19:45:02,442 INFO __main__ no records in window, exiting
+2026-05-27 20:00:01,962 INFO __main__ === Callyzer live sync started ===
+2026-05-27 20:00:01,963 INFO __main__ window: 2026-05-28 01:10:01 -> 2026-05-28 01:30:01
+2026-05-27 20:00:01,963 INFO callyzer_client callyzer: fetching 2026-05-28 01:10:01 -> 2026-05-28 01:30:01 (unix: 1779910801 -> 1779912001)
+2026-05-27 20:00:02,319 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 20:00:02,320 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 20:00:02,320 INFO __main__ no records in window, exiting
+2026-05-27 20:15:01,790 INFO __main__ === Callyzer live sync started ===
+2026-05-27 20:15:01,790 INFO __main__ window: 2026-05-28 01:25:01 -> 2026-05-28 01:45:01
+2026-05-27 20:15:01,790 INFO callyzer_client callyzer: fetching 2026-05-28 01:25:01 -> 2026-05-28 01:45:01 (unix: 1779911701 -> 1779912901)
+2026-05-27 20:15:02,070 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 20:15:02,071 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 20:15:02,071 INFO __main__ no records in window, exiting
+2026-05-27 20:30:01,488 INFO __main__ === Callyzer live sync started ===
+2026-05-27 20:30:01,488 INFO __main__ window: 2026-05-28 01:40:01 -> 2026-05-28 02:00:01
+2026-05-27 20:30:01,488 INFO callyzer_client callyzer: fetching 2026-05-28 01:40:01 -> 2026-05-28 02:00:01 (unix: 1779912601 -> 1779913801)
+2026-05-27 20:30:01,782 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 20:30:01,783 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 20:30:01,783 INFO __main__ no records in window, exiting
+2026-05-27 20:45:01,251 INFO __main__ === Callyzer live sync started ===
+2026-05-27 20:45:01,251 INFO __main__ window: 2026-05-28 01:55:01 -> 2026-05-28 02:15:01
+2026-05-27 20:45:01,251 INFO callyzer_client callyzer: fetching 2026-05-28 01:55:01 -> 2026-05-28 02:15:01 (unix: 1779913501 -> 1779914701)
+2026-05-27 20:45:01,514 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 20:45:01,514 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 20:45:01,515 INFO __main__ no records in window, exiting
+2026-05-27 21:00:01,884 INFO __main__ === Callyzer live sync started ===
+2026-05-27 21:00:01,885 INFO __main__ window: 2026-05-28 02:10:01 -> 2026-05-28 02:30:01
+2026-05-27 21:00:01,885 INFO callyzer_client callyzer: fetching 2026-05-28 02:10:01 -> 2026-05-28 02:30:01 (unix: 1779914401 -> 1779915601)
+2026-05-27 21:00:02,373 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 21:00:02,374 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 21:00:02,374 INFO __main__ no records in window, exiting
+2026-05-27 21:15:01,649 INFO __main__ === Callyzer live sync started ===
+2026-05-27 21:15:01,650 INFO __main__ window: 2026-05-28 02:25:01 -> 2026-05-28 02:45:01
+2026-05-27 21:15:01,650 INFO callyzer_client callyzer: fetching 2026-05-28 02:25:01 -> 2026-05-28 02:45:01 (unix: 1779915301 -> 1779916501)
+2026-05-27 21:15:01,965 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 21:15:01,966 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 21:15:01,966 INFO __main__ no records in window, exiting
+2026-05-27 21:30:01,446 INFO __main__ === Callyzer live sync started ===
+2026-05-27 21:30:01,446 INFO __main__ window: 2026-05-28 02:40:01 -> 2026-05-28 03:00:01
+2026-05-27 21:30:01,446 INFO callyzer_client callyzer: fetching 2026-05-28 02:40:01 -> 2026-05-28 03:00:01 (unix: 1779916201 -> 1779917401)
+2026-05-27 21:30:01,715 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 21:30:01,716 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 21:30:01,716 INFO __main__ no records in window, exiting
+2026-05-27 21:45:02,016 INFO __main__ === Callyzer live sync started ===
+2026-05-27 21:45:02,017 INFO __main__ window: 2026-05-28 02:55:02 -> 2026-05-28 03:15:02
+2026-05-27 21:45:02,017 INFO callyzer_client callyzer: fetching 2026-05-28 02:55:02 -> 2026-05-28 03:15:02 (unix: 1779917102 -> 1779918302)
+2026-05-27 21:45:02,407 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 21:45:02,409 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 21:45:02,409 INFO __main__ no records in window, exiting
+2026-05-27 22:00:01,760 INFO __main__ === Callyzer live sync started ===
+2026-05-27 22:00:01,760 INFO __main__ window: 2026-05-28 03:10:01 -> 2026-05-28 03:30:01
+2026-05-27 22:00:01,761 INFO callyzer_client callyzer: fetching 2026-05-28 03:10:01 -> 2026-05-28 03:30:01 (unix: 1779918001 -> 1779919201)
+2026-05-27 22:00:02,107 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 22:00:02,111 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 22:00:02,113 INFO __main__ no records in window, exiting
+2026-05-27 22:15:01,395 INFO __main__ === Callyzer live sync started ===
+2026-05-27 22:15:01,395 INFO __main__ window: 2026-05-28 03:25:01 -> 2026-05-28 03:45:01
+2026-05-27 22:15:01,395 INFO callyzer_client callyzer: fetching 2026-05-28 03:25:01 -> 2026-05-28 03:45:01 (unix: 1779918901 -> 1779920101)
+2026-05-27 22:15:01,786 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 22:15:01,786 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 22:15:01,786 INFO __main__ no records in window, exiting
+2026-05-27 22:30:02,115 INFO __main__ === Callyzer live sync started ===
+2026-05-27 22:30:02,115 INFO __main__ window: 2026-05-28 03:40:02 -> 2026-05-28 04:00:02
+2026-05-27 22:30:02,115 INFO callyzer_client callyzer: fetching 2026-05-28 03:40:02 -> 2026-05-28 04:00:02 (unix: 1779919802 -> 1779921002)
+2026-05-27 22:30:02,917 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 22:30:02,917 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 22:30:02,918 INFO __main__ no records in window, exiting
+2026-05-27 22:45:02,301 INFO __main__ === Callyzer live sync started ===
+2026-05-27 22:45:02,302 INFO __main__ window: 2026-05-28 03:55:02 -> 2026-05-28 04:15:02
+2026-05-27 22:45:02,302 INFO callyzer_client callyzer: fetching 2026-05-28 03:55:02 -> 2026-05-28 04:15:02 (unix: 1779920702 -> 1779921902)
+2026-05-27 22:45:02,687 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 22:45:02,687 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 22:45:02,687 INFO __main__ no records in window, exiting
+2026-05-27 23:00:02,003 INFO __main__ === Callyzer live sync started ===
+2026-05-27 23:00:02,003 INFO __main__ window: 2026-05-28 04:10:02 -> 2026-05-28 04:30:02
+2026-05-27 23:00:02,003 INFO callyzer_client callyzer: fetching 2026-05-28 04:10:02 -> 2026-05-28 04:30:02 (unix: 1779921602 -> 1779922802)
+2026-05-27 23:00:02,319 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 23:00:02,320 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 23:00:02,320 INFO __main__ no records in window, exiting
+2026-05-27 23:15:01,923 INFO __main__ === Callyzer live sync started ===
+2026-05-27 23:15:01,923 INFO __main__ window: 2026-05-28 04:25:01 -> 2026-05-28 04:45:01
+2026-05-27 23:15:01,923 INFO callyzer_client callyzer: fetching 2026-05-28 04:25:01 -> 2026-05-28 04:45:01 (unix: 1779922501 -> 1779923701)
+2026-05-27 23:15:02,256 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 23:15:02,257 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 23:15:02,257 INFO __main__ no records in window, exiting
+2026-05-27 23:30:01,829 INFO __main__ === Callyzer live sync started ===
+2026-05-27 23:30:01,829 INFO __main__ window: 2026-05-28 04:40:01 -> 2026-05-28 05:00:01
+2026-05-27 23:30:01,829 INFO callyzer_client callyzer: fetching 2026-05-28 04:40:01 -> 2026-05-28 05:00:01 (unix: 1779923401 -> 1779924601)
+2026-05-27 23:30:02,105 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 23:30:02,105 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 23:30:02,106 INFO __main__ no records in window, exiting
+2026-05-27 23:45:01,464 INFO __main__ === Callyzer live sync started ===
+2026-05-27 23:45:01,464 INFO __main__ window: 2026-05-28 04:55:01 -> 2026-05-28 05:15:01
+2026-05-27 23:45:01,464 INFO callyzer_client callyzer: fetching 2026-05-28 04:55:01 -> 2026-05-28 05:15:01 (unix: 1779924301 -> 1779925501)
+2026-05-27 23:45:01,721 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-27 23:45:01,722 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-27 23:45:01,722 INFO __main__ no records in window, exiting
+2026-05-28 00:00:02,783 INFO __main__ === Callyzer live sync started ===
+2026-05-28 00:00:02,783 INFO __main__ window: 2026-05-28 05:10:02 -> 2026-05-28 05:30:02
+2026-05-28 00:00:02,783 INFO callyzer_client callyzer: fetching 2026-05-28 05:10:02 -> 2026-05-28 05:30:02 (unix: 1779925202 -> 1779926402)
+2026-05-28 00:00:03,847 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 00:00:03,847 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-28 00:00:03,848 INFO __main__ no records in window, exiting
+2026-05-28 00:15:01,570 INFO __main__ === Callyzer live sync started ===
+2026-05-28 00:15:01,570 INFO __main__ window: 2026-05-28 05:25:01 -> 2026-05-28 05:45:01
+2026-05-28 00:15:01,570 INFO callyzer_client callyzer: fetching 2026-05-28 05:25:01 -> 2026-05-28 05:45:01 (unix: 1779926101 -> 1779927301)
+2026-05-28 00:15:01,899 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 00:15:01,901 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-28 00:15:01,902 INFO __main__ no records in window, exiting
+2026-05-28 00:30:02,178 INFO __main__ === Callyzer live sync started ===
+2026-05-28 00:30:02,178 INFO __main__ window: 2026-05-28 05:40:02 -> 2026-05-28 06:00:02
+2026-05-28 00:30:02,178 INFO callyzer_client callyzer: fetching 2026-05-28 05:40:02 -> 2026-05-28 06:00:02 (unix: 1779927002 -> 1779928202)
+2026-05-28 00:30:02,726 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 00:30:02,727 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-28 00:30:02,727 INFO __main__ no records in window, exiting
+2026-05-28 00:45:01,449 INFO __main__ === Callyzer live sync started ===
+2026-05-28 00:45:01,449 INFO __main__ window: 2026-05-28 05:55:01 -> 2026-05-28 06:15:01
+2026-05-28 00:45:01,449 INFO callyzer_client callyzer: fetching 2026-05-28 05:55:01 -> 2026-05-28 06:15:01 (unix: 1779927901 -> 1779929101)
+2026-05-28 00:46:01,561 WARNING callyzer_client callyzer: timeout page=1 attempt=1, retrying in 2s: timed out
+2026-05-28 00:47:05,623 WARNING callyzer_client callyzer: timeout page=1 attempt=2, retrying in 5s: timed out
+2026-05-28 00:48:12,647 WARNING callyzer_client callyzer: timeout page=1 attempt=3, retrying in 10s: timed out
+2026-05-28 00:49:24,705 WARNING callyzer_client callyzer: timeout page=1 attempt=4, retrying in 30s: timed out
+2026-05-28 00:50:56,758 ERROR __main__ callyzer sync failed: timed out
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_main.py", line 43, in main
+    records = callyzer_client.fetch_records(
+        token=TOKEN, base_url=BASE_URL,
+        page_limit=100, from_dt=from_dt, to_dt=to_dt,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_client.py", line 56, in fetch_records
+    resp = http.post(
+        f"{base_url}/call-log/history",
+        json=body,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1144, in post
+    return self.request(
+           ~~~~~~~~~~~~^
+        "POST",
+        ^^^^^^^
+    ...<11 lines>...
+        extensions=extensions,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+2026-05-28 01:00:02,235 INFO __main__ === Callyzer live sync started ===
+2026-05-28 01:00:02,235 INFO __main__ window: 2026-05-28 06:10:02 -> 2026-05-28 06:30:02
+2026-05-28 01:00:02,235 INFO callyzer_client callyzer: fetching 2026-05-28 06:10:02 -> 2026-05-28 06:30:02 (unix: 1779928802 -> 1779930002)
+2026-05-28 01:01:02,355 WARNING callyzer_client callyzer: timeout page=1 attempt=1, retrying in 2s: timed out
+2026-05-28 01:02:06,393 WARNING callyzer_client callyzer: timeout page=1 attempt=2, retrying in 5s: timed out
+2026-05-28 01:03:13,403 WARNING callyzer_client callyzer: timeout page=1 attempt=3, retrying in 10s: timed out
+2026-05-28 01:04:25,440 WARNING callyzer_client callyzer: timeout page=1 attempt=4, retrying in 30s: timed out
+2026-05-28 01:05:57,493 ERROR __main__ callyzer sync failed: timed out
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_main.py", line 43, in main
+    records = callyzer_client.fetch_records(
+        token=TOKEN, base_url=BASE_URL,
+        page_limit=100, from_dt=from_dt, to_dt=to_dt,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_client.py", line 56, in fetch_records
+    resp = http.post(
+        f"{base_url}/call-log/history",
+        json=body,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1144, in post
+    return self.request(
+           ~~~~~~~~~~~~^
+        "POST",
+        ^^^^^^^
+    ...<11 lines>...
+        extensions=extensions,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+2026-05-28 01:15:01,673 INFO __main__ === Callyzer live sync started ===
+2026-05-28 01:15:01,673 INFO __main__ window: 2026-05-28 06:25:01 -> 2026-05-28 06:45:01
+2026-05-28 01:15:01,673 INFO callyzer_client callyzer: fetching 2026-05-28 06:25:01 -> 2026-05-28 06:45:01 (unix: 1779929701 -> 1779930901)
+2026-05-28 01:16:01,782 WARNING callyzer_client callyzer: timeout page=1 attempt=1, retrying in 2s: timed out
+2026-05-28 01:17:05,842 WARNING callyzer_client callyzer: timeout page=1 attempt=2, retrying in 5s: timed out
+2026-05-28 01:18:12,869 WARNING callyzer_client callyzer: timeout page=1 attempt=3, retrying in 10s: timed out
+2026-05-28 01:19:24,901 WARNING callyzer_client callyzer: timeout page=1 attempt=4, retrying in 30s: timed out
+2026-05-28 01:20:56,959 ERROR __main__ callyzer sync failed: timed out
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_main.py", line 43, in main
+    records = callyzer_client.fetch_records(
+        token=TOKEN, base_url=BASE_URL,
+        page_limit=100, from_dt=from_dt, to_dt=to_dt,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_client.py", line 56, in fetch_records
+    resp = http.post(
+        f"{base_url}/call-log/history",
+        json=body,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1144, in post
+    return self.request(
+           ~~~~~~~~~~~~^
+        "POST",
+        ^^^^^^^
+    ...<11 lines>...
+        extensions=extensions,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+2026-05-28 01:30:01,175 INFO __main__ === Callyzer live sync started ===
+2026-05-28 01:30:01,175 INFO __main__ window: 2026-05-28 06:40:01 -> 2026-05-28 07:00:01
+2026-05-28 01:30:01,175 INFO callyzer_client callyzer: fetching 2026-05-28 06:40:01 -> 2026-05-28 07:00:01 (unix: 1779930601 -> 1779931801)
+2026-05-28 01:31:01,366 WARNING callyzer_client callyzer: timeout page=1 attempt=1, retrying in 2s: timed out
+2026-05-28 01:32:05,430 WARNING callyzer_client callyzer: timeout page=1 attempt=2, retrying in 5s: timed out
+2026-05-28 01:33:12,494 WARNING callyzer_client callyzer: timeout page=1 attempt=3, retrying in 10s: timed out
+2026-05-28 01:34:24,555 WARNING callyzer_client callyzer: timeout page=1 attempt=4, retrying in 30s: timed out
+2026-05-28 01:35:56,577 ERROR __main__ callyzer sync failed: timed out
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_main.py", line 43, in main
+    records = callyzer_client.fetch_records(
+        token=TOKEN, base_url=BASE_URL,
+        page_limit=100, from_dt=from_dt, to_dt=to_dt,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_client.py", line 56, in fetch_records
+    resp = http.post(
+        f"{base_url}/call-log/history",
+        json=body,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1144, in post
+    return self.request(
+           ~~~~~~~~~~~~^
+        "POST",
+        ^^^^^^^
+    ...<11 lines>...
+        extensions=extensions,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+2026-05-28 01:45:01,803 INFO __main__ === Callyzer live sync started ===
+2026-05-28 01:45:01,803 INFO __main__ window: 2026-05-28 06:55:01 -> 2026-05-28 07:15:01
+2026-05-28 01:45:01,803 INFO callyzer_client callyzer: fetching 2026-05-28 06:55:01 -> 2026-05-28 07:15:01 (unix: 1779931501 -> 1779932701)
+2026-05-28 01:46:02,144 WARNING callyzer_client callyzer: timeout page=1 attempt=1, retrying in 2s: timed out
+2026-05-28 01:47:06,206 WARNING callyzer_client callyzer: timeout page=1 attempt=2, retrying in 5s: timed out
+2026-05-28 01:48:13,217 WARNING callyzer_client callyzer: timeout page=1 attempt=3, retrying in 10s: timed out
+2026-05-28 01:49:25,277 WARNING callyzer_client callyzer: timeout page=1 attempt=4, retrying in 30s: timed out
+2026-05-28 01:50:57,336 ERROR __main__ callyzer sync failed: timed out
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_main.py", line 43, in main
+    records = callyzer_client.fetch_records(
+        token=TOKEN, base_url=BASE_URL,
+        page_limit=100, from_dt=from_dt, to_dt=to_dt,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_client.py", line 56, in fetch_records
+    resp = http.post(
+        f"{base_url}/call-log/history",
+        json=body,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1144, in post
+    return self.request(
+           ~~~~~~~~~~~~^
+        "POST",
+        ^^^^^^^
+    ...<11 lines>...
+        extensions=extensions,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+2026-05-28 02:00:01,494 INFO __main__ === Callyzer live sync started ===
+2026-05-28 02:00:01,495 INFO __main__ window: 2026-05-28 07:10:01 -> 2026-05-28 07:30:01
+2026-05-28 02:00:01,495 INFO callyzer_client callyzer: fetching 2026-05-28 07:10:01 -> 2026-05-28 07:30:01 (unix: 1779932401 -> 1779933601)
+2026-05-28 02:01:01,609 WARNING callyzer_client callyzer: timeout page=1 attempt=1, retrying in 2s: timed out
+2026-05-28 02:02:05,664 WARNING callyzer_client callyzer: timeout page=1 attempt=2, retrying in 5s: timed out
+2026-05-28 02:03:12,726 WARNING callyzer_client callyzer: timeout page=1 attempt=3, retrying in 10s: timed out
+2026-05-28 02:04:24,789 WARNING callyzer_client callyzer: timeout page=1 attempt=4, retrying in 30s: timed out
+2026-05-28 02:05:56,850 ERROR __main__ callyzer sync failed: timed out
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_main.py", line 43, in main
+    records = callyzer_client.fetch_records(
+        token=TOKEN, base_url=BASE_URL,
+        page_limit=100, from_dt=from_dt, to_dt=to_dt,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_client.py", line 56, in fetch_records
+    resp = http.post(
+        f"{base_url}/call-log/history",
+        json=body,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1144, in post
+    return self.request(
+           ~~~~~~~~~~~~^
+        "POST",
+        ^^^^^^^
+    ...<11 lines>...
+        extensions=extensions,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+2026-05-28 02:15:02,061 INFO __main__ === Callyzer live sync started ===
+2026-05-28 02:15:02,061 INFO __main__ window: 2026-05-28 07:25:02 -> 2026-05-28 07:45:02
+2026-05-28 02:15:02,061 INFO callyzer_client callyzer: fetching 2026-05-28 07:25:02 -> 2026-05-28 07:45:02 (unix: 1779933302 -> 1779934502)
+2026-05-28 02:16:02,188 WARNING callyzer_client callyzer: timeout page=1 attempt=1, retrying in 2s: timed out
+2026-05-28 02:17:06,248 WARNING callyzer_client callyzer: timeout page=1 attempt=2, retrying in 5s: timed out
+2026-05-28 02:18:13,299 WARNING callyzer_client callyzer: timeout page=1 attempt=3, retrying in 10s: timed out
+2026-05-28 02:19:25,354 WARNING callyzer_client callyzer: timeout page=1 attempt=4, retrying in 30s: timed out
+2026-05-28 02:20:57,416 ERROR __main__ callyzer sync failed: timed out
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_main.py", line 43, in main
+    records = callyzer_client.fetch_records(
+        token=TOKEN, base_url=BASE_URL,
+        page_limit=100, from_dt=from_dt, to_dt=to_dt,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_client.py", line 56, in fetch_records
+    resp = http.post(
+        f"{base_url}/call-log/history",
+        json=body,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1144, in post
+    return self.request(
+           ~~~~~~~~~~~~^
+        "POST",
+        ^^^^^^^
+    ...<11 lines>...
+        extensions=extensions,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+2026-05-28 02:30:01,570 INFO __main__ === Callyzer live sync started ===
+2026-05-28 02:30:01,570 INFO __main__ window: 2026-05-28 07:40:01 -> 2026-05-28 08:00:01
+2026-05-28 02:30:01,570 INFO callyzer_client callyzer: fetching 2026-05-28 07:40:01 -> 2026-05-28 08:00:01 (unix: 1779934201 -> 1779935401)
+2026-05-28 02:31:01,692 WARNING callyzer_client callyzer: timeout page=1 attempt=1, retrying in 2s: timed out
+2026-05-28 02:32:05,747 WARNING callyzer_client callyzer: timeout page=1 attempt=2, retrying in 5s: timed out
+2026-05-28 02:33:12,791 WARNING callyzer_client callyzer: timeout page=1 attempt=3, retrying in 10s: timed out
+2026-05-28 02:34:24,841 WARNING callyzer_client callyzer: timeout page=1 attempt=4, retrying in 30s: timed out
+2026-05-28 02:35:56,890 ERROR __main__ callyzer sync failed: timed out
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_main.py", line 43, in main
+    records = callyzer_client.fetch_records(
+        token=TOKEN, base_url=BASE_URL,
+        page_limit=100, from_dt=from_dt, to_dt=to_dt,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/callyzer_client.py", line 56, in fetch_records
+    resp = http.post(
+        f"{base_url}/call-log/history",
+        json=body,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1144, in post
+    return self.request(
+           ~~~~~~~~~~~~^
+        "POST",
+        ^^^^^^^
+    ...<11 lines>...
+        extensions=extensions,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/var/www/Utkarsh/CallMatrix/ingestion/venv/lib/python3.13/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+2026-05-28 02:45:02,078 INFO __main__ === Callyzer live sync started ===
+2026-05-28 02:45:02,078 INFO __main__ window: 2026-05-28 07:55:02 -> 2026-05-28 08:15:02
+2026-05-28 02:45:02,078 INFO callyzer_client callyzer: fetching 2026-05-28 07:55:02 -> 2026-05-28 08:15:02 (unix: 1779935102 -> 1779936302)
+2026-05-28 02:45:02,606 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 02:45:02,606 INFO callyzer_client callyzer: page=1 fetched=1 total=1/1
+2026-05-28 02:45:02,607 INFO __main__ transforming 1 records
+2026-05-28 02:45:02,611 INFO __main__ upserting to database
+2026-05-28 02:45:02,687 INFO callyzer_db callyzer: upserted 1 records
+2026-05-28 02:45:02,687 INFO __main__ === done ===
+2026-05-28 03:00:01,916 INFO __main__ === Callyzer live sync started ===
+2026-05-28 03:00:01,916 INFO __main__ window: 2026-05-28 08:10:01 -> 2026-05-28 08:30:01
+2026-05-28 03:00:01,916 INFO callyzer_client callyzer: fetching 2026-05-28 08:10:01 -> 2026-05-28 08:30:01 (unix: 1779936001 -> 1779937201)
+2026-05-28 03:00:02,280 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 03:00:02,280 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-28 03:00:02,281 INFO __main__ no records in window, exiting
+2026-05-28 03:15:01,652 INFO __main__ === Callyzer live sync started ===
+2026-05-28 03:15:01,652 INFO __main__ window: 2026-05-28 08:25:01 -> 2026-05-28 08:45:01
+2026-05-28 03:15:01,652 INFO callyzer_client callyzer: fetching 2026-05-28 08:25:01 -> 2026-05-28 08:45:01 (unix: 1779936901 -> 1779938101)
+2026-05-28 03:15:02,032 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 03:15:02,032 INFO callyzer_client callyzer: page=1 fetched=0 total=0/0
+2026-05-28 03:15:02,039 INFO __main__ no records in window, exiting
+2026-05-28 03:30:01,319 INFO __main__ === Callyzer live sync started ===
+2026-05-28 03:30:01,319 INFO __main__ window: 2026-05-28 08:40:01 -> 2026-05-28 09:00:01
+2026-05-28 03:30:01,319 INFO callyzer_client callyzer: fetching 2026-05-28 08:40:01 -> 2026-05-28 09:00:01 (unix: 1779937801 -> 1779939001)
+2026-05-28 03:30:01,618 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 03:30:01,619 INFO callyzer_client callyzer: page=1 fetched=4 total=4/4
+2026-05-28 03:30:01,619 INFO __main__ transforming 4 records
+2026-05-28 03:30:01,627 INFO __main__ upserting to database
+2026-05-28 03:30:01,725 INFO callyzer_db callyzer: upserted 4 records
+2026-05-28 03:30:01,726 INFO __main__ === done ===
+2026-05-28 03:45:02,099 INFO __main__ === Callyzer live sync started ===
+2026-05-28 03:45:02,099 INFO __main__ window: 2026-05-28 08:55:02 -> 2026-05-28 09:15:02
+2026-05-28 03:45:02,099 INFO callyzer_client callyzer: fetching 2026-05-28 08:55:02 -> 2026-05-28 09:15:02 (unix: 1779938702 -> 1779939902)
+2026-05-28 03:45:02,578 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 03:45:02,578 INFO callyzer_client callyzer: page=1 fetched=2 total=2/2
+2026-05-28 03:45:02,579 INFO __main__ transforming 2 records
+2026-05-28 03:45:02,582 INFO __main__ upserting to database
+2026-05-28 03:45:02,627 INFO callyzer_db callyzer: upserted 2 records
+2026-05-28 03:45:02,627 INFO __main__ === done ===
+2026-05-28 04:00:02,263 INFO __main__ === Callyzer live sync started ===
+2026-05-28 04:00:02,263 INFO __main__ window: 2026-05-28 09:10:02 -> 2026-05-28 09:30:02
+2026-05-28 04:00:02,263 INFO callyzer_client callyzer: fetching 2026-05-28 09:10:02 -> 2026-05-28 09:30:02 (unix: 1779939602 -> 1779940802)
+2026-05-28 04:00:02,594 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 04:00:02,594 INFO callyzer_client callyzer: page=1 fetched=2 total=2/2
+2026-05-28 04:00:02,594 INFO __main__ transforming 2 records
+2026-05-28 04:00:02,596 INFO __main__ upserting to database
+2026-05-28 04:00:02,644 INFO callyzer_db callyzer: upserted 2 records
+2026-05-28 04:00:02,645 INFO __main__ === done ===
+2026-05-28 04:15:01,210 INFO __main__ === Callyzer live sync started ===
+2026-05-28 04:15:01,210 INFO __main__ window: 2026-05-28 09:25:01 -> 2026-05-28 09:45:01
+2026-05-28 04:15:01,210 INFO callyzer_client callyzer: fetching 2026-05-28 09:25:01 -> 2026-05-28 09:45:01 (unix: 1779940501 -> 1779941701)
+2026-05-28 04:15:01,468 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 04:15:01,468 INFO callyzer_client callyzer: page=1 fetched=1 total=1/1
+2026-05-28 04:15:01,469 INFO __main__ transforming 1 records
+2026-05-28 04:15:01,471 INFO __main__ upserting to database
+2026-05-28 04:15:01,491 INFO callyzer_db callyzer: upserted 1 records
+2026-05-28 04:15:01,491 INFO __main__ === done ===
+2026-05-28 04:30:02,197 INFO __main__ === Callyzer live sync started ===
+2026-05-28 04:30:02,197 INFO __main__ window: 2026-05-28 09:40:02 -> 2026-05-28 10:00:02
+2026-05-28 04:30:02,198 INFO callyzer_client callyzer: fetching 2026-05-28 09:40:02 -> 2026-05-28 10:00:02 (unix: 1779941402 -> 1779942602)
+2026-05-28 04:30:02,573 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 04:30:02,574 INFO callyzer_client callyzer: page=1 fetched=22 total=22/22
+2026-05-28 04:30:02,574 INFO __main__ transforming 22 records
+2026-05-28 04:30:02,582 INFO __main__ upserting to database
+2026-05-28 04:30:02,712 INFO callyzer_db callyzer: upserted 22 records
+2026-05-28 04:30:02,712 INFO __main__ === done ===
+2026-05-28 04:45:01,800 INFO __main__ === Callyzer live sync started ===
+2026-05-28 04:45:01,800 INFO __main__ window: 2026-05-28 09:55:01 -> 2026-05-28 10:15:01
+2026-05-28 04:45:01,800 INFO callyzer_client callyzer: fetching 2026-05-28 09:55:01 -> 2026-05-28 10:15:01 (unix: 1779942301 -> 1779943501)
+2026-05-28 04:45:02,184 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 04:45:02,185 INFO callyzer_client callyzer: page=1 fetched=50 total=50/50
+2026-05-28 04:45:02,185 INFO __main__ transforming 50 records
+2026-05-28 04:45:02,188 INFO __main__ upserting to database
+2026-05-28 04:45:02,246 INFO callyzer_db callyzer: upserted 50 records
+2026-05-28 04:45:02,246 INFO __main__ === done ===
+2026-05-28 05:00:01,629 INFO __main__ === Callyzer live sync started ===
+2026-05-28 05:00:01,629 INFO __main__ window: 2026-05-28 10:10:01 -> 2026-05-28 10:30:01
+2026-05-28 05:00:01,629 INFO callyzer_client callyzer: fetching 2026-05-28 10:10:01 -> 2026-05-28 10:30:01 (unix: 1779943201 -> 1779944401)
+2026-05-28 05:00:02,134 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 05:00:02,136 INFO callyzer_client callyzer: page=1 fetched=81 total=81/81
+2026-05-28 05:00:02,136 INFO __main__ transforming 81 records
+2026-05-28 05:00:02,142 INFO __main__ upserting to database
+2026-05-28 05:00:02,270 INFO callyzer_db callyzer: upserted 81 records
+2026-05-28 05:00:02,271 INFO __main__ === done ===
+2026-05-28 05:15:01,654 INFO __main__ === Callyzer live sync started ===
+2026-05-28 05:15:01,654 INFO __main__ window: 2026-05-28 10:25:01 -> 2026-05-28 10:45:01
+2026-05-28 05:15:01,654 INFO callyzer_client callyzer: fetching 2026-05-28 10:25:01 -> 2026-05-28 10:45:01 (unix: 1779944101 -> 1779945301)
+2026-05-28 05:15:02,009 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 05:15:02,013 INFO callyzer_client callyzer: page=1 fetched=100 total=100/106
+2026-05-28 05:15:04,238 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 05:15:04,238 INFO callyzer_client callyzer: page=2 fetched=6 total=106/106
+2026-05-28 05:15:04,239 INFO __main__ transforming 106 records
+2026-05-28 05:15:04,250 INFO __main__ upserting to database
+2026-05-28 05:15:04,351 INFO callyzer_db callyzer: upserted 106 records
+2026-05-28 05:15:04,352 INFO __main__ === done ===
+2026-05-28 05:30:01,408 INFO __main__ === Callyzer live sync started ===
+2026-05-28 05:30:01,408 INFO __main__ window: 2026-05-28 10:40:01 -> 2026-05-28 11:00:01
+2026-05-28 05:30:01,408 INFO callyzer_client callyzer: fetching 2026-05-28 10:40:01 -> 2026-05-28 11:00:01 (unix: 1779945001 -> 1779946201)
+2026-05-28 05:30:01,757 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 05:30:01,759 INFO callyzer_client callyzer: page=1 fetched=100 total=100/101
+2026-05-28 05:30:04,124 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 05:30:04,125 INFO callyzer_client callyzer: page=2 fetched=2 total=102/102
+2026-05-28 05:30:04,125 INFO __main__ transforming 102 records
+2026-05-28 05:30:04,131 INFO __main__ upserting to database
+2026-05-28 05:30:04,263 INFO callyzer_db callyzer: upserted 102 records
+2026-05-28 05:30:04,264 INFO __main__ === done ===
+2026-05-28 05:45:01,369 INFO __main__ === Callyzer live sync started ===
+2026-05-28 05:45:01,369 INFO __main__ window: 2026-05-28 10:55:01 -> 2026-05-28 11:15:01
+2026-05-28 05:45:01,370 INFO callyzer_client callyzer: fetching 2026-05-28 10:55:01 -> 2026-05-28 11:15:01 (unix: 1779945901 -> 1779947101)
+2026-05-28 05:45:01,759 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 05:45:01,760 INFO callyzer_client callyzer: page=1 fetched=79 total=79/79
+2026-05-28 05:45:01,761 INFO __main__ transforming 79 records
+2026-05-28 05:45:01,768 INFO __main__ upserting to database
+2026-05-28 05:45:01,842 INFO callyzer_db callyzer: upserted 79 records
+2026-05-28 05:45:01,843 INFO __main__ === done ===
+2026-05-28 06:00:01,876 INFO __main__ === Callyzer live sync started ===
+2026-05-28 06:00:01,876 INFO __main__ window: 2026-05-28 11:10:01 -> 2026-05-28 11:30:01
+2026-05-28 06:00:01,876 INFO callyzer_client callyzer: fetching 2026-05-28 11:10:01 -> 2026-05-28 11:30:01 (unix: 1779946801 -> 1779948001)
+2026-05-28 06:00:02,301 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-05-28 06:00:02,303 INFO callyzer_client callyzer: page=1 fetched=77 total=77/77
+2026-05-28 06:00:02,303 INFO __main__ transforming 77 records
+2026-05-28 06:00:02,307 INFO __main__ upserting to database
+2026-05-28 06:00:02,411 INFO callyzer_db callyzer: upserted 77 records
+2026-05-28 06:00:02,411 INFO __main__ === done ===
