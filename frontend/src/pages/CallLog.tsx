@@ -35,7 +35,6 @@ export default function CallLog() {
   const [callType, setCallType] = useState<string>("all");
   const [showFilters, setShowFilters] = useState(false);
   const [hasRecording, setHasRecording] = useState<string>("");
-  const [hasRecording, setHasRecording] = useState<string>("");
   const [minDuration, setMinDuration] = useState("");
   const [maxDuration, setMaxDuration] = useState("");
   const [minTalkTime, setMinTalkTime] = useState("");

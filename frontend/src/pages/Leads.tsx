@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, Download } from "lucide-react";
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
@@ -19,6 +19,60 @@ const SOURCE_OPTS: { value: Source; label: string }[] = [
 export default function Leads() {
   const { data: perms } = usePermissions();
   const canViewPhone = perms?.leads?.view_phone ?? true;
+  const canExport = perms?.leads?.export ?? true;
+
+  const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState(0);
+
+  async function exportCSV() {
+    const token = localStorage.getItem("cm_token");
+    const API = import.meta.env.VITE_API_URL ?? "http://72.61.251.36:8001";
+    const baseParams: any = { ...dates, limit: "200", source };
+    if (search) baseParams.search = search;
+    if (teamId) baseParams.team_id = String(teamId);
+
+    setExporting(true);
+    setExportProgress(0);
+
+    try {
+      const firstRes = await fetch(`${API}/leads?${new URLSearchParams({ ...baseParams, page: "1" })}`, { headers: { Authorization: `Bearer ${token}` } });
+      const firstData = await firstRes.json();
+      const total = firstData?.total ?? 0;
+      if (!total) { alert("No data to export"); return; }
+
+      const totalPages = Math.ceil(total / 200);
+      let results: any[] = firstData?.results ?? [];
+      setExportProgress(Math.round(1 / totalPages * 100));
+
+      for (let p = 2; p <= totalPages; p++) {
+        const res = await fetch(`${API}/leads?${new URLSearchParams({ ...baseParams, page: String(p) })}`, { headers: { Authorization: `Bearer ${token}` } });
+        const d = await res.json();
+        results = results.concat(d?.results ?? []);
+        setExportProgress(Math.round(p / totalPages * 100));
+      }
+
+      const headers = ["Date Range", "Client Number", "Calls", "Connected", "Talk Time (min)", "Avg Duration (sec)", "Reps", "First Call", "Last Call"];
+      const rows = results.map((l: any) => [
+        `${dates.from_date} to ${dates.to_date}`,
+        canViewPhone ? `="${l.client_number ?? ""}"` : maskPhone(l.client_number),
+        l.calls, l.connected,
+        Math.round((l.talk_time ?? 0) / 60),
+        l.avg_duration ?? 0, l.reps,
+        l.first_contact ? new Date(l.first_contact).toLocaleDateString("en-IN") : "",
+        l.last_contact ? new Date(l.last_contact).toLocaleDateString("en-IN") : "",
+      ]);
+      const csv = [headers, ...rows].map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `leads_${dates.from_date}_to_${dates.to_date}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } finally {
+      setExporting(false);
+      setExportProgress(0);
+    }
+  }
   const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -95,6 +149,14 @@ export default function Leads() {
               style={{ ...selSt, paddingLeft: 34, width: "100%", boxSizing: "border-box" }} />
           </div>
           <span style={{ fontSize: 12.5, color: "var(--faint)", whiteSpace: "nowrap" }}>{formatNumber(data?.total ?? 0)} leads</span>
+          {canExport && (
+            <button onClick={exportCSV} disabled={exporting}
+              style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8,
+                border: "1px solid var(--border)", background: exporting ? "var(--subtle)" : "var(--card)", color: "var(--muted)",
+                fontSize: 12, fontWeight: 600, cursor: exporting ? "not-allowed" : "pointer" }}>
+              <Download size={13} /> {exporting ? `Exporting ${exportProgress}%...` : "Export CSV"}
+            </button>
+          )}
         </div>
 
         {isLoading ? <Spinner /> : (
