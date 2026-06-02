@@ -17,6 +17,7 @@ async def missed_calls_summary(
     team_id: Optional[int] = Query(default=None),
     status_filter: Optional[str] = Query(default=None),
     team_leader: Optional[str] = Query(default=None),
+    team_leader: Optional[str] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
@@ -39,6 +40,12 @@ async def missed_calls_summary(
         agent_filter = f"AND missed_agent_name IN ({safe})"
     else:
         agent_filter = ""
+    
+    # Team leader filter
+    if team_leader:
+        tl_safe = team_leader.replace(chr(39), chr(39)*2)
+        tl_filter = f"AND missed_agent_name IN (SELECT u.name FROM users u JOIN users tl ON u.reporting_to = tl.id WHERE tl.name = '{tl_safe}')"
+        agent_filter = agent_filter + " " + tl_filter
     
     # Team leader filter
     if team_leader:
