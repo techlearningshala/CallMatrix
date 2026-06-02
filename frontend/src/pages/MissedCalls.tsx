@@ -34,11 +34,11 @@ function formatDT(dt: string | null) {
 
 function StatusBadge({ status }: { status: string }) {
   const cfg = {
-    connected: { bg: "#F0FDF4", color: "#10B981", label: "✅ Connected" },
-    attempted: { bg: "#FFFBEB", color: "#F59E0B", label: "🔄 Attempted" },
-    pending:   { bg: "#FEF2F2", color: "#EF4444", label: "⏳ Pending" },
-  }[status] ?? { bg: "#F8FAFC", color: "#94A3B8", label: status };
-  return <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 10, background: cfg.bg, color: cfg.color }}>{cfg.label}</span>;
+    connected: { color: "var(--green)",  label: "✅ Connected" },
+    attempted: { color: "var(--amber)",  label: "🔄 Attempted" },
+    pending:   { color: "var(--red)",    label: "⏳ Pending" },
+  }[status] ?? { color: "var(--muted)", label: status };
+  return <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 10, background: "var(--subtle)", color: cfg.color, border: "1px solid currentColor" }}>{cfg.label}</span>;
 }
 
 function LogsModal({ clientNumber, fromDate, toDate, source, onClose, canViewPhone }: any) {
@@ -115,7 +115,7 @@ export default function MissedCalls() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["missed-calls", dates, source, statusFilter, teamLeader],
-    queryFn: () => fetch(`${API}/missed-calls?from_date=${dates.from_date}&to_date=${dates.to_date}&source=${source}${statusFilter ? `&status_filter=${statusFilter}` : ""}`, { headers: authHeaders() }).then(r => r.json()),
+    queryFn: () => fetch(`${API}/missed-calls?from_date=${dates.from_date}&to_date=${dates.to_date}&source=${source}${statusFilter ? `&status_filter=${statusFilter}` : ""}${teamLeader ? `&team_leader=${encodeURIComponent(teamLeader)}` : ""}`, { headers: authHeaders() }).then(r => r.json()),
     staleTime: 60000,
   });
 
@@ -162,17 +162,16 @@ export default function MissedCalls() {
       {summary && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 14, marginBottom: 20 }}>
           {[
-            { label: "Total Missed", value: summary.total_missed, color: "#EF4444", bg: "#FEF2F2", icon: "📵" },
-            { label: "Connected", value: summary.connected, color: "#10B981", bg: "#F0FDF4", icon: "✅" },
-            { label: "Attempted", value: summary.attempted, color: "#F59E0B", bg: "#FFFBEB", icon: "🔄" },
-            { label: "Pending", value: summary.pending, color: "#EF4444", bg: "#FEF2F2", icon: "⏳" },
-            { label: "Callback Rate", value: `${summary.callback_rate}%`, color: "#8B5CF6", bg: "#F5F3FF", icon: "📊" },
-            { label: "Avg Wait Time", value: formatSeconds(summary.avg_callback_seconds), color: "#3B82F6", bg: "#EFF6FF", icon: "⏱" },
+            { label: "Total Missed", value: summary.total_missed, cls: "accent-card-pink", icon: "📵" },
+            { label: "Connected", value: summary.connected, cls: "accent-card-green", icon: "✅" },
+            { label: "Attempted", value: summary.attempted, cls: "accent-card-amber", icon: "🔄" },
+            { label: "Pending", value: summary.pending, cls: "accent-card-teal", icon: "⏳" },
+            { label: "Callback Rate", value: `${summary.callback_rate}%`, cls: "accent-card-purple", icon: "📊" },
+            { label: "Avg Wait Time", value: formatSeconds(summary.avg_callback_seconds), cls: "accent-card-blue", icon: "⏱" },
           ].map(c => (
-            <div key={c.label} style={{ background: c.bg, borderRadius: 12, padding: "14px 16px", border: `1px solid ${c.color}20` }}>
-              <div style={{ fontSize: 20, marginBottom: 6 }}>{c.icon}</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: c.color }}>{c.value}</div>
-              <div style={{ fontSize: 11, color: "var(--faint)", textTransform: "uppercase", fontWeight: 600, marginTop: 2 }}>{c.label}</div>
+            <div key={c.label} className={`accent-card ${c.cls} cm-lift`}>
+              <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(255,255,255,0.65)", margin: "0 0 12px" }}>{c.icon} {c.label}</p>
+              <p style={{ fontSize: 30, fontWeight: 800, color: "white", letterSpacing: "-0.7px", margin: 0 }}>{c.value}</p>
             </div>
           ))}
         </div>
@@ -214,14 +213,14 @@ export default function MissedCalls() {
       </div>
 
       {/* Table */}
-      <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
+      <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--r-lg)", overflow: "hidden", boxShadow: "var(--shadow-sm)" }}>
         {isLoading ? <Spinner /> : (
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr style={{ background: "var(--subtle)", borderBottom: "1px solid var(--border)" }}>
                   {["Client Number", "Missed At", "Missed By", "Source", "Status", "Callbacks", "First Callback", "Wait Time", "Connected By", "Logs"].map(h => (
-                    <th key={h} style={{ padding: "10px 14px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--faint)", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
+                    <th key={h} style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -236,7 +235,7 @@ export default function MissedCalls() {
                     <td style={{ padding: "10px 14px", fontSize: 12, color: "var(--muted)", whiteSpace: "nowrap" }}>{formatDT(r.missed_at_ist)}</td>
                     <td style={{ padding: "10px 14px", fontWeight: 600 }}>{r.missed_agent_name ?? "—"}</td>
                     <td style={{ padding: "10px 14px" }}>
-                      <span style={{ fontSize: 10, fontWeight: 600, padding: "2px 6px", borderRadius: 6, background: r.source === "smartflo" ? "#EFF6FF" : "#F5F3FF", color: r.source === "smartflo" ? "#3B82F6" : "#8B5CF6" }}>{r.source}</span>
+                      <span style={{ fontSize: 10, fontWeight: 600, padding: "2px 6px", borderRadius: 6, background: "var(--subtle)", color: "var(--muted)", border: "1px solid var(--border)" }}>{r.source}</span>
                     </td>
                     <td style={{ padding: "10px 14px" }}><StatusBadge status={r.callback_result} /></td>
                     <td style={{ padding: "10px 14px", textAlign: "center" }}>{r.callback_attempts ?? 0}</td>

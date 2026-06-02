@@ -17,7 +17,6 @@ async def missed_calls_summary(
     team_id: Optional[int] = Query(default=None),
     status_filter: Optional[str] = Query(default=None),
     team_leader: Optional[str] = Query(default=None),
-    team_leader: Optional[str] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):

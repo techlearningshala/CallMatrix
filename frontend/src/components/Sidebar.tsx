@@ -5,15 +5,15 @@ import { usePermissions } from "../api/hooks";
 import { useTheme } from "../lib/useTheme";
 
 const ALL_LINKS = [
-  { to: "/",          icon: LayoutDashboard, label: "Dashboard",  permKey: "dashboard" },
-  { to: "/employees", icon: Users,           label: "Employees",  permKey: "employees" },
-  { to: "/calls",     icon: PhoneCall,       label: "Call Log",   permKey: "calls"     },
-  { to: "/leads",     icon: BookUser,        label: "Leads",      permKey: "leads"     },
-  { to: "/teams",     icon: UsersRound,      label: "Teams",      permKey: "teams"     },
-  { to: "/settings",  icon: Settings,        label: "Settings",   permKey: "settings"  },
-  { to: "/live",      icon: Radio,           label: "Live",       permKey: null        },
-  { to: "/missed-calls", icon: PhoneMissed,   label: "Missed Calls", permKey: "calls"   },
-  { to: "/reports",   icon: Mail,            label: "Reports",    permKey: "reports"   },
+  { to: "/",            icon: LayoutDashboard, label: "Dashboard",    permKey: "dashboard"    },
+  { to: "/employees",   icon: Users,           label: "Employees",    permKey: "employees"    },
+  { to: "/missed-calls",icon: PhoneMissed,     label: "Missed Calls", permKey: "missed_calls" },
+  { to: "/calls",       icon: PhoneCall,       label: "Call Log",     permKey: "calls"        },
+  { to: "/leads",       icon: BookUser,        label: "Leads",        permKey: "leads"        },
+  { to: "/teams",       icon: UsersRound,      label: "Teams",        permKey: "teams"        },
+  { to: "/reports",     icon: Mail,            label: "Reports",      permKey: "reports"      },
+  { to: "/settings",    icon: Settings,        label: "Settings",     permKey: "settings"     },
+  { to: "/live",        icon: Radio,           label: "Live",         permKey: null           },
 ];
 
 export default function Sidebar({ onClose }: { onClose?: () => void }) {
