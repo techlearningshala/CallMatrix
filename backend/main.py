@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import auth
 import config
 import db
-from routers import calls, dashboard, employees, leads, settings, teams, users, login, reports, password_reset
+from routers import calls, dashboard, employees, leads, settings, teams, users, login, reports, password_reset, missed_calls
 from report_runner import check_and_run_due_reports
 import asyncio
 
@@ -47,6 +47,7 @@ app.include_router(users.router, prefix="/users", tags=["Users"])
 app.include_router(login.router, tags=["Auth"])
 app.include_router(reports.router, prefix="/reports", tags=["Reports"])
 app.include_router(password_reset.router, prefix="/auth", tags=["Auth"])
+app.include_router(missed_calls.router, prefix="/missed-calls", tags=["Missed Calls"])
 
 
 @app.on_event("startup")

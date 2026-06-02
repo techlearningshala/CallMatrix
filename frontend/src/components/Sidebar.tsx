@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Users, PhoneCall, BookUser, UsersRound, Settings, LogOut, X, Sun, Moon, Radio, Mail } from "lucide-react";
+import { LayoutDashboard, Users, PhoneCall, BookUser, UsersRound, Settings, LogOut, X, Sun, Moon, Radio, Mail, PhoneMissed } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { usePermissions } from "../api/hooks";
 import { useTheme } from "../lib/useTheme";
@@ -12,6 +12,7 @@ const ALL_LINKS = [
   { to: "/teams",     icon: UsersRound,      label: "Teams",      permKey: "teams"     },
   { to: "/settings",  icon: Settings,        label: "Settings",   permKey: "settings"  },
   { to: "/live",      icon: Radio,           label: "Live",       permKey: null        },
+  { to: "/missed-calls", icon: PhoneMissed,   label: "Missed Calls", permKey: "calls"   },
   { to: "/reports",   icon: Mail,            label: "Reports",    permKey: "reports"   },
 ];
 

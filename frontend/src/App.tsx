@@ -11,6 +11,7 @@ import Settings from "./pages/Settings";
 import Live from "./pages/Live";
 import Reports from "./pages/Reports";
 import ResetPassword from "./pages/ResetPassword";
+import MissedCalls from "./pages/MissedCalls";
 import NotFound from "./pages/NotFound";
 import Spinner from "./components/Spinner";
 
@@ -30,6 +31,7 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/missed-calls" element={<Guard><MissedCalls /></Guard>} />
       <Route path="/" element={<Guard><Dashboard /></Guard>} />
       <Route path="/employees" element={<Guard><Employees /></Guard>} />
       <Route path="/calls" element={<Guard><CallLog /></Guard>} />
