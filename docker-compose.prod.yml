@@ -30,6 +30,8 @@ services:
       SMTP_USER: salesintelligence.learningshala@gmail.com
       SMTP_PASSWORD: eksd frqg fpqf clja
       SMTP_FROM_NAME: SalesIntelligence Reports
+      SUPERLEAP_API_KEY: MZJJNTYXN2ETZTIWMS0ZYZE2LWFMNTQTM2E5YTDHZTU5ZGIW
+      SUPERLEAP_API_URL: https://app.superleap.com/api/v1/org/objects/lead/filter
     depends_on:
       db:
         condition: service_healthy

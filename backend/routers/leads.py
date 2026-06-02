@@ -50,20 +50,25 @@ async def lead_engagement(
     rows = await pool.fetch(
         f"""
         SELECT
-            client_number,
+            l.client_number,
             COUNT(*)                                            AS calls,
             COUNT(*) FILTER (WHERE status = 'connected')       AS connected,
             COALESCE(SUM(talk_time), 0)                        AS talk_time,
             ROUND(AVG(call_duration))                          AS avg_duration,
             COUNT(DISTINCT agent_number)                       AS reps,
             MIN((start_time AT TIME ZONE 'Asia/Kolkata')::date) AS first_contact,
-            MAX((start_time AT TIME ZONE 'Asia/Kolkata')::date) AS last_contact
-        FROM {t}
+            MAX((start_time AT TIME ZONE 'Asia/Kolkata')::date) AS last_contact,
+            MAX(c.name)                                         AS crm_name,
+            MAX(c.email)                                        AS crm_email,
+            MAX(c.owner_name)                                   AS crm_owner,
+            MAX(c.created_at_crm)                               AS crm_created_at
+        FROM {t} l
+        LEFT JOIN crm_contacts c ON c.phone_plain = REPLACE(l.client_number, '+', '')
         WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
           AND {bl}
-          AND ($3::text IS NULL OR client_number ILIKE '%' || $3 || '%')
+          AND ($3::text IS NULL OR l.client_number ILIKE '%' || $3 || '%')
           {team_filter}
-        GROUP BY client_number
+        GROUP BY l.client_number
         ORDER BY {order_col} {order_dir}
         LIMIT $4 OFFSET $5
         """,

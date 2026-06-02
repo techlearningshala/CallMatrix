@@ -51,7 +51,7 @@ export default function Leads() {
         setExportProgress(Math.round(p / totalPages * 100));
       }
 
-      const headers = ["Date Range", "Client Number", "Calls", "Connected", "Talk Time (min)", "Avg Duration (sec)", "Reps", "First Call", "Last Call"];
+      const headers = ["Date Range", "Client Number", "Name", "Email", "Owner", "CRM Created", "Calls", "Connected", "Talk Time (min)", "Avg Duration (sec)", "Reps", "First Call", "Last Call"];
       const rows = results.map((l: any) => [
         `${dates.from_date} to ${dates.to_date}`,
         canViewPhone ? `="${l.client_number ?? ""}"` : maskPhone(l.client_number),
@@ -164,7 +164,7 @@ export default function Leads() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--subtle)" }}>
-                  {["Client Number", "Calls", "Connected", "Talk Time", "Avg Dur", "Reps", "First Call", "Last Call"].map(h => (
+                  {["Client Number", "Name", "Email", "Owner", "CRM Created", "Calls", "Connected", "Talk Time", "Avg Dur", "Reps", "First Call", "Last Call"].map(h => (
                     <th key={h} style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
@@ -177,6 +177,10 @@ export default function Leads() {
                       onMouseEnter={e => (e.currentTarget.style.background = "var(--card-hover)")}
                       onMouseLeave={e => (e.currentTarget.style.background = "")}>
                       <td style={{ padding: "11px 16px", fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: "var(--ink-mid)", fontWeight: 500 }}>{phone}</td>
+                      <td style={{ padding: "11px 16px", fontSize: 13, fontWeight: 600, color: "var(--ink)" }}>{(l as any).crm_name ?? "—"}</td>
+                      <td style={{ padding: "11px 16px", fontSize: 12, color: "var(--muted)" }}>{(l as any).crm_email ?? "—"}</td>
+                      <td style={{ padding: "11px 16px", fontSize: 12, color: "var(--muted)" }}>{(l as any).crm_owner ?? "—"}</td>
+                      <td style={{ padding: "11px 16px", fontSize: 12, color: "var(--faint)" }}>{(l as any).crm_created_at ? new Date((l as any).crm_created_at).toLocaleDateString("en-IN") : "—"}</td>
                       <td style={{ padding: "11px 16px", fontWeight: 700, color: "var(--ink)" }}>{l.calls}</td>
                       <td style={{ padding: "11px 16px", color: "var(--green)", fontWeight: 700 }}>{l.connected}</td>
                       <td style={{ padding: "11px 16px", color: "var(--muted)" }}>{formatDuration(l.talk_time)}</td>
@@ -188,7 +192,7 @@ export default function Leads() {
                   );
                 })}
                 {!data?.results?.length && (
-                  <tr><td colSpan={8} style={{ padding: 52, textAlign: "center", color: "var(--faint)" }}>No leads found</td></tr>
+                  <tr><td colSpan={12} style={{ padding: 52, textAlign: "center", color: "var(--faint)" }}>No leads found</td></tr>
                 )}
               </tbody>
             </table>
