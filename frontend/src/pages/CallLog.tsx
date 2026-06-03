@@ -146,16 +146,6 @@ export default function CallLog() {
               }}>{r.l}</button>
             ))}
           </div>
-          <div style={{ display: "flex", gap: 6 }}>
-            {[{ v: "yes", l: "🎙 Has Recording" }, { v: "no", l: "No Recording" }].map(r => (
-              <button key={r.v} onClick={() => { setHasRecording(hasRecording === r.v ? "" : r.v); setPage(1); }} style={{
-                padding: "6px 14px", borderRadius: 20, fontSize: 12.5, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
-                border: `1.5px solid ${hasRecording === r.v ? "var(--ink)" : "var(--border)"}`,
-                background: hasRecording === r.v ? "var(--ink)" : "transparent",
-                color: hasRecording === r.v ? "var(--canvas)" : "var(--muted)",
-              }}>{r.l}</button>
-            ))}
-          </div>
           <select value={direction} onChange={e => { setDirection(e.target.value); setPage(1); }} style={selSt}>
             <option value="">All Directions</option>
             <option value="outbound">Outbound</option>
