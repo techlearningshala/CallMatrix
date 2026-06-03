@@ -35,6 +35,7 @@ async def lead_engagement(
     limit: int = Query(default=50, le=200),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     team_id: Optional[int] = Query(default=None),
+    team_leader: Optional[str] = Query(default=None),
     min_calls: Optional[int] = Query(default=None),
     max_calls: Optional[int] = Query(default=None),
     first_contact_after: Optional[str] = Query(default=None),
@@ -76,13 +77,16 @@ async def lead_engagement(
 
     # CRM date filter
     crm_date_filter = ""
-    if crm_created_after: crm_date_filter += f" AND c.created_at_crm >= '{crm_created_after}'"
-    if crm_created_before: crm_date_filter += f" AND c.created_at_crm <= '{crm_created_before}'"
+    if crm_created_after or crm_created_before:
+        if crm_created_after: crm_date_filter += f" AND c.created_at_crm >= '{crm_created_after}'"
+        if crm_created_before: crm_date_filter += f" AND c.created_at_crm <= '{crm_created_before}'"
+        # Force matched when filtering by CRM date
+        if not crm_filter: crm_filter = "AND c.phone_plain IS NOT NULL"
 
     rows = await pool.fetch(
         f"""
         SELECT
-            l.client_number,
+            REPLACE(l.client_number, '+', '') AS client_number,
             COUNT(*)                                            AS calls,
             COUNT(*) FILTER (WHERE status = 'connected')       AS connected,
             COALESCE(SUM(talk_time), 0)                        AS talk_time,
@@ -98,11 +102,11 @@ async def lead_engagement(
         LEFT JOIN crm_contacts c ON c.phone_plain = REPLACE(l.client_number, '+', '')
         WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
           AND {bl}
-          AND ($3::text IS NULL OR l.client_number ILIKE '%' || $3 || '%')
+          AND ($3::text IS NULL OR REPLACE(l.client_number, '+', '') ILIKE '%' || $3 || '%')
           {team_filter}
           {crm_filter}
           {crm_date_filter}
-        GROUP BY l.client_number
+        GROUP BY REPLACE(l.client_number, '+', '')
         {having_clause}
         ORDER BY {order_col} {order_dir}
         LIMIT $4 OFFSET $5
@@ -113,13 +117,16 @@ async def lead_engagement(
     total = await pool.fetchval(
         f"""
         SELECT COUNT(*) FROM (
-            SELECT l.client_number
+            SELECT REPLACE(l.client_number, '+', '')
             FROM {t} l
+            LEFT JOIN crm_contacts c ON c.phone_plain = REPLACE(l.client_number, '+', '')
             WHERE (l.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
               AND {bl}
-              AND ($3::text IS NULL OR l.client_number ILIKE '%' || $3 || '%')
+              AND ($3::text IS NULL OR REPLACE(l.client_number, '+', '') ILIKE '%' || $3 || '%')
               {team_filter}
-            GROUP BY l.client_number
+              {crm_filter}
+              {crm_date_filter}
+            GROUP BY REPLACE(l.client_number, '+', '')
             {having_clause}
         ) sub
         """,
@@ -129,22 +136,26 @@ async def lead_engagement(
     summary = await pool.fetchrow(
         f"""
         SELECT
-            COUNT(DISTINCT client_number)                           AS total_leads,
+            COUNT(DISTINCT sub.client_number)                       AS total_leads,
             ROUND(AVG(talk_time))                                   AS avg_talk_time,
             ROUND(AVG(call_count), 1)                               AS avg_calls_per_lead,
             COUNT(*) FILTER (WHERE rep_count > 1)                   AS multi_rep_leads
         FROM (
             SELECT
-                client_number,
-                SUM(talk_time)               AS talk_time,
+                REPLACE(l.client_number, '+', '') AS client_number,
+                SUM(l.talk_time)               AS talk_time,
                 COUNT(*)                     AS call_count,
-                COUNT(DISTINCT agent_number) AS rep_count
-            FROM {t}
-            WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+                COUNT(DISTINCT l.agent_number) AS rep_count
+            FROM {t} l
+            LEFT JOIN crm_contacts c ON c.phone_plain = REPLACE(l.client_number, '+', '')
+            WHERE (l.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
               AND {bl}
-              AND ($3::text IS NULL OR client_number ILIKE '%' || $3 || '%')
+              AND ($3::text IS NULL OR REPLACE(l.client_number, '+', '') ILIKE '%' || $3 || '%')
               {team_filter}
-            GROUP BY client_number
+              {crm_filter}
+              {crm_date_filter}
+            GROUP BY REPLACE(l.client_number, '+', '')
+            {having_clause}
         ) sub
         """,
         dates.from_date, dates.to_date, search,
@@ -182,7 +193,7 @@ async def lead_engagement_stats(
     rows = await pool.fetch(f"""
         WITH lead_stats AS (
             SELECT
-                l.client_number,
+                REPLACE(l.client_number, '+', '') AS client_number,
                 COUNT(*) AS attempts,
                 COUNT(*) FILTER (WHERE l.status = 'connected') AS connected
             FROM {t} l
@@ -191,7 +202,7 @@ async def lead_engagement_stats(
               AND {bl}
               {team_filter}
               {crm_filter}
-            GROUP BY l.client_number
+            GROUP BY REPLACE(l.client_number, '+', '')
         ),
         bucketed AS (
             SELECT
@@ -223,7 +234,7 @@ async def lead_engagement_stats(
     all_leads = await pool.fetch(f"""
         WITH lead_stats AS (
             SELECT
-                l.client_number,
+                REPLACE(l.client_number, '+', '') AS client_number,
                 COUNT(*) AS attempts,
                 COUNT(*) FILTER (WHERE l.status = 'connected') AS connected
             FROM {t} l
@@ -232,7 +243,7 @@ async def lead_engagement_stats(
               AND {bl}
               {team_filter}
               {crm_filter}
-            GROUP BY l.client_number
+            GROUP BY REPLACE(l.client_number, '+', '')
         )
         SELECT
             COUNT(*) AS total_unique,

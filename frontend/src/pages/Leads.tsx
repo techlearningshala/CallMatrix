@@ -3,7 +3,8 @@ import { ChevronLeft, ChevronRight, Search, Download } from "lucide-react";
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
-import { useLeads, useTeams, usePermissions } from "../api/hooks";
+import { useLeads, useTeams, usePermissions, useTeamLeaders } from "../api/hooks";
+import { useAuth } from "../lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { maskPhone } from "../lib/utils";
 import type { Source } from "../api/hooks";
@@ -95,7 +96,11 @@ export default function Leads() {
   const [source, setSource] = useState<Source>("all");
   const [teamId, setTeamId] = useState<number | undefined>(undefined);
   const { data: teamsData } = useTeams();
+  const { data: teamLeadersData } = useTeamLeaders();
+  const { user } = useAuth();
+  const roleLevel = (user as any)?.role_level ?? 5;
   const [showFilters, setShowFilters] = useState(false);
+  const [teamLeader, setTeamLeader] = useState("");
   const [minCalls, setMinCalls] = useState("");
   const [maxCalls, setMaxCalls] = useState("");
   const [firstContactAfter, setFirstContactAfter] = useState("");
@@ -121,6 +126,7 @@ export default function Leads() {
     ...(crmCreatedBefore && { crm_created_before: crmCreatedBefore }),
     ...(connectedFilter && { connected_filter: connectedFilter }),
     ...(crmMatch && { crm_match: crmMatch }),
+    ...(teamLeader && { team_leader: teamLeader }),
   };
   const { data, isLoading } = useLeads(params);
   const { data: statsData, isLoading: statsLoading } = useQuery({
@@ -182,24 +188,35 @@ export default function Leads() {
               }}>{opt.label}</button>
           ))}
         </div>
-        <select value={teamId ?? ""} onChange={e => { setTeamId(e.target.value ? Number(e.target.value) : undefined); setPage(1); }}
-          style={{ ...selSt, color: teamId ? "var(--accent)" : "var(--muted)" }}>
-          <option value="">All Teams</option>
-          {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
+        {roleLevel <= 2 && (
+          <select value={teamId ?? ""} onChange={e => { setTeamId(e.target.value ? Number(e.target.value) : undefined); setPage(1); }}
+            style={{ ...selSt, color: teamId ? "var(--accent)" : "var(--muted)" }}>
+            <option value="">All Teams</option>
+            {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        )}
+        {roleLevel <= 3 && (teamLeadersData ?? []).length > 0 && (
+          <select value={teamLeader} onChange={e => { setTeamLeader(e.target.value); setPage(1); }}
+            style={{ ...selSt, color: teamLeader ? "var(--accent)" : "var(--muted)" }}>
+            <option value="">All Team Leaders</option>
+            {(teamLeadersData ?? []).map((tl: any) => (
+              <option key={tl.id} value={tl.name}>{tl.name}</option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* Accent stat cards */}
       {isLoading && !data ? <Spinner /> : sum && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14, marginBottom: 24 }}>
           {[
-            { label: "Total Leads",     value: formatNumber(sum.total_leads),               cls: "accent-card-pink"   },
-            { label: "Avg Talk Time",   value: formatDuration(sum.avg_talk_time),            cls: "accent-card-green"  },
-            { label: "Avg Calls/Lead",  value: (sum.avg_calls_per_lead ?? 0).toFixed(1),     cls: "accent-card-amber"  },
-            { label: "Multi-Rep Leads", value: formatNumber(sum.multi_rep_leads),            cls: "accent-card-purple" },
+            { label: "Total Leads",     value: formatNumber(sum.total_leads),               cls: "accent-card-pink",   icon: "📋" },
+            { label: "Avg Talk Time",   value: formatDuration(sum.avg_talk_time),            cls: "accent-card-green",  icon: "🕐" },
+            { label: "Avg Calls/Lead",  value: (sum.avg_calls_per_lead ?? 0).toFixed(1),     cls: "accent-card-amber",  icon: "📞" },
+            { label: "Multi-Rep Leads", value: formatNumber(sum.multi_rep_leads),            cls: "accent-card-purple", icon: "👥" },
           ].map(s => (
             <div key={s.label} className={`accent-card ${s.cls} cm-lift`}>
-              <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(255,255,255,0.65)", margin: "0 0 12px" }}>{s.label}</p>
+              <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "rgba(255,255,255,0.65)", margin: "0 0 12px" }}>{(s as any).icon} {s.label}</p>
               <p style={{ fontSize: 30, fontWeight: 800, color: "white", letterSpacing: "-0.7px", margin: 0 }}>{s.value}</p>
             </div>
           ))}
@@ -208,55 +225,83 @@ export default function Leads() {
 
       {/* Advanced Filters */}
       {showFilters && (
-        <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20, marginBottom: 16 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+        <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--r-lg)", padding: "18px 20px", marginBottom: 16, boxShadow: "var(--shadow-sm)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>Advanced Filters</span>
-            <button onClick={() => { setMinCalls(""); setMaxCalls(""); setFirstContactAfter(""); setFirstContactBefore(""); setLastContactAfter(""); setLastContactBefore(""); setCrmCreatedAfter(""); setCrmCreatedBefore(""); setConnectedFilter(""); setCrmMatch(""); setPage(1); }}
-              style={{ fontSize: 12, color: "#EF4444", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "4px 10px", cursor: "pointer" }}>
-              Reset All
+            <button onClick={() => { setMinCalls(""); setMaxCalls(""); setFirstContactAfter(""); setFirstContactBefore(""); setLastContactAfter(""); setLastContactBefore(""); setCrmCreatedAfter(""); setCrmCreatedBefore(""); setConnectedFilter(""); setCrmMatch(""); setTeamLeader(""); setPage(1); }}
+              style={{ fontSize: 12, color: "#EF4444", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "var(--r-sm)", padding: "5px 12px", cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>
+              ✕ Reset All
             </button>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 16 }}>
-            <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: "var(--faint)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Calls (Attempts)</label>
-              <div style={{ display: "flex", gap: 6 }}>
-                <input type="number" placeholder="Min" value={minCalls} onChange={e => { setMinCalls(e.target.value); setPage(1); }}
-                  style={{ flex: 1, padding: "6px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--bg)", color: "var(--text)" }} />
-                <input type="number" placeholder="Max" value={maxCalls} onChange={e => { setMaxCalls(e.target.value); setPage(1); }}
-                  style={{ flex: 1, padding: "6px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--bg)", color: "var(--text)" }} />
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 20 }}>
+            {/* Calls Range */}
+            <div style={{ background: "var(--subtle)", borderRadius: "var(--r-md)", padding: "12px 14px", overflow: "hidden" }}>
+              <label style={{ fontSize: 10.5, fontWeight: 700, color: "var(--faint)", textTransform: "uppercase", letterSpacing: "0.07em", display: "block", marginBottom: 10 }}>📞 Calls (Attempts)</label>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", width: "100%", boxSizing: "border-box" }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 10, color: "var(--faint)", marginBottom: 3 }}>Min</div>
+                  <input type="number" placeholder="0" value={minCalls} onChange={e => { setMinCalls(e.target.value); setPage(1); }}
+                    style={{ width: "100%", padding: "7px 8px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", fontSize: 12, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", boxSizing: "border-box" }} />
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 10, color: "var(--faint)", marginBottom: 3 }}>Max</div>
+                  <input type="number" placeholder="∞" value={maxCalls} onChange={e => { setMaxCalls(e.target.value); setPage(1); }}
+                    style={{ width: "100%", padding: "7px 8px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", fontSize: 12, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", boxSizing: "border-box" }} />
+                </div>
               </div>
             </div>
-            <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: "var(--faint)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>First Contact</label>
-              <div style={{ display: "flex", gap: 6 }}>
-                <input type="date" placeholder="After" value={firstContactAfter} onChange={e => { setFirstContactAfter(e.target.value); setPage(1); }}
-                  style={{ flex: 1, padding: "6px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--bg)", color: "var(--text)" }} />
-                <input type="date" placeholder="Before" value={firstContactBefore} onChange={e => { setFirstContactBefore(e.target.value); setPage(1); }}
-                  style={{ flex: 1, padding: "6px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--bg)", color: "var(--text)" }} />
+            {/* First Contact */}
+            <div style={{ background: "var(--subtle)", borderRadius: "var(--r-md)", padding: "12px 14px" }}>
+              <label style={{ fontSize: 10.5, fontWeight: 700, color: "var(--faint)", textTransform: "uppercase", letterSpacing: "0.07em", display: "block", marginBottom: 10 }}>📅 First Contact</label>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 10, color: "var(--faint)", marginBottom: 3 }}>After</div>
+                  <input type="date" value={firstContactAfter} onChange={e => { setFirstContactAfter(e.target.value); setPage(1); }}
+                    style={{ width: "100%", padding: "7px 8px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", fontSize: 11.5, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", boxSizing: "border-box" }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 10, color: "var(--faint)", marginBottom: 3 }}>Before</div>
+                  <input type="date" value={firstContactBefore} onChange={e => { setFirstContactBefore(e.target.value); setPage(1); }}
+                    style={{ width: "100%", padding: "7px 8px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", fontSize: 11.5, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", boxSizing: "border-box" }} />
+                </div>
               </div>
             </div>
-            <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: "var(--faint)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Last Contact</label>
-              <div style={{ display: "flex", gap: 6 }}>
-                <input type="date" value={lastContactAfter} onChange={e => { setLastContactAfter(e.target.value); setPage(1); }}
-                  style={{ flex: 1, padding: "6px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--bg)", color: "var(--text)" }} />
-                <input type="date" value={lastContactBefore} onChange={e => { setLastContactBefore(e.target.value); setPage(1); }}
-                  style={{ flex: 1, padding: "6px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--bg)", color: "var(--text)" }} />
+            {/* Last Contact */}
+            <div style={{ background: "var(--subtle)", borderRadius: "var(--r-md)", padding: "12px 14px" }}>
+              <label style={{ fontSize: 10.5, fontWeight: 700, color: "var(--faint)", textTransform: "uppercase", letterSpacing: "0.07em", display: "block", marginBottom: 10 }}>📅 Last Contact</label>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 10, color: "var(--faint)", marginBottom: 3 }}>After</div>
+                  <input type="date" value={lastContactAfter} onChange={e => { setLastContactAfter(e.target.value); setPage(1); }}
+                    style={{ width: "100%", padding: "7px 8px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", fontSize: 11.5, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", boxSizing: "border-box" }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 10, color: "var(--faint)", marginBottom: 3 }}>Before</div>
+                  <input type="date" value={lastContactBefore} onChange={e => { setLastContactBefore(e.target.value); setPage(1); }}
+                    style={{ width: "100%", padding: "7px 8px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", fontSize: 11.5, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", boxSizing: "border-box" }} />
+                </div>
               </div>
             </div>
-            <div>
-              <label style={{ fontSize: 11, fontWeight: 600, color: "var(--faint)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>CRM Created</label>
-              <div style={{ display: "flex", gap: 6 }}>
-                <input type="date" value={crmCreatedAfter} onChange={e => { setCrmCreatedAfter(e.target.value); setPage(1); }}
-                  style={{ flex: 1, padding: "6px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--bg)", color: "var(--text)" }} />
-                <input type="date" value={crmCreatedBefore} onChange={e => { setCrmCreatedBefore(e.target.value); setPage(1); }}
-                  style={{ flex: 1, padding: "6px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--bg)", color: "var(--text)" }} />
+            {/* CRM Created */}
+            <div style={{ background: "var(--subtle)", borderRadius: "var(--r-md)", padding: "12px 14px" }}>
+              <label style={{ fontSize: 10.5, fontWeight: 700, color: "var(--faint)", textTransform: "uppercase", letterSpacing: "0.07em", display: "block", marginBottom: 10 }}>🏷 CRM Created</label>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 10, color: "var(--faint)", marginBottom: 3 }}>After</div>
+                  <input type="date" value={crmCreatedAfter} onChange={e => { setCrmCreatedAfter(e.target.value); setPage(1); }}
+                    style={{ width: "100%", padding: "7px 8px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", fontSize: 11.5, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", boxSizing: "border-box" }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 10, color: "var(--faint)", marginBottom: 3 }}>Before</div>
+                  <input type="date" value={crmCreatedBefore} onChange={e => { setCrmCreatedBefore(e.target.value); setPage(1); }}
+                    style={{ width: "100%", padding: "7px 8px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", fontSize: 11.5, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", boxSizing: "border-box" }} />
+                </div>
               </div>
             </div>
             <div>
               <label style={{ fontSize: 11, fontWeight: 600, color: "var(--faint)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Connected Status</label>
               <select value={connectedFilter} onChange={e => { setConnectedFilter(e.target.value); setPage(1); }}
-                style={{ width: "100%", padding: "6px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--bg)", color: "var(--text)" }}>
+                style={{ width: "100%", padding: "6px 8px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", fontSize: 12, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", cursor: "pointer" }}>
                 <option value="">All</option>
                 <option value="connected">At least 1 Connected</option>
                 <option value="never_connected">Never Connected</option>
@@ -265,7 +310,7 @@ export default function Leads() {
             <div>
               <label style={{ fontSize: 11, fontWeight: 600, color: "var(--faint)", textTransform: "uppercase", display: "block", marginBottom: 6 }}>CRM Match</label>
               <select value={crmMatch} onChange={e => { setCrmMatch(e.target.value); setPage(1); }}
-                style={{ width: "100%", padding: "6px 8px", borderRadius: 7, border: "1px solid var(--border)", fontSize: 12, background: "var(--bg)", color: "var(--text)" }}>
+                style={{ width: "100%", padding: "6px 8px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", fontSize: 12, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", cursor: "pointer" }}>
                 <option value="">All Leads</option>
                 <option value="matched">In CRM</option>
                 <option value="unmatched">Not in CRM</option>
@@ -433,12 +478,16 @@ export default function Leads() {
                           <div key={d.attempts}
                             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flex: 1, minWidth: 36, cursor: "pointer" }}
                             onClick={() => {
-                              setActiveTab("engagement");
                               setConnectedFilter("");
-                              if (d.attempts === 20) { setMinCalls("20"); setMaxCalls(""); }
-                              else { setMinCalls(String(d.attempts)); setMaxCalls(String(d.attempts)); }
+                              setMinCalls("");
+                              setMaxCalls("");
                               setPage(1);
-                              setShowFilters(true);
+                              setTimeout(() => {
+                                if (d.attempts === 20) { setMinCalls("20"); setMaxCalls(""); }
+                                else { setMinCalls(String(d.attempts)); setMaxCalls(String(d.attempts)); }
+                                setShowFilters(true);
+                                setActiveTab("engagement");
+                              }, 0);
                             }}
                             title={`${d.label} attempts
 Total: ${d.total_leads}
@@ -449,9 +498,9 @@ Never connected: ${d.never_connected}`}>
                             </div>
                             <div style={{ display: "flex", alignItems: "flex-end", gap: 2, height: 220, width: "100%" }}>
                               <div style={{ flex: 1, height: totalH, background: "var(--accent)", borderRadius: "3px 3px 0 0", transition: "height 0.4s ease", opacity: 0.85 }}
-                                onClick={e => { e.stopPropagation(); setActiveTab("engagement"); setConnectedFilter(""); if (d.attempts === 20) { setMinCalls("20"); setMaxCalls(""); } else { setMinCalls(String(d.attempts)); setMaxCalls(String(d.attempts)); } setPage(1); setShowFilters(true); }} />
+                                onClick={e => { e.stopPropagation(); setConnectedFilter(""); setMinCalls(""); setMaxCalls(""); setPage(1); setTimeout(() => { if (d.attempts === 20) { setMinCalls("20"); setMaxCalls(""); } else { setMinCalls(String(d.attempts)); setMaxCalls(String(d.attempts)); } setShowFilters(true); setActiveTab("engagement"); }, 0); }} />
                               <div style={{ flex: 1, height: connH, background: "#10B981", borderRadius: "3px 3px 0 0", transition: "height 0.4s ease" }}
-                                onClick={e => { e.stopPropagation(); setActiveTab("engagement"); setConnectedFilter("connected"); if (d.attempts === 20) { setMinCalls("20"); setMaxCalls(""); } else { setMinCalls(String(d.attempts)); setMaxCalls(String(d.attempts)); } setPage(1); setShowFilters(true); }} />
+                                onClick={e => { e.stopPropagation(); setConnectedFilter("connected"); setMinCalls(""); setMaxCalls(""); setPage(1); setTimeout(() => { if (d.attempts === 20) { setMinCalls("20"); setMaxCalls(""); } else { setMinCalls(String(d.attempts)); setMaxCalls(String(d.attempts)); } setShowFilters(true); setActiveTab("engagement"); }, 0); }} />
                             </div>
                             <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 700 }}>{d.label}</div>
                             {d.total_leads > 0 && (
