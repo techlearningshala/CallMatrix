@@ -55,7 +55,7 @@ async def create_user(body: UserCreate, pool: asyncpg.Pool = Depends(get_pool), 
     if existing_name:
         raise HTTPException(status_code=409, detail=f"User with name '{body.name}' already exists")
     try:
-        pw_hash = auth.hash_password(body.password) if body.password else None
+        pw_hash = auth.hash_password(body.password if body.password else "LearningShala@123")
         row = await pool.fetchrow("""
             INSERT INTO users (name, email, role_id, team_id, agent_number, password_hash, reporting_to)
             VALUES ($1, $2, $3, $4, $5, $6, $7)
