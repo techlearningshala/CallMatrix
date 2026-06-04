@@ -75,6 +75,7 @@ async def leaderboard(
             {fake_dial_filter}
             MAX(tl.name) AS team_leader,
             MAX(mgr.name) AS manager,
+            ROUND(COUNT(*) + COALESCE(SUM(talk_time)/60.0, 0) - {fake_dial_filter_count}, 1) AS net_points,
             MAX(r.name) AS role_name,
             COUNT(DISTINCT start_time::date) AS active_days,
             MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
@@ -99,7 +100,15 @@ async def leaderboard(
     else:
         rows = await pool.fetch(sql, dates.from_date, dates.to_date, productive_threshold, search)
 
-    return [dict(r) for r in rows]
+    results = []
+    for r in rows:
+        d = dict(r)
+        calls = d.get("calls", 0) or 0
+        talk_mins = (d.get("talk_time", 0) or 0) / 60.0
+        fake = d.get("fake_dials", 0) or 0
+        d["net_points"] = round(calls + talk_mins - fake, 1)
+        results.append(d)
+    return results
 
 
 @router.get("/{agent_number}/profile")
@@ -129,6 +138,7 @@ async def employee_profile(
             COUNT(DISTINCT client_number) AS unique_leads,
             MAX(tl.name) AS team_leader,
             MAX(mgr.name) AS manager,
+            ROUND(COUNT(*) + COALESCE(SUM(talk_time)/60.0, 0) - {fake_dial_filter_count}, 1) AS net_points,
             MAX(r.name) AS role_name,
             COUNT(DISTINCT start_time::date) AS active_days,
             MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,

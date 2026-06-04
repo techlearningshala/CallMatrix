@@ -55,6 +55,11 @@ function AgentCard({ agent }: { agent: any }) {
         }}>{isActive ? "Active" : "Inactive"}</span>
       </div>
 
+      {/* Net Points */}
+      <div style={{ background: "rgba(124,58,237,0.09)", borderRadius: "var(--r-md)", padding: "10px 12px", marginBottom: 10, textAlign: "center" }}>
+        <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "#7C3AED", marginBottom: 4 }}>⭐ Net Points</div>
+        <div style={{ fontSize: 28, fontWeight: 800, color: "#7C3AED", letterSpacing: "-0.5px" }}>{formatNumber(agent.net_points ?? 0)}</div>
+      </div>
       {/* Stats */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 14 }}>
         {[
