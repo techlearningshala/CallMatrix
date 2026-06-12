@@ -75,7 +75,7 @@ async def leaderboard(
             {fake_dial_filter}
             MAX(tl.name) AS team_leader,
             MAX(mgr.name) AS manager,
-            ROUND(COUNT(*) + COALESCE(SUM(talk_time)/60.0, 0) - {fake_dial_filter_count}, 1) AS net_points,
+            
             MAX(r.name) AS role_name,
             COUNT(DISTINCT start_time::date) AS active_days,
             MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
@@ -138,7 +138,7 @@ async def employee_profile(
             COUNT(DISTINCT client_number) AS unique_leads,
             MAX(tl.name) AS team_leader,
             MAX(mgr.name) AS manager,
-            ROUND(COUNT(*) + COALESCE(SUM(talk_time)/60.0, 0) - {fake_dial_filter_count}, 1) AS net_points,
+            
             MAX(r.name) AS role_name,
             COUNT(DISTINCT start_time::date) AS active_days,
             MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
