@@ -1,0 +1,568 @@
+from fastapi import APIRouter, Depends, Query, HTTPException
+import smtplib
+import os
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from typing import Optional
+import asyncpg, json
+from datetime import date
+from datetime import date as date_type
+from db import pool as get_pool
+import auth
+
+router = APIRouter(prefix="/audit", tags=["audit"])
+
+SCORED_PARAMETERS = [
+    {"id": "greeting",       "name": "Greeting & Self Introduction",             "max": 2},
+    {"id": "branding",       "name": "Branding",                                 "max": 2},
+    {"id": "engaging",       "name": "Kept the call engaging (Recalling)",        "max": 5},
+    {"id": "etiquettes",     "name": "Call etiquettes, clarity & Pace of Speech", "max": 5},
+    {"id": "probing",        "name": "Probing (Intent) + Profiling / Background", "max": 15},
+    {"id": "rephrasing",     "name": "Rephrasing if Required",                    "max": 2},
+    {"id": "accreditations", "name": "Accreditations & Ranking",                  "max": 10},
+    {"id": "guidance",       "name": "Guidance provided regarding the Program",   "max": 10},
+    {"id": "examination",    "name": "Examination Pattern",                       "max": 7},
+    {"id": "assignment",     "name": "Assignment Assistance",                     "max": 2},
+    {"id": "objection",      "name": "Objection Handling",                        "max": 10},
+    {"id": "placements",     "name": "Placements",                                "max": 3},
+    {"id": "registration",   "name": "Registration Process + Enrollment",         "max": 7},
+    {"id": "referrals",      "name": "Referrals",                                 "max": 7},
+    {"id": "followup",       "name": "Follow-Up / Call Back Commitment",           "max": 3},
+    {"id": "urgency",        "name": "Urgency Creation",                           "max": 5},
+    {"id": "closure",        "name": "Closure with Code Words",                   "max": 5},
+]
+
+CTQ_PARAMETERS = [
+    {"id": "disposition",     "name": "Marked incorrect dispositions & lead status"},
+    {"id": "fee_structure",   "name": "Fee Structure not pitched or Sem wise option pitched"},
+    {"id": "wrong_assurance", "name": "Wrong Assurance Provided"},
+    {"id": "wrong_info",      "name": "Wrong information provided"},
+]
+
+ZT_PARAMETERS = [
+    {"id": "rude_tov",       "name": "Zero Tolerance Fatals (Rude TOV)"},
+    {"id": "fake_admission", "name": "Fake/Unethical admissions (ZT Fatal)"},
+]
+
+MAX_SCORE = sum(p["max"] for p in SCORED_PARAMETERS)  # 99
+
+
+async def _check_access(user: dict, pool: asyncpg.Pool):
+    row = await pool.fetchrow(
+        "SELECT can_view FROM role_permissions WHERE role_id = $1 AND page = 'quality_audit'",
+        user["role_id"]
+    )
+    if not row or not row["can_view"]:
+        raise HTTPException(status_code=403, detail="No access to quality audit")
+
+
+
+def send_audit_email(agent_email: str, tl_email: str, data: dict):
+    try:
+        smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
+        smtp_port = int(os.getenv("SMTP_PORT", "587"))
+        smtp_user = os.getenv("SMTP_USER", "")
+        smtp_pass = os.getenv("SMTP_PASSWORD", "")
+        from_name = os.getenv("SMTP_FROM_NAME", "Quality Audit Team")
+
+        pct        = data.get("percentage", 0)
+        zt_failed  = data.get("zt_failed", False)
+        agent_name = data.get("agent_name", "Agent")
+        auditor_name = data.get("auditor_name", "Auditor")
+        audit_date = data.get("audit_date", "")
+        interaction_date = data.get("interaction_date", "")
+        feedback   = data.get("feedback_text", "")
+        total      = data.get("total_score", 0)
+        max_s      = data.get("max_score", 100)
+        call_id    = data.get("call_id", "—")
+        call_duration = data.get("call_duration", 0)
+        audio_link = data.get("audio_link", "")
+        sales_priority = data.get("sales_priority", "—")
+        scores     = data.get("scores", {})
+        ctq        = data.get("ctq_results", {})
+        zt         = data.get("zt_results", {})
+
+        score_color = "#EF4444" if zt_failed or pct < 60 else "#F79009" if pct < 80 else "#12B76A"
+        score_label = "ZT Fatal" if zt_failed else "Needs Improvement" if pct < 60 else "Good" if pct < 80 else "Excellent"
+
+        # Format duration
+        dur_mins = int((call_duration or 0) // 60)
+        dur_secs = int((call_duration or 0) % 60)
+        dur_str  = f"{dur_mins:02d}:{dur_secs:02d}"
+
+        # Format interaction date
+        try:
+            from datetime import datetime
+            idate = datetime.fromisoformat(str(interaction_date)).strftime("%d/%m/%Y") if interaction_date else "—"
+            adate = audit_date if audit_date else "—"
+        except:
+            idate = str(interaction_date)
+            adate = str(audit_date)
+
+        # Scored parameters
+        scored_params = [
+            {"id": "greeting",       "name": "Greeting & Self Introduction",             "max": 2},
+            {"id": "branding",       "name": "Branding",                                 "max": 2},
+            {"id": "engaging",       "name": "Kept the call engaging (Recalling)",        "max": 5},
+            {"id": "etiquettes",     "name": "Call etiquettes, clarity & Pace of Speech", "max": 5},
+            {"id": "probing",        "name": "Probing (Intent) + Profiling / Background", "max": 15},
+            {"id": "rephrasing",     "name": "Rephrasing if Required",                    "max": 2},
+            {"id": "accreditations", "name": "Accreditations & Ranking",                  "max": 10},
+            {"id": "guidance",       "name": "Guidance provided regarding the Program",   "max": 10},
+            {"id": "examination",    "name": "Examination Pattern",                       "max": 7},
+            {"id": "assignment",     "name": "Assignment Assistance",                     "max": 2},
+            {"id": "objection",      "name": "Objection Handling",                        "max": 10},
+            {"id": "placements",     "name": "Placements",                                "max": 3},
+            {"id": "registration",   "name": "Registration Process + Enrollment",         "max": 7},
+            {"id": "referrals",      "name": "Referrals",                                 "max": 7},
+            {"id": "followup",       "name": "Follow-Up / Call Back Commitment",           "max": 3},
+            {"id": "urgency",        "name": "Urgency Creation",                           "max": 5},
+            {"id": "closure",        "name": "Closure with Code Words",                   "max": 5},
+        ]
+        ctq_params = [
+            {"id": "disposition",     "name": "Marked incorrect dispositions & lead status"},
+            {"id": "fee_structure",   "name": "Fee Structure not pitched or Sem wise option pitched"},
+            {"id": "wrong_assurance", "name": "Wrong Assurance Provided"},
+            {"id": "wrong_info",      "name": "Wrong information provided"},
+        ]
+        zt_params = [
+            {"id": "rude_tov",       "name": "Zero Tolerance Fatals (Rude TOV)"},
+            {"id": "fake_admission", "name": "Fake/Unethical admissions (ZT Fatal)"},
+        ]
+
+        scores_rows = "".join([
+            f"""<tr style="border-bottom:1px solid #f3f4f6;">
+                <td style="padding:8px 12px;font-size:13px;color:#374151;">{p["name"]}</td>
+                <td style="padding:8px 12px;font-size:13px;font-weight:700;color:{'#12B76A' if float(scores.get(p['id'],0) or 0) == p['max'] else '#EF4444' if float(scores.get(p['id'],0) or 0) == 0 else '#F79009'};text-align:right;">{scores.get(p['id'], 0) or 0}/ {p["max"]}</td>
+            </tr>"""
+            for p in scored_params
+        ])
+
+        ctq_rows = "".join([
+            f"""<tr style="border-bottom:1px solid #f3f4f6;">
+                <td style="padding:8px 12px;font-size:13px;color:#374151;">{p["name"]}</td>
+                <td style="padding:8px 12px;font-size:13px;font-weight:700;color:{'#12B76A' if ctq.get(p['id'],'pass')=='pass' else '#EF4444'};text-align:right;">{'Pass' if ctq.get(p['id'],'pass')=='pass' else 'Fail'}</td>
+            </tr>"""
+            for p in ctq_params
+        ])
+
+        zt_rows = "".join([
+            f"""<tr style="border-bottom:1px solid #f3f4f6;">
+                <td style="padding:8px 12px;font-size:13px;color:#374151;">{p["name"]}</td>
+                <td style="padding:8px 12px;font-size:13px;font-weight:700;color:{'#12B76A' if zt.get(p['id'],'pass')=='pass' else '#EF4444'};text-align:right;">{'Pass' if zt.get(p['id'],'pass')=='pass' else 'Fail'}</td>
+            </tr>"""
+            for p in zt_params
+        ])
+
+        feedback_html = ""
+        if feedback:
+            feedback_lines = [f"<li style='margin-bottom:6px;color:#374151;font-size:13px;'>{line.strip().lstrip('- ')}</li>" for line in feedback.split("\n") if line.strip()]
+            feedback_html = f"""
+            <div style="margin-top:24px;">
+                <h3 style="font-size:14px;font-weight:700;color:#111827;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid #e5e7eb;">📝 Areas of Improvement</h3>
+                <ul style="margin:0;padding-left:20px;">{"".join(feedback_lines)}</ul>
+            </div>"""
+
+        audio_html = f'<a href="{audio_link}" style="color:#6366F1;text-decoration:none;">🔗 Play Recording</a>' if audio_link else "—"
+
+        html = f"""<!DOCTYPE html>
+<html><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#f9fafb;font-family:Arial,sans-serif;">
+<div style="max-width:640px;margin:0 auto;padding:24px;">
+
+  <!-- Header -->
+  <div style="background:linear-gradient(135deg,#6366F1,#8B5CF6);border-radius:12px 12px 0 0;padding:28px 32px;">
+    <p style="color:rgba(255,255,255,0.75);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 6px;">Quality Assurance · Audit Report</p>
+    <h1 style="color:white;font-size:22px;font-weight:800;margin:0 0 4px;">Call Audit Response</h1>
+    <p style="color:rgba(255,255,255,0.8);font-size:14px;margin:0;">{agent_name} &nbsp;·&nbsp; {idate}</p>
+  </div>
+
+  <!-- Body -->
+  <div style="background:white;border-radius:0 0 12px 12px;padding:32px;border:1px solid #e5e7eb;border-top:none;">
+
+    <p style="font-size:14px;color:#374151;margin:0 0 8px;">Dear <strong>{agent_name}</strong>,</p>
+    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">I hope this email finds you well.<br>Kindly check the audit response for the call that we audited on <strong>{adate}</strong>. PFB the parameter wise form response:</p>
+
+    <!-- Score Banner -->
+    <div style="background:{score_color}15;border:2px solid {score_color}30;border-radius:10px;padding:20px;text-align:center;margin-bottom:28px;">
+      <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:{score_color};margin:0 0 6px;">Overall Quality Score</p>
+      <p style="font-size:48px;font-weight:800;color:{score_color};margin:0;line-height:1;">{"0% (ZT Fatal)" if zt_failed else f"{pct}%"}</p>
+      <p style="font-size:13px;color:{score_color};margin:6px 0 0;font-weight:600;">{score_label} &nbsp;·&nbsp; {total}/{max_s} points</p>
+    </div>
+
+    <!-- Call Information -->
+    <h3 style="font-size:14px;font-weight:700;color:#111827;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid #e5e7eb;">Call Information</h3>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
+      <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px 12px;font-size:13px;color:#6b7280;width:40%;">Interaction Date</td><td style="padding:8px 12px;font-size:13px;color:#111827;font-weight:600;">{idate}</td></tr>
+      <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px 12px;font-size:13px;color:#6b7280;">Audit Date</td><td style="padding:8px 12px;font-size:13px;color:#111827;font-weight:600;">{adate}</td></tr>
+      <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px 12px;font-size:13px;color:#6b7280;">Auditor</td><td style="padding:8px 12px;font-size:13px;color:#111827;font-weight:600;">{auditor_name}</td></tr>
+      <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px 12px;font-size:13px;color:#6b7280;">Record ID</td><td style="padding:8px 12px;font-size:13px;color:#111827;font-weight:600;">{call_id or "—"}</td></tr>
+      <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px 12px;font-size:13px;color:#6b7280;">Call Duration</td><td style="padding:8px 12px;font-size:13px;color:#111827;font-weight:600;">{dur_str}</td></tr>
+      <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:8px 12px;font-size:13px;color:#6b7280;">Sales Priority</td><td style="padding:8px 12px;font-size:13px;color:#111827;font-weight:600;">{sales_priority or "—"}</td></tr>
+      <tr><td style="padding:8px 12px;font-size:13px;color:#6b7280;">Audio Link</td><td style="padding:8px 12px;font-size:13px;">{audio_html}</td></tr>
+    </table>
+
+    <!-- Parameter-wise Scores -->
+    <h3 style="font-size:14px;font-weight:700;color:#111827;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid #e5e7eb;">Parameter-wise Scores</h3>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
+      <tr style="background:#f9fafb;">
+        <th style="padding:8px 12px;font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;text-align:left;">Parameter</th>
+        <th style="padding:8px 12px;font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;text-align:right;">Score</th>
+      </tr>
+      {scores_rows}
+    </table>
+
+    <!-- CTQ -->
+    <h3 style="font-size:14px;font-weight:700;color:#111827;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid #e5e7eb;">⚠️ Critical to Quality (CTQ)</h3>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
+      {ctq_rows}
+    </table>
+
+    <!-- ZT -->
+    <h3 style="font-size:14px;font-weight:700;color:#EF4444;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid #fee2e2;">🚨 Zero Tolerance Fatals</h3>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
+      {zt_rows}
+    </table>
+
+    {feedback_html}
+
+    <!-- Footer -->
+    <div style="margin-top:32px;padding-top:20px;border-top:1px solid #e5e7eb;">
+      <p style="font-size:14px;color:#374151;margin:0 0 4px;">Regards,</p>
+      <p style="font-size:14px;font-weight:700;color:#111827;margin:0;">{auditor_name}</p>
+      <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">Quality Audit Team</p>
+    </div>
+  </div>
+
+  <p style="text-align:center;font-size:11px;color:#9ca3af;margin-top:16px;">This is an automated audit report from CallMatrix · LearningShala</p>
+</div>
+</body></html>"""
+
+        recipients = [r for r in [agent_email, tl_email] if r and "@" in r]
+        if not recipients:
+            return
+
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = f"Quality Audit · {agent_name} · {pct}% {'(ZT Fatal)' if zt_failed else score_label} · {idate}"
+        msg["From"] = f"{from_name} <{smtp_user}>"
+        msg["To"] = ", ".join(recipients)
+        msg.attach(MIMEText(html, "html"))
+
+        with smtplib.SMTP(smtp_host, smtp_port) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_pass)
+            server.sendmail(smtp_user, recipients, msg.as_string())
+        print(f"Audit email sent to {recipients}")
+    except Exception as e:
+        print(f"Email send error: {e}")
+
+def _calc_score(scores: dict, ctq: dict, zt: dict):
+    zt_failed = any(v == "fail" for v in zt.values())
+    if zt_failed:
+        return 0, MAX_SCORE, 0.0, True
+    total = sum(float(scores.get(p["id"], 0) or 0) for p in SCORED_PARAMETERS)
+    pct = round((total / MAX_SCORE) * 100, 2) if MAX_SCORE > 0 else 0
+    return round(total, 2), MAX_SCORE, pct, False
+
+
+@router.get("/form-config")
+async def get_form_config(_user: dict = Depends(auth.get_current_user)):
+    return {
+        "scored_parameters": SCORED_PARAMETERS,
+        "ctq_parameters": CTQ_PARAMETERS,
+        "zt_parameters": ZT_PARAMETERS,
+        "max_score": MAX_SCORE,
+        "sales_priority_options": ["Hot", "Warm", "Cold"],
+    }
+
+
+@router.post("/submit")
+async def submit_audit(
+    body: dict,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    await _check_access(_user, pool)
+    scores  = body.get("scores", {})
+    ctq     = body.get("ctq_results", {})
+    zt      = body.get("zt_results", {})
+    total, max_s, pct, zt_failed = _calc_score(scores, ctq, zt)
+
+    row = await pool.fetchrow("""
+        INSERT INTO audit_submissions (
+            call_id, client_number, agent_name, agent_email, tl_email,
+            auditor_id, auditor_name, interaction_date, audit_date,
+            audio_link, sales_priority, call_duration,
+            scores, ctq_results, zt_results,
+            zt_failed, total_score, max_score, percentage, feedback_text
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
+        RETURNING id, created_at
+    """,
+        body.get("call_id"), body.get("client_number"),
+        body.get("agent_name"), body.get("agent_email"), body.get("tl_email"),
+        int(_user["sub"]), _user["name"],
+        date_type.fromisoformat(body["interaction_date"]) if body.get("interaction_date") else None, date.today(),
+        body.get("audio_link"), body.get("sales_priority"), body.get("call_duration"),
+        json.dumps(scores), json.dumps(ctq), json.dumps(zt),
+        zt_failed, total, max_s, pct, body.get("feedback_text"),
+    )
+    # Send email to agent and TL
+    import asyncio
+    email_data = {
+        "percentage": pct,
+        "zt_failed": zt_failed,
+        "total_score": total,
+        "max_score": max_s,
+        "agent_name": body.get("agent_name"),
+        "auditor_name": _user["name"],
+        "audit_date": str(date.today()),
+        "interaction_date": body.get("interaction_date"),
+        "sales_priority": body.get("sales_priority"),
+        "feedback_text": body.get("feedback_text"),
+        "call_id": body.get("call_id"),
+        "call_duration": body.get("call_duration"),
+        "audio_link": body.get("audio_link"),
+        "scores": scores,
+        "ctq_results": ctq,
+        "zt_results": zt,
+    }
+    asyncio.get_event_loop().run_in_executor(
+        None, send_audit_email,
+        body.get("agent_email", ""),
+        body.get("tl_email", ""),
+        email_data
+    )
+    return {"id": row["id"], "percentage": pct, "zt_failed": zt_failed, "total_score": total}
+
+
+@router.get("/submissions")
+async def get_submissions(
+    from_date: Optional[str] = Query(default=None),
+    to_date: Optional[str] = Query(default=None),
+    agent_name: Optional[str] = Query(default=None),
+    auditor_id: Optional[int] = Query(default=None),
+    client_number: Optional[str] = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=50, le=200),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    await _check_access(_user, pool)
+    filters, params = [], []
+
+    # Agents see only their own audits
+    if _user.get("role_level", 5) >= 5:
+        filters.append(f"agent_name = ${len(params)+1}")
+        params.append(_user["name"])
+
+    if from_date:
+        filters.append(f"audit_date >= ${len(params)+1}")
+        from datetime import date as _date
+        params.append(_date.fromisoformat(from_date))
+    if to_date:
+        filters.append(f"audit_date <= ${len(params)+1}")
+        from datetime import date as _date
+        params.append(_date.fromisoformat(to_date))
+    if agent_name:
+        filters.append(f"agent_name ILIKE ${len(params)+1}")
+        params.append(f"%{agent_name}%")
+    if auditor_id:
+        filters.append(f"auditor_id = ${len(params)+1}")
+        params.append(auditor_id)
+    if client_number:
+        filters.append(f"client_number ILIKE ${len(params)+1}")
+        params.append(f"%{client_number}%")
+
+    where  = ("WHERE " + " AND ".join(filters)) if filters else ""
+    offset = (page - 1) * limit
+
+    rows = await pool.fetch(f"""
+        SELECT id, call_id, client_number, agent_name, agent_email,
+               auditor_name, interaction_date, audit_date,
+               audio_link, sales_priority, call_duration,
+               total_score, max_score, percentage, zt_failed,
+               feedback_text, created_at
+        FROM audit_submissions {where}
+        ORDER BY created_at DESC
+        LIMIT {limit} OFFSET {offset}
+    """, *params)
+
+    total = await pool.fetchval(
+        f"SELECT COUNT(*) FROM audit_submissions {where}", *params
+    )
+    return {"results": [dict(r) for r in rows], "total": total, "page": page}
+
+
+@router.get("/submissions/{submission_id}")
+async def get_submission(
+    submission_id: int,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    await _check_access(_user, pool)
+    row = await pool.fetchrow(
+        "SELECT * FROM audit_submissions WHERE id = $1", submission_id
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="Not found")
+    return dict(row)
+
+
+@router.get("/summary")
+async def get_summary(
+    from_date: Optional[str] = Query(default=None),
+    to_date: Optional[str] = Query(default=None),
+    agent_name: Optional[str] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    await _check_access(_user, pool)
+    filters, params = [], []
+
+    if from_date:
+        filters.append(f"audit_date >= ${len(params)+1}")
+        from datetime import date as _date
+        params.append(_date.fromisoformat(from_date))
+    if to_date:
+        filters.append(f"audit_date <= ${len(params)+1}")
+        from datetime import date as _date
+        params.append(_date.fromisoformat(to_date))
+    if agent_name:
+        filters.append(f"agent_name ILIKE ${len(params)+1}")
+        params.append(f"%{agent_name}%")
+
+    where = ("WHERE " + " AND ".join(filters)) if filters else ""
+    row = await pool.fetchrow(f"""
+        SELECT
+            COUNT(*)                                                    AS total_audits,
+            ROUND(AVG(percentage), 1)                                   AS avg_score,
+            COUNT(*) FILTER (WHERE zt_failed)                           AS zt_failures,
+            COUNT(*) FILTER (WHERE percentage >= 80)                    AS excellent,
+            COUNT(*) FILTER (WHERE percentage >= 60 AND percentage < 80) AS good,
+            COUNT(*) FILTER (WHERE percentage < 60)                     AS needs_improvement
+        FROM audit_submissions {where}
+    """, *params)
+    return dict(row)
+
+
+@router.delete("/submissions/{submission_id}")
+async def delete_submission(
+    submission_id: int,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    # Check can_edit permission
+    row = await pool.fetchrow(
+        "SELECT can_edit FROM role_permissions WHERE role_id = $1 AND page = 'quality_audit'",
+        int(_user.get("role_id", 0))
+    )
+    if not row or not row["can_edit"]:
+        raise HTTPException(status_code=403, detail="No permission to delete audit")
+
+    deleted = await pool.fetchval(
+        "DELETE FROM audit_submissions WHERE id = $1 RETURNING id", submission_id
+    )
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Audit not found")
+    return {"deleted": True, "id": submission_id}
+
+
+@router.get("/agent-details")
+async def get_agent_details(
+    agent_name: str = Query(...),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Get agent email and TL email by agent name for autofill."""
+    row = await pool.fetchrow("""
+        SELECT u.email, tl.email AS tl_email
+        FROM users u
+        LEFT JOIN users tl ON tl.id = u.reporting_to
+        WHERE u.name = $1 AND u.is_active = true
+        LIMIT 1
+    """, agent_name)
+    if not row:
+        return {"email": "", "tl_email": ""}
+    return {"email": row["email"] or "", "tl_email": row["tl_email"] or ""}
+
+
+@router.get("/agent-report")
+async def get_agent_report(
+    from_date: Optional[str] = Query(default=None),
+    to_date: Optional[str] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    await _check_access(_user, pool)
+    filters, params = [], []
+
+    if from_date:
+        filters.append(f"audit_date >= ${len(params)+1}")
+        params.append(__import__("datetime").date.fromisoformat(from_date))
+    if to_date:
+        filters.append(f"audit_date <= ${len(params)+1}")
+        params.append(__import__("datetime").date.fromisoformat(to_date))
+
+    where = ("WHERE " + " AND ".join(filters)) if filters else ""
+
+    rows = await pool.fetch(f"""
+        SELECT
+            agent_name,
+            COUNT(*)                                                      AS total_audits,
+            ROUND(AVG(percentage), 1)                                     AS avg_score,
+            ROUND(MIN(percentage), 1)                                     AS min_score,
+            ROUND(MAX(percentage), 1)                                     AS max_score,
+            COUNT(*) FILTER (WHERE percentage >= 80)                      AS excellent,
+            COUNT(*) FILTER (WHERE percentage >= 60 AND percentage < 80)  AS good,
+            COUNT(*) FILTER (WHERE percentage < 60 AND NOT zt_failed)     AS needs_improvement,
+            COUNT(*) FILTER (WHERE zt_failed)                             AS zt_failures,
+            MAX(audit_date)                                               AS last_audit
+        FROM audit_submissions
+        {where}
+        GROUP BY agent_name
+        ORDER BY avg_score DESC NULLS LAST
+    """, *params)
+
+    return [dict(r) for r in rows]
+
+
+@router.put("/submissions/{submission_id}")
+async def update_submission(
+    submission_id: int,
+    body: dict,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    # Check can_edit permission
+    row = await pool.fetchrow(
+        "SELECT can_edit FROM role_permissions WHERE role_id = $1 AND page = 'quality_audit'",
+        int(_user.get("role_id", 0))
+    )
+    if not row or not row["can_edit"]:
+        raise HTTPException(status_code=403, detail="No permission to edit audit")
+
+    scores  = body.get("scores", {})
+    ctq     = body.get("ctq_results", {})
+    zt      = body.get("zt_results", {})
+    total, max_s, pct, zt_failed = _calc_score(scores, ctq, zt)
+
+    updated = await pool.fetchrow("""
+        UPDATE audit_submissions SET
+            agent_name = $1, agent_email = $2, tl_email = $3,
+            interaction_date = $4, audio_link = $5, sales_priority = $6,
+            call_duration = $7, scores = $8, ctq_results = $9, zt_results = $10,
+            zt_failed = $11, total_score = $12, max_score = $13, percentage = $14,
+            feedback_text = $15, updated_at = NOW()
+        WHERE id = $16
+        RETURNING id, percentage, zt_failed, total_score
+    """,
+        body.get("agent_name"), body.get("agent_email"), body.get("tl_email"),
+        date.fromisoformat(body["interaction_date"]) if body.get("interaction_date") else None,
+        body.get("audio_link"), body.get("sales_priority"), body.get("call_duration"),
+        json.dumps(scores), json.dumps(ctq), json.dumps(zt),
+        zt_failed, total, max_s, pct, body.get("feedback_text"),
+        submission_id
+    )
+    if not updated:
+        raise HTTPException(status_code=404, detail="Audit not found")
+    return dict(updated)

@@ -33,3 +33,9 @@ export async function del(path: string): Promise<void> {
   const res = await fetch(`${BASE}${path}`, { method: "DELETE", headers: await headers() });
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
 }
+export async function put<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    method: "PUT", body: JSON.stringify(body), headers: await headers(),
+  });
+  return res.json();
+}

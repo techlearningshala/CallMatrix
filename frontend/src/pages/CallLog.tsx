@@ -9,6 +9,7 @@ import { maskPhone } from "../lib/utils";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatDate, formatNumber } from "../lib/utils";
+import AuditForm from "../components/AuditForm";
 
 const PAGE_SIZE = 50;
 const SOURCE_OPTS: { value: Source; label: string }[] = [
@@ -39,6 +40,7 @@ export default function CallLog() {
   const [maxDuration, setMaxDuration] = useState("");
   const [minTalkTime, setMinTalkTime] = useState("");
   const [maxTalkTime, setMaxTalkTime] = useState("");
+  const [auditCall, setAuditCall] = useState<any>(null);
   const { data: perms } = usePermissions();
   const canViewPhone = perms?.calls?.view_phone ?? true;
   const { data: teamsData } = useTeams();
@@ -202,7 +204,7 @@ export default function CallLog() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--subtle)" }}>
-                  {["Employee", "Client", "Direction", "Status", "Date & Time", "Duration", "Talk Time", "Disposition", "Recording"].map(h => (
+                  {["Employee", "Client", "Direction", "Status", "Date & Time", "Duration", "Talk Time", "Disposition", "Recording", "Audit"].map(h => (
                     <th key={h} style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
@@ -232,6 +234,14 @@ export default function CallLog() {
                         </a>
                       ) : <span style={{ color: "var(--faint)", fontSize: 11 }}>—</span>}
                     </td>
+                    <td style={{ padding: "11px 16px" }}>
+                      {c.status === "connected" && (
+                        <button onClick={() => setAuditCall(c)}
+                          style={{ padding: "3px 10px", borderRadius: 6, border: "1px solid var(--accent)", background: "var(--accent-soft)", color: "var(--accent)", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                          🎯 Audit
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
                 {!data?.results?.length && (
@@ -256,6 +266,30 @@ export default function CallLog() {
           </div>
         </div>
       </div>
+      {auditCall && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1000, display: "flex", justifyContent: "flex-end" }}>
+          <div style={{ width: "min(600px, 100vw)", background: "var(--bg)", height: "100%", overflowY: "auto", boxShadow: "-4px 0 24px rgba(0,0,0,0.15)" }}>
+            <div style={{ padding: "20px 24px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center", position: "sticky", top: 0, background: "var(--bg)", zIndex: 1 }}>
+              <span style={{ fontSize: 16, fontWeight: 800, color: "var(--ink)" }}>🎯 Quality Audit</span>
+              <button onClick={() => setAuditCall(null)} style={{ background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "var(--faint)" }}>✕</button>
+            </div>
+            <div style={{ padding: "20px 24px" }}>
+              <AuditForm
+                callInfo={{
+                  call_id: auditCall.call_id,
+                  client_number: auditCall.client_number,
+                  call_duration: auditCall.call_duration,
+                  recording_url: auditCall.recording_url,
+                  agent_name: auditCall.agent_name,
+                  date: auditCall.start_time?.split("T")[0],
+                }}
+                onClose={() => setAuditCall(null)}
+                onSuccess={() => setTimeout(() => setAuditCall(null), 2000)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </Layout>
   );
 }

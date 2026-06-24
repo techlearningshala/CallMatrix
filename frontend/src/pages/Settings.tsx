@@ -423,7 +423,7 @@ export default function Settings() {
                     </tr>
                   </thead>
                   <tbody>
-                    {["dashboard","employees","calls","leads","teams","settings","reports","missed_calls"].map((page, pi) => {
+                    {["dashboard","employees","calls","leads","teams","settings","reports","missed_calls","quality_audit"].map((page, pi) => {
                       const actions = (page === "calls" || page === "leads" || page === "missed_calls") ? ["view","export","edit","view_phone"] : ["view","export","edit"];
                       return actions.map((action, ai) => (
                         <tr key={`${page}-${action}`} style={{

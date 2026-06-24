@@ -4,6 +4,7 @@ import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
 import { useLeads, useTeams, usePermissions, useTeamLeaders } from "../api/hooks";
+import { get as apiGet } from "../api/client";
 import { useAuth } from "../lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { maskPhone } from "../lib/utils";
@@ -23,7 +24,9 @@ export default function Leads() {
   const canViewPhone = perms?.leads?.view_phone ?? true;
   const canExport = perms?.leads?.export ?? true;
 
-  const [activeTab, setActiveTab] = useState<"engagement"|"stats">("engagement");
+  const [activeTab, setActiveTab] = useState<"engagement"|"stats"|"audit">("engagement");
+  const [selectedLead, setSelectedLead] = useState<string>("");
+  const [expandedAuditId, setExpandedAuditId] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(0);
 
@@ -97,6 +100,11 @@ export default function Leads() {
   const [teamId, setTeamId] = useState<number | undefined>(undefined);
   const { data: teamsData } = useTeams();
   const { data: teamLeadersData } = useTeamLeaders();
+  const { data: auditHistory } = useQuery({
+    queryKey: ["audit-lead", selectedLead, activeTab],
+    queryFn: () => apiGet<any>(`/audit/submissions`, { ...(selectedLead ? { client_number: selectedLead } : {}), limit: 100 }),
+    enabled: activeTab === "audit",
+  });
   const { user } = useAuth();
   const roleLevel = (user as any)?.role_level ?? 5;
   const [showFilters, setShowFilters] = useState(false);
@@ -162,7 +170,7 @@ export default function Leads() {
 
       {/* Tabs */}
       <div style={{ display: "flex", gap: 2, background: "var(--subtle)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: 3, marginBottom: 20, width: "fit-content" }}>
-        {[{ v: "engagement", l: "Lead Engagement" }, { v: "stats", l: "Engagement Statistics" }].map(t => (
+        {[{ v: "engagement", l: "Lead Engagement" }, { v: "stats", l: "Engagement Statistics" }, { v: "audit", l: "🎯 Audit History" }].map(t => (
           <button key={t.v} onClick={() => setActiveTab(t.v as any)}
             style={{ padding: "6px 16px", borderRadius: "var(--r-sm)", border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
               background: activeTab === t.v ? "var(--card)" : "transparent",
@@ -403,6 +411,88 @@ export default function Leads() {
       </>}
 
       {/* Engagement Statistics Tab */}
+
+      {activeTab === "audit" && (
+        <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
+          <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)" }}>
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <input type="text" placeholder="Enter client phone number..." value={selectedLead} onChange={e => setSelectedLead(e.target.value)}
+                style={{ padding: "7px 12px", borderRadius: 8, border: "1px solid var(--border)", fontSize: 13, background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", minWidth: 240 }} />
+              <span style={{ fontSize: 12, color: "var(--faint)" }}>{auditHistory?.total ?? 0} audits found</span>
+            </div>
+          </div>
+          {(auditHistory?.results ?? []).length === 0 ? (
+            <div style={{ padding: 40, textAlign: "center", color: "var(--faint)" }}>No audits found for this number</div>
+          ) : (
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+              <thead>
+                <tr style={{ background: "var(--subtle)", borderBottom: "1px solid var(--border)" }}>
+                  {["", "Date", "Agent", "Auditor", "Priority", "Duration", "Score", "Status"].map(h => (
+                    <th key={h} style={{ padding: "10px 14px", fontSize: 11, fontWeight: 600, textTransform: "uppercase", color: "var(--faint)", textAlign: "left" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(auditHistory?.results ?? []).map((a: any) => {
+                  const scoreColor = a.zt_failed ? "#EF4444" : a.percentage >= 80 ? "#12B76A" : a.percentage >= 60 ? "#F79009" : "#EF4444";
+                  const isExpanded = expandedAuditId === a.id;
+                  return (
+                    <>
+                      <tr key={a.id} style={{ borderBottom: isExpanded ? "none" : "1px solid var(--border)", cursor: "pointer", background: isExpanded ? "var(--subtle)" : "" }}
+                        onClick={() => setExpandedAuditId(isExpanded ? null : a.id)}>
+                        <td style={{ padding: "10px 14px", color: "var(--faint)", fontSize: 16 }}>{isExpanded ? "▼" : "▶"}</td>
+                        <td style={{ padding: "10px 14px", color: "var(--muted)" }}>{a.audit_date}</td>
+                        <td style={{ padding: "10px 14px", fontWeight: 600, color: "var(--ink)" }}>{a.agent_name || "—"}</td>
+                        <td style={{ padding: "10px 14px", color: "var(--muted)" }}>{a.auditor_name || "—"}</td>
+                        <td style={{ padding: "10px 14px" }}>
+                          {a.sales_priority && <span style={{ background: a.sales_priority === "Hot" ? "#FEF2F2" : a.sales_priority === "Warm" ? "#FFFBEB" : "#EFF6FF", color: a.sales_priority === "Hot" ? "#EF4444" : a.sales_priority === "Warm" ? "#F79009" : "#2563EB", borderRadius: 20, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>{a.sales_priority}</span>}
+                        </td>
+                        <td style={{ padding: "10px 14px", color: "var(--muted)" }}>{a.call_duration ? `${Math.round(a.call_duration / 60)}m` : "—"}</td>
+                        <td style={{ padding: "10px 14px", fontWeight: 800, color: scoreColor }}>{a.zt_failed ? "0% (ZT)" : `${a.percentage}%`}</td>
+                        <td style={{ padding: "10px 14px" }}>
+                          <span style={{ background: scoreColor + "15", color: scoreColor, borderRadius: 20, padding: "2px 10px", fontSize: 11, fontWeight: 700 }}>
+                            {a.zt_failed ? "ZT Fatal" : a.percentage >= 80 ? "Excellent" : a.percentage >= 60 ? "Good" : "Needs Work"}
+                          </span>
+                        </td>
+                      </tr>
+                      {isExpanded && (
+                        <tr key={`exp-${a.id}`} style={{ borderBottom: "1px solid var(--border)", background: "var(--subtle)" }}>
+                          <td colSpan={8} style={{ padding: "0 14px 16px 40px" }}>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginBottom: 12, marginTop: 12 }}>
+                              {[
+                                ["📞 Call ID", a.call_id || "—"],
+                                ["🎵 Audio", a.audio_link ? "Available" : "—"],
+                                ["📊 Score", `${a.total_score} / ${a.max_score} pts`],
+                                ["⚠️ ZT Fatal", a.zt_failed ? "YES" : "No"],
+                              ].map(([l, v]) => (
+                                <div key={l as string} style={{ background: "var(--card)", borderRadius: 8, padding: "10px 12px" }}>
+                                  <div style={{ fontSize: 10, fontWeight: 700, color: "var(--faint)", textTransform: "uppercase", marginBottom: 4 }}>{l}</div>
+                                  <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)" }}>
+                                    {l === "🎵 Audio" && a.audio_link
+                                      ? <a href={a.audio_link} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)", textDecoration: "none" }}>▶ Play</a>
+                                      : v as string}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                            {a.feedback_text && (
+                              <div style={{ background: "var(--card)", borderRadius: 8, padding: "12px 14px" }}>
+                                <div style={{ fontSize: 10, fontWeight: 700, color: "var(--faint)", textTransform: "uppercase", marginBottom: 6 }}>📝 Feedback & Improvement Areas</div>
+                                <div style={{ fontSize: 13, color: "var(--ink)", lineHeight: 1.6 }}>{a.feedback_text}</div>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      )}
+                    </>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+
       {activeTab === "stats" && (
         <div>
           {/* Filters for Stats */}
