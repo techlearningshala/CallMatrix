@@ -175,6 +175,7 @@ def send_audit_email(agent_email: str, tl_email: str, data: dict):
     <p style="color:rgba(255,255,255,0.75);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 6px;">Quality Assurance · Audit Report</p>
     <h1 style="color:white;font-size:22px;font-weight:800;margin:0 0 4px;">Call Audit Response</h1>
     <p style="color:rgba(255,255,255,0.8);font-size:14px;margin:0;">{agent_name} &nbsp;·&nbsp; {idate}</p>
+    <p style="color:rgba(255,255,255,0.65);font-size:12px;margin:6px 0 0;">Audited by: <strong style="color:white;">{auditor_name}</strong></p>
   </div>
 
   <!-- Body -->
@@ -238,21 +239,26 @@ def send_audit_email(agent_email: str, tl_email: str, data: dict):
 </div>
 </body></html>"""
 
+        cc_emails = [e for e in data.get("cc_emails", []) if e and "@" in e and e not in [agent_email, tl_email]]
         recipients = [r for r in [agent_email, tl_email] if r and "@" in r]
         if not recipients:
             return
+
+        all_recipients = recipients + cc_emails
 
         msg = MIMEMultipart("alternative")
         msg["Subject"] = f"Quality Audit · {agent_name} · {pct}% {'(ZT Fatal)' if zt_failed else score_label} · {idate}"
         msg["From"] = f"{from_name} <{smtp_user}>"
         msg["To"] = ", ".join(recipients)
+        if cc_emails:
+            msg["Cc"] = ", ".join(cc_emails)
         msg.attach(MIMEText(html, "html"))
 
         with smtplib.SMTP(smtp_host, smtp_port) as server:
             server.starttls()
             server.login(smtp_user, smtp_pass)
-            server.sendmail(smtp_user, recipients, msg.as_string())
-        print(f"Audit email sent to {recipients}")
+            server.sendmail(smtp_user, all_recipients, msg.as_string())
+        print(f"Audit email sent to {recipients}, CC: {cc_emails}")
     except Exception as e:
         print(f"Email send error: {e}")
 
@@ -325,6 +331,7 @@ async def submit_audit(
         "scores": scores,
         "ctq_results": ctq,
         "zt_results": zt,
+        "cc_emails": body.get("cc_emails", []) or [],
     }
     asyncio.get_event_loop().run_in_executor(
         None, send_audit_email,
@@ -350,8 +357,8 @@ async def get_submissions(
     await _check_access(_user, pool)
     filters, params = [], []
 
-    # Agents see only their own audits
-    if _user.get("role_level", 5) >= 5:
+    # Agents see only their own audits (not Operations role_level=6)
+    if _user.get("role_level", 5) == 5:
         filters.append(f"agent_name = ${len(params)+1}")
         params.append(_user["name"])
 
@@ -566,3 +573,20 @@ async def update_submission(
     if not updated:
         raise HTTPException(status_code=404, detail="Audit not found")
     return dict(updated)
+
+
+@router.get("/auditors")
+async def get_auditors(
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Get list of all Operations/Auditor users for CC selection."""
+    rows = await pool.fetch("""
+        SELECT u.id, u.name, u.email
+        FROM users u
+        JOIN roles r ON r.id = u.role_id
+        WHERE r.level = 6 AND u.is_active = true
+        AND u.email IS NOT NULL AND u.email != ''
+        ORDER BY u.name
+    """)
+    return [dict(r) for r in rows]

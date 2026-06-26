@@ -36,6 +36,11 @@ function AuditForm({ callInfo, editId, onClose, onSuccess }: { callInfo?: any; e
     return defaults;
   });
   const [submitting, setSubmitting] = useState(false);
+  const [ccAuditors, setCcAuditors] = useState<string[]>([]);
+  const { data: auditorsList } = useQuery({
+    queryKey: ["audit-auditors"],
+    queryFn: () => get("/audit/auditors"),
+  });
 
   // Autofill agent email and TL email when agent_name is available
   useEffect(() => {
@@ -93,7 +98,7 @@ function AuditForm({ callInfo, editId, onClose, onSuccess }: { callInfo?: any; e
   const handleSubmit = async () => {
     setSubmitting(true);
     try {
-      const payload = { ...form, scores, ctq_results: ctq, zt_results: zt };
+      const payload = { ...form, scores, ctq_results: ctq, zt_results: zt, cc_emails: ccAuditors };
       const res = editId
         ? await apiPut<any>(`/audit/submissions/${editId}`, payload)
         : await post("/audit/submit", payload);
@@ -158,6 +163,22 @@ function AuditForm({ callInfo, editId, onClose, onSuccess }: { callInfo?: any; e
           <div><label style={labelSt}>Counsellor Name *</label><input type="text" value={form.agent_name} onChange={e => setForm(f => ({ ...f, agent_name: e.target.value }))} style={inputSt} /></div>
           <div><label style={labelSt}>Counsellor Email *</label><input type="email" value={form.agent_email} onChange={e => setForm(f => ({ ...f, agent_email: e.target.value }))} style={inputSt} /></div>
           <div><label style={labelSt}>TL Email *</label><input type="email" value={form.tl_email} onChange={e => setForm(f => ({ ...f, tl_email: e.target.value }))} style={inputSt} /></div>
+          <div style={{ gridColumn: "1/-1" }}>
+            <label style={labelSt}>CC Auditors</label>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 4 }}>
+              {(auditorsList as any[] ?? []).map((a: any) => {
+                const selected = ccAuditors.includes(a.email);
+                return (
+                  <button key={a.id} type="button"
+                    onClick={() => setCcAuditors(prev => selected ? prev.filter(e => e !== a.email) : [...prev, a.email])}
+                    style={{ padding: "5px 12px", borderRadius: 20, border: `1.5px solid ${selected ? "var(--accent)" : "var(--border)"}`, background: selected ? "var(--accent-soft)" : "transparent", color: selected ? "var(--accent)" : "var(--muted)", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                    {selected ? "✓ " : ""}{a.name}
+                  </button>
+                );
+              })}
+              {(auditorsList as any[] ?? []).length === 0 && <span style={{ fontSize: 12, color: "var(--faint)" }}>No auditors available</span>}
+            </div>
+          </div>
         </div>
       </div>
 
