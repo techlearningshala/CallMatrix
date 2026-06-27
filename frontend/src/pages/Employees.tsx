@@ -499,6 +499,15 @@ export default function Employees() {
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatDuration(Math.round(avgDuration))}</td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}><div style={{ fontSize: 14, fontWeight: 700, color: kpiColor(productivePct) }}>{formatNumber(totalProductive)}</div></td>
                         <td style={{ padding: "12px 16px", textAlign: "right" }}>{formatNumber(totalLeads)}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                          {(() => {
+                            const auditAgentsList = filtered.filter((e: any) => (auditScores as any)?.[e.agent_name ?? ""]);
+                            if (!auditAgentsList.length) return <span style={{ color: "rgba(255,255,255,0.4)", fontSize: 12 }}>—</span>;
+                            const avg = (auditAgentsList.reduce((s: number, e: any) => s + ((auditScores as any)[e.agent_name ?? ""]?.avg_audit_score ?? 0), 0) / auditAgentsList.length).toFixed(1);
+                            const total = auditAgentsList.reduce((s: number, e: any) => s + ((auditScores as any)[e.agent_name ?? ""]?.audit_count ?? 0), 0);
+                            return <><div style={{ fontSize: 14, fontWeight: 700 }}>{avg}%</div><div style={{ fontSize: 9, color: "rgba(255,255,255,0.6)", marginTop: 2 }}>{total} audits</div></>;
+                          })()}
+                        </td>
                       </tr>
                     </tfoot>
                   )}
