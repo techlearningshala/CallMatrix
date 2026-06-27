@@ -49,11 +49,11 @@ function SortableTh({ label, col, sortKey, sortDir, onSort }: { label: string; c
   );
 }
 
-function exportXLSX(agents: any[], fromDate: string, toDate: string, _attendanceData?: any, dailyData?: any) {
+function exportXLSX(agents: any[], fromDate: string, toDate: string, _attendanceData?: any, dailyData?: any, auditScoresData?: any) {
   const wb = XLSX.utils.book_new();
 
   // Sheet 1: Cumulative Summary
-  const headers = ["Date","Name","Designation","Team Leader","Manager","Number","Calls","Outgoing","Incoming","Connected","Connect%","TalkTime(min)","AvgDur","Productive","Leads","Points","FakeDials","NetPoints"];
+  const headers = ["Date","Name","Designation","Team Leader","Manager","Number","Calls","Outgoing","Incoming","Connected","Connect%","TalkTime(min)","AvgDur","Productive","Leads","Audit Score","Audit Count","Points","FakeDials","NetPoints"];
   const rows = agents.map(e => {
     const talkMins = Math.round((e.talk_time ?? 0) / 60);
     const grossPts = Math.round(e.calls + talkMins);
@@ -69,6 +69,7 @@ function exportXLSX(agents: any[], fromDate: string, toDate: string, _attendance
       e.calls, e.outgoing, e.incoming, e.connected,
       e.connect_rate, talkMins, e.avg_duration ?? 0,
       e.productive, e.unique_leads,
+      (auditScoresData as any)?.[e.agent_name ?? ""]?.avg_audit_score ?? "", (auditScoresData as any)?.[e.agent_name ?? ""]?.audit_count ?? "",
       grossPts, fake, netPts
     ];
   });
@@ -84,9 +85,15 @@ function exportXLSX(agents: any[], fromDate: string, toDate: string, _attendance
   const totalPts   = agents.reduce((s,e)=>s+Math.round(e.calls+Math.round((e.talk_time??0)/60)),0);
   const totalFake  = agents.reduce((s,e)=>s+(e.fake_dials??0),0);
   const totalNetPts= agents.reduce((s,e)=>s+Math.max(Math.round(e.calls+Math.round((e.talk_time??0)/60))-(e.fake_dials??0),0),0);
+  const auditAgents = agents.filter((e: any) => (auditScoresData as any)?.[e.agent_name ?? ""]);
+  const avgAuditScore = auditAgents.length > 0
+    ? (auditAgents.reduce((s: number, e: any) => s + ((auditScoresData as any)[e.agent_name ?? ""]?.avg_audit_score ?? 0), 0) / auditAgents.length).toFixed(1)
+    : "";
+  const totalAudits = auditAgents.reduce((s: number, e: any) => s + ((auditScoresData as any)[e.agent_name ?? ""]?.audit_count ?? 0), 0);
   const summaryRow = ["", "TOTAL - " + agents.length + " Agents", "", "", "", "",
     totalCalls, totalOut, totalIn, totalConn, avgCR, Math.round(totalTT/60), avgDur,
-    totalProd, totalLeads, totalPts, totalFake, totalNetPts];
+    totalProd, totalLeads, avgAuditScore ? avgAuditScore + "%" : "", totalAudits || "",
+    totalPts, totalFake, totalNetPts];
 
   const ws1 = XLSX.utils.aoa_to_sheet([headers, ...rows, summaryRow]);
   XLSX.utils.book_append_sheet(wb, ws1, "Summary");
@@ -296,7 +303,7 @@ export default function Employees() {
             {hasFilters && <span style={{ background: "var(--accent)", color: "white", borderRadius: 10, padding: "1px 6px", fontSize: 10, marginLeft: 2 }}>ON</span>}
           </button>
           {canExport && (
-            <button onClick={() => exportXLSX(filtered, dates.from_date, dates.to_date, attData.data, dailyBreakdown)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, fontFamily: "inherit",
+            <button onClick={() => exportXLSX(filtered, dates.from_date, dates.to_date, attData.data, dailyBreakdown, auditScores)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, fontFamily: "inherit",
               border: "1px solid var(--border)", background: "var(--card)", fontSize: 12, fontWeight: 600, color: "var(--muted)", cursor: "pointer" }}>
               <Download size={13} /> CSV
             </button>
@@ -422,6 +429,7 @@ export default function Employees() {
                       <SortableTh label="Avg Dur"    col="avg_duration" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Productive" col="productive"   sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                       <SortableTh label="Leads"      col="unique_leads" sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
+                      <SortableTh label="Audit Score" col="audit_score"  sortKey={sortKey} sortDir={sortDir} onSort={handleSort} />
                     </tr>
                   </thead>
                   <tbody>

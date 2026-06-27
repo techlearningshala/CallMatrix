@@ -272,7 +272,7 @@ def _calc_score(scores: dict, ctq: dict, zt: dict):
 
 
 
-GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbyRl9pI6BLviSUjd2i2VTWInzA_Cj5ojbkDXZ1NqBdTRvdBxkjwlx82Qh_nQzLZ-2Xb/exec"
+GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbzGPfTRD89ZcaIFnKI668LL5ZpmBuUAJ1CmR7_oACGXJeoeJpGUnb-zpuhE32hpF9QFLw/exec"
 
 async def sync_to_sheets(data: dict):
     """Append audit row to Google Sheet via Apps Script Web App."""
