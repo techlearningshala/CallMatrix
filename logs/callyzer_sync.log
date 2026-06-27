@@ -38134,3 +38134,14 @@ For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/St
 2026-06-27 09:00:06,825 INFO __main__ upserting to database
 2026-06-27 09:00:06,902 INFO callyzer_db callyzer: upserted 142 records
 2026-06-27 09:00:06,902 INFO __main__ === done ===
+2026-06-27 09:15:01,872 INFO __main__ === Callyzer live sync started ===
+2026-06-27 09:15:01,872 INFO __main__ window: 2026-06-27 14:25:01 -> 2026-06-27 14:45:01
+2026-06-27 09:15:01,872 INFO callyzer_client callyzer: fetching 2026-06-27 14:25:01 -> 2026-06-27 14:45:01 (unix: 1782550501 -> 1782551701)
+2026-06-27 09:15:03,503 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-27 09:15:03,512 INFO callyzer_client callyzer: page=1 fetched=100 total=100/126
+2026-06-27 09:15:07,082 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-27 09:15:07,082 INFO callyzer_client callyzer: page=2 fetched=27 total=127/127
+2026-06-27 09:15:07,082 INFO __main__ transforming 127 records
+2026-06-27 09:15:07,086 INFO __main__ upserting to database
+2026-06-27 09:15:07,148 INFO callyzer_db callyzer: upserted 127 records
+2026-06-27 09:15:07,148 INFO __main__ === done ===
