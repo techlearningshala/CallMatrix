@@ -626,3 +626,75 @@ async def get_auditors(
         ORDER BY u.name
     """)
     return [dict(r) for r in rows]
+
+
+@router.get("/agent-trend")
+async def get_agent_trend(
+    agent_name: str = Query(...),
+    from_date: Optional[str] = Query(default=None),
+    to_date: Optional[str] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    await _check_access(_user, pool)
+    filters = ["agent_name = $1"]
+    params = [agent_name]
+
+    if from_date:
+        filters.append(f"audit_date >= ${len(params)+1}")
+        params.append(__import__("datetime").date.fromisoformat(from_date))
+    if to_date:
+        filters.append(f"audit_date <= ${len(params)+1}")
+        params.append(__import__("datetime").date.fromisoformat(to_date))
+
+    where = "WHERE " + " AND ".join(filters)
+
+    rows = await pool.fetch(f"""
+        SELECT 
+            audit_date,
+            ROUND(AVG(percentage), 1) AS avg_score,
+            COUNT(*) AS total_audits,
+            COUNT(*) FILTER (WHERE zt_failed) AS zt_failures
+        FROM audit_submissions
+        {where}
+        GROUP BY audit_date
+        ORDER BY audit_date ASC
+    """, *params)
+
+    return [dict(r) for r in rows]
+
+
+@router.get("/agent-trend")
+async def get_agent_trend(
+    agent_name: str = Query(...),
+    from_date: Optional[str] = Query(default=None),
+    to_date: Optional[str] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    await _check_access(_user, pool)
+    filters = ["agent_name = $1"]
+    params = [agent_name]
+
+    if from_date:
+        filters.append(f"audit_date >= ${len(params)+1}")
+        params.append(__import__("datetime").date.fromisoformat(from_date))
+    if to_date:
+        filters.append(f"audit_date <= ${len(params)+1}")
+        params.append(__import__("datetime").date.fromisoformat(to_date))
+
+    where = "WHERE " + " AND ".join(filters)
+
+    rows = await pool.fetch(f"""
+        SELECT 
+            audit_date,
+            ROUND(AVG(percentage), 1) AS avg_score,
+            COUNT(*) AS total_audits,
+            COUNT(*) FILTER (WHERE zt_failed) AS zt_failures
+        FROM audit_submissions
+        {where}
+        GROUP BY audit_date
+        ORDER BY audit_date ASC
+    """, *params)
+
+    return [dict(r) for r in rows]

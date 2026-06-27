@@ -26,6 +26,7 @@ export default function QualityAudit() {
   const [activeTab, setActiveTab] = useState<"submissions"|"agent-report">("submissions");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [editId, setEditId] = useState<number | null>(null);
+  const [expandedAgent, setExpandedAgent] = useState<string | null>(null);
   const [agentFilter, setAgentFilter] = useState("");
   const [page, setPage] = useState(1);
 
@@ -35,6 +36,12 @@ export default function QualityAudit() {
     queryFn: () => apiGet<any>("/users/permissions"),
   });
   const canDelete = perms?.quality_audit?.edit ?? false;
+
+  const { data: agentTrend } = useQuery({
+    queryKey: ["audit-agent-trend", expandedAgent, dates],
+    queryFn: () => apiGet<any>("/audit/agent-trend", { agent_name: expandedAgent, ...dates } as any),
+    enabled: !!expandedAgent,
+  });
 
   const { data: agentReport } = useQuery({
     queryKey: ["audit-agent-report", dates],
@@ -157,10 +164,12 @@ export default function QualityAudit() {
                 {(agentReport ?? []).map((a: any, i: number) => {
                   const scoreColor = a.zt_failures > 0 ? "#EF4444" : a.avg_score >= 80 ? "#12B76A" : a.avg_score >= 60 ? "#F79009" : "#EF4444";
                   return (
-                    <tr key={a.agent_name} style={{ borderBottom: "1px solid var(--border)" }}
+                    <>
+                      <tr key={a.agent_name} style={{ borderBottom: expandedAgent === a.agent_name ? "none" : "1px solid var(--border)", cursor: "pointer", background: expandedAgent === a.agent_name ? "var(--subtle)" : "" }}
+                      onClick={() => setExpandedAgent(expandedAgent === a.agent_name ? null : a.agent_name)}
                       onMouseEnter={e => (e.currentTarget.style.background = "var(--subtle)")}
-                      onMouseLeave={e => (e.currentTarget.style.background = "")}>
-                      <td style={{ padding: "10px 14px", color: "var(--faint)", fontSize: 12 }}>{i + 1}</td>
+                      onMouseLeave={e => (e.currentTarget.style.background = expandedAgent === a.agent_name ? "var(--subtle)" : "")}>
+                      <td style={{ padding: "10px 14px", color: "var(--faint)", fontSize: 12 }}>{expandedAgent === a.agent_name ? "▼" : "▶"} {i + 1}</td>
                       <td style={{ padding: "10px 14px", fontWeight: 700, color: "var(--ink)" }}>{a.agent_name || "—"}</td>
                       <td style={{ padding: "10px 14px", color: "var(--muted)" }}>{a.total_audits}</td>
                       <td style={{ padding: "10px 14px" }}>
@@ -188,6 +197,31 @@ export default function QualityAudit() {
                       </td>
                       <td style={{ padding: "10px 14px", color: "var(--muted)", fontSize: 12 }}>{a.last_audit || "—"}</td>
                     </tr>
+                    {expandedAgent === a.agent_name && (
+                      <tr key={"trend-" + a.agent_name} style={{ borderBottom: "1px solid var(--border)", background: "var(--subtle)" }}>
+                        <td colSpan={11} style={{ padding: "16px 20px" }}>
+                          <div style={{ fontWeight: 700, fontSize: 13, color: "var(--ink)", marginBottom: 12 }}>📈 Score Trend — {a.agent_name}</div>
+                          {(agentTrend as any[] ?? []).length === 0 ? (
+                            <div style={{ color: "var(--faint)", fontSize: 13 }}>No trend data available for selected period</div>
+                          ) : (
+                            <div style={{ display: "flex", gap: 8, alignItems: "flex-end", height: 100, background: "var(--card)", borderRadius: 8, padding: "12px 16px", overflowX: "auto" }}>
+                              {(agentTrend as any[]).map((t: any, idx: number) => {
+                                const bc = t.zt_failures > 0 ? "#EF4444" : t.avg_score >= 80 ? "#12B76A" : t.avg_score >= 60 ? "#F79009" : "#EF4444";
+                                return (
+                                  <div key={idx} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, minWidth: 48, flex: 1 }}>
+                                    <div style={{ fontSize: 10, fontWeight: 700, color: bc }}>{t.avg_score}%</div>
+                                    <div style={{ width: "70%", background: bc, borderRadius: "3px 3px 0 0", height: String(Math.max(4, (t.avg_score / 100) * 56)) + "px" }} />
+                                    <div style={{ fontSize: 9, color: "var(--faint)", whiteSpace: "nowrap" }}>{String(t.audit_date).slice(5)}</div>
+                                    <div style={{ fontSize: 9, color: "var(--faint)" }}>{t.total_audits} audit{t.total_audits !== 1 ? "s" : ""}</div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    )}
+                  </>
                   );
                 })}
               </tbody>
