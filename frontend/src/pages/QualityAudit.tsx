@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as XLSX from "xlsx";
 import Layout from "../components/Layout";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { get as apiGet, post as apiPost, del as apiDel } from "../api/client";
@@ -19,6 +20,41 @@ function ScoreBadge({ pct, ztFailed }: { pct: number; ztFailed: boolean }) {
   );
 }
 
+
+
+function exportAuditXLSX(submissions: any[], fromDate: string, toDate: string) {
+  const headers = [
+    "Date", "Agent", "Agent Email", "TL Email", "Client Number", "Auditor",
+    "Priority", "Duration(s)", "Audio Link",
+    "Greeting", "Branding", "Engaging", "Etiquettes", "Probing", "Rephrasing",
+    "Accreditations", "Guidance", "Examination", "Assignment", "Objection",
+    "Placements", "Registration", "Referrals", "FollowUp", "Urgency", "Closure",
+    "CTQ Disposition", "CTQ Fee Structure", "CTQ Wrong Assurance", "CTQ Wrong Info",
+    "ZT Rude TOV", "ZT Fake Admission",
+    "Total Score", "Max Score", "Percentage", "ZT Failed", "Feedback"
+  ];
+
+  const rows = submissions.map((s: any) => {
+    const sc = typeof s.scores === "string" ? JSON.parse(s.scores) : (s.scores || {});
+    const ctq = typeof s.ctq_results === "string" ? JSON.parse(s.ctq_results) : (s.ctq_results || {});
+    const zt = typeof s.zt_results === "string" ? JSON.parse(s.zt_results) : (s.zt_results || {});
+    return [
+      s.audit_date, s.agent_name, s.agent_email, s.tl_email,
+      s.client_number, s.auditor_name, s.sales_priority, s.call_duration, s.audio_link,
+      sc.greeting??0, sc.branding??0, sc.engaging??0, sc.etiquettes??0, sc.probing??0, sc.rephrasing??0,
+      sc.accreditations??0, sc.guidance??0, sc.examination??0, sc.assignment??0, sc.objection??0,
+      sc.placements??0, sc.registration??0, sc.referrals??0, sc.followup??0, sc.urgency??0, sc.closure??0,
+      ctq.disposition??"", ctq.fee_structure??"", ctq.wrong_assurance??"", ctq.wrong_info??"",
+      zt.rude_tov??"", zt.fake_admission??"",
+      s.total_score, s.max_score, s.percentage + "%", s.zt_failed ? "Yes" : "No", s.feedback_text
+    ];
+  });
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  XLSX.utils.book_append_sheet(wb, ws, "Audit Submissions");
+  XLSX.writeFile(wb, `audit_submissions_${fromDate}_to_${toDate}.xlsx`);
+}
 
 export default function QualityAudit() {
   const { dates, preset, applyPreset, fromDate, toDate, setFromDate, setToDate } = useDateRange("today");
@@ -233,7 +269,15 @@ export default function QualityAudit() {
       {activeTab === "submissions" && <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
         <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ink)" }}>Audit Submissions</span>
-          <span style={{ fontSize: 12, color: "var(--faint)" }}>{submissions?.total ?? 0} total</span>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <span style={{ fontSize: 12, color: "var(--faint)" }}>{submissions?.total ?? 0} total</span>
+            {(submissions?.results ?? []).length > 0 && (
+              <button onClick={() => exportAuditXLSX(submissions?.results ?? [], dates.from_date, dates.to_date)}
+                style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 12px", borderRadius: 7, border: "1px solid var(--border)", background: "var(--card)", color: "var(--muted)", fontSize: 12, cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>
+                ⬇ Export
+              </button>
+            )}
+          </div>
         </div>
         {isLoading ? (
           <div style={{ padding: 40, textAlign: "center", color: "var(--faint)" }}>Loading...</div>
