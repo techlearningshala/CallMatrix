@@ -271,6 +271,22 @@ def _calc_score(scores: dict, ctq: dict, zt: dict):
     return round(total, 2), MAX_SCORE, pct, False
 
 
+
+GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbyRl9pI6BLviSUjd2i2VTWInzA_Cj5ojbkDXZ1NqBdTRvdBxkjwlx82Qh_nQzLZ-2Xb/exec"
+
+async def sync_to_sheets(data: dict):
+    """Append audit row to Google Sheet via Apps Script Web App."""
+    try:
+        import aiohttp
+        headers = {"Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (compatible; CallMatrix/1.0)"}
+        async with aiohttp.ClientSession() as session:
+            async with session.post(GOOGLE_SHEETS_URL, json=data, headers=headers, timeout=aiohttp.ClientTimeout(total=15)) as resp:
+                text = await resp.text()
+                print(f"Sheets sync status: {resp.status}, body: {text[:100]}")
+    except Exception as e:
+        print(f"Sheets sync error: {e}")
+
+
 @router.get("/form-config")
 async def get_form_config(_user: dict = Depends(auth.get_current_user)):
     return {
@@ -339,6 +355,26 @@ async def submit_audit(
         body.get("tl_email", ""),
         email_data
     )
+    # Sync to Google Sheets (non-blocking)
+    sheets_data = {
+        "interaction_date": body.get("interaction_date", ""),
+        "audit_date": str(date.today()),
+        "auditor_name": _user["name"],
+        "agent_name": body.get("agent_name", ""),
+        "agent_email": body.get("agent_email", ""),
+        "tl_email": body.get("tl_email", ""),
+        "client_number": body.get("client_number", ""),
+        "audio_link": body.get("audio_link", ""),
+        "call_duration": body.get("call_duration", ""),
+        "sales_priority": body.get("sales_priority", ""),
+        "scores": scores,
+        "ctq_results": ctq,
+        "zt_results": zt,
+        "feedback_text": body.get("feedback_text", ""),
+        "percentage": pct,
+        "zt_failed": zt_failed,
+    }
+    await sync_to_sheets(sheets_data)
     return {"id": row["id"], "percentage": pct, "zt_failed": zt_failed, "total_score": total}
 
 
