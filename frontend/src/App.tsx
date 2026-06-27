@@ -13,6 +13,7 @@ import Reports from "./pages/Reports";
 import ResetPassword from "./pages/ResetPassword";
 import MissedCalls from "./pages/MissedCalls";
 import QualityAudit from "./pages/QualityAudit";
+import ErrorBoundary from "./components/ErrorBoundary";
 import NotFound from "./pages/NotFound";
 import Spinner from "./components/Spinner";
 
@@ -32,16 +33,16 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/missed-calls" element={<Guard><MissedCalls /></Guard>} />
-      <Route path="/quality-audit" element={<Guard><QualityAudit /></Guard>} />
-      <Route path="/" element={<Guard><Dashboard /></Guard>} />
-      <Route path="/employees" element={<Guard><Employees /></Guard>} />
-      <Route path="/calls" element={<Guard><CallLog /></Guard>} />
-      <Route path="/leads" element={<Guard><Leads /></Guard>} />
-      <Route path="/teams" element={<Guard><Teams /></Guard>} />
-      <Route path="/settings" element={<Guard><Settings /></Guard>} />
+      <Route path="/missed-calls" element={<ErrorBoundary><Guard><MissedCalls /></Guard></ErrorBoundary>} />
+      <Route path="/quality-audit" element={<ErrorBoundary><Guard><QualityAudit /></Guard></ErrorBoundary>} />
+      <Route path="/" element={<ErrorBoundary><Guard><Dashboard /></Guard></ErrorBoundary>} />
+      <Route path="/employees" element={<ErrorBoundary><Guard><Employees /></Guard></ErrorBoundary>} />
+      <Route path="/calls" element={<ErrorBoundary><Guard><CallLog /></Guard></ErrorBoundary>} />
+      <Route path="/leads" element={<ErrorBoundary><Guard><Leads /></Guard></ErrorBoundary>} />
+      <Route path="/teams" element={<ErrorBoundary><Guard><Teams /></Guard></ErrorBoundary>} />
+      <Route path="/settings" element={<ErrorBoundary><Guard><Settings /></Guard></ErrorBoundary>} />
       <Route path="/live" element={<Live />} />
-      <Route path="/reports" element={<Guard><Reports /></Guard>} />
+      <Route path="/reports" element={<ErrorBoundary><Guard><Reports /></Guard></ErrorBoundary>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
