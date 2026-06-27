@@ -322,3 +322,85 @@ async def get_team_leaders(
         rows = []
     
     return [dict(r) for r in rows]
+
+
+@router.get("/daily-breakdown")
+async def daily_breakdown(
+    from_date: str = Query(...),
+    to_date: str = Query(...),
+    source: str = Query(default="all"),
+    team_id: Optional[int] = Query(default=None),
+    team_leader: Optional[str] = Query(default=None),
+    search: Optional[str] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Get per-agent per-day metrics for export."""
+    from datetime import date as _date
+    t = _source_table(source)
+    bl = _blacklist(source)
+    agent_names = await permissions.get_visible_agent_names(_user, pool)
+    team_filter = permissions.build_hierarchy_filter(agent_names, team_id)
+    team_filter = team_filter.replace("AND agent_name", "AND l.agent_name")
+
+    if team_leader:
+        tl_safe = team_leader.replace("'", "''")
+        tl_filter = f"AND l.agent_name IN (SELECT u.name FROM users u JOIN users tl ON u.reporting_to = tl.id WHERE tl.name = '{tl_safe}')"
+        team_filter = (team_filter + " " + tl_filter) if team_filter else tl_filter
+
+    search_filter = f"AND l.agent_name ILIKE '%{search.replace(chr(39), chr(39)*2)}%'" if search else ""
+
+    fake_filter = ""
+    if source in ("smartflo", "all"):
+        fake_filter = """
+            COUNT(*) FILTER (WHERE l.call_type = 'ClickToCall' AND l.status = 'missed'
+                AND l.raw::jsonb->>'description' = 'Call missed'
+                AND l.raw::jsonb->>'reason' != 'c2c_channel_limit_utilized') AS fake_dials"""
+    else:
+        fake_filter = "0 AS fake_dials"
+
+    rows = await pool.fetch(f"""
+        SELECT
+            l.agent_name,
+            (l.start_time AT TIME ZONE 'Asia/Kolkata')::date AS call_date,
+            COUNT(*) AS calls,
+            COUNT(*) FILTER (WHERE l.direction = 'outbound') AS outgoing,
+            COUNT(*) FILTER (WHERE l.direction = 'inbound') AS incoming,
+            COUNT(*) FILTER (WHERE l.status = 'connected') AS connected,
+            ROUND(COUNT(*) FILTER (WHERE l.status = 'connected') * 100.0 / NULLIF(COUNT(*), 0), 1) AS connect_rate,
+            COALESCE(SUM(l.talk_time), 0) AS talk_time,
+            COUNT(*) FILTER (WHERE l.talk_time >= $3) AS productive,
+            {fake_filter}
+        FROM {t} l
+        WHERE (l.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          AND {bl}
+          AND l.agent_name IS NOT NULL
+          {team_filter}
+          {search_filter}
+        GROUP BY l.agent_name, call_date
+        ORDER BY l.agent_name, call_date
+    """, _date.fromisoformat(from_date), _date.fromisoformat(to_date),
+        int(__import__("os").getenv("PRODUCTIVE_THRESHOLD", "60")))
+
+    # Restructure into agent -> date -> metrics
+    result: dict = {}
+    for row in rows:
+        name = row["agent_name"]
+        d = str(row["call_date"])
+        fake = int(row["fake_dials"] or 0)
+        calls = int(row["calls"])
+        talk_mins = round(float(row["talk_time"]) / 60, 1)
+        if name not in result:
+            result[name] = {}
+        result[name][d] = {
+            "calls": calls,
+            "outgoing": int(row["outgoing"]),
+            "incoming": int(row["incoming"]),
+            "connected": int(row["connected"]),
+            "connect_rate": float(row["connect_rate"] or 0),
+            "talk_mins": talk_mins,
+            "productive": int(row["productive"]),
+            "fake_dials": fake,
+            "net_points": round(calls + talk_mins - fake, 1),
+        }
+    return result

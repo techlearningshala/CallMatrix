@@ -698,3 +698,33 @@ async def get_agent_trend(
     """, *params)
 
     return [dict(r) for r in rows]
+
+
+@router.get("/scores-by-agent")
+async def get_scores_by_agent(
+    from_date: Optional[str] = Query(default=None),
+    to_date: Optional[str] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Get avg audit score per agent for leaderboard display."""
+    filters, params = [], []
+    if from_date:
+        filters.append(f"audit_date >= ${len(params)+1}")
+        params.append(__import__("datetime").date.fromisoformat(from_date))
+    if to_date:
+        filters.append(f"audit_date <= ${len(params)+1}")
+        params.append(__import__("datetime").date.fromisoformat(to_date))
+
+    where = ("WHERE " + " AND ".join(filters)) if filters else ""
+
+    rows = await pool.fetch(f"""
+        SELECT agent_name,
+               ROUND(AVG(percentage), 1) AS avg_audit_score,
+               COUNT(*) AS audit_count
+        FROM audit_submissions
+        {where}
+        GROUP BY agent_name
+    """, *params)
+
+    return {r["agent_name"]: {"avg_audit_score": float(r["avg_audit_score"] or 0), "audit_count": r["audit_count"]} for r in rows}

@@ -5,6 +5,9 @@ import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
 import { useAuth } from "../lib/auth";
 import { useEmployees, useTeams, usePermissions, useAttendance, useTeamLeaders } from "../api/hooks";
+import { get as apiGet } from "../api/client";
+import { useQuery } from "@tanstack/react-query";
+import * as XLSX from "xlsx";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatNumber, pct } from "../lib/utils";
@@ -18,7 +21,7 @@ const SOURCE_OPTIONS: { value: Source; label: string; color: string }[] = [
 const TABS = ["Leaderboard", "Scorecard", "Attendance"] as const;
 type Tab = typeof TABS[number];
 
-type SortKey = "calls" | "outgoing" | "incoming" | "connected" | "connect_rate" | "talk_time" | "avg_duration" | "productive" | "unique_leads" | "score" | "points";
+type SortKey = "calls" | "outgoing" | "incoming" | "connected" | "connect_rate" | "talk_time" | "avg_duration" | "productive" | "unique_leads" | "score" | "points" | "audit_score";
 type SortDir = "asc" | "desc";
 
 function MiniBar({ value, max, color = "#FF1493" }: { value: number; max: number; color?: string }) {
@@ -46,7 +49,10 @@ function SortableTh({ label, col, sortKey, sortDir, onSort }: { label: string; c
   );
 }
 
-function exportCSV(agents: any[], fromDate: string, toDate: string) {
+function exportXLSX(agents: any[], fromDate: string, toDate: string, _attendanceData?: any, dailyData?: any) {
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Cumulative Summary
   const headers = ["Date","Name","Designation","Team Leader","Manager","Number","Calls","Outgoing","Incoming","Connected","Connect%","TalkTime(min)","AvgDur","Productive","Leads","Points","FakeDials","NetPoints"];
   const rows = agents.map(e => {
     const talkMins = Math.round((e.talk_time ?? 0) / 60);
@@ -54,12 +60,12 @@ function exportCSV(agents: any[], fromDate: string, toDate: string) {
     const fake = e.fake_dials ?? 0;
     const netPts = Math.max(grossPts - fake, 0);
     return [
-      `"${fromDate === toDate ? fromDate : fromDate + " to " + toDate}"`,
-      `"${e.agent_name ?? ""}"`,
-      `"${e.role_name === "Agent" ? "Counselor" : e.role_name === "Team Lead" ? "Team Lead" : e.role_name === "Manager" ? "Team Head" : e.role_name ?? ""}"`,
-      `"${e.team_leader ?? ""}"`,
-      `"${e.manager ?? ""}"`,
-      `="${(e.agent_number ?? "").split(",")[0].trim()}"`,
+      fromDate === toDate ? fromDate : fromDate + " to " + toDate,
+      e.agent_name ?? "",
+      e.role_name === "Agent" ? "Counselor" : e.role_name === "Team Lead" ? "Team Lead" : e.role_name === "Manager" ? "Team Head" : e.role_name ?? "",
+      e.team_leader ?? "",
+      e.manager ?? "",
+      (e.agent_number ?? "").split(",")[0].trim(),
       e.calls, e.outgoing, e.incoming, e.connected,
       e.connect_rate, talkMins, e.avg_duration ?? 0,
       e.productive, e.unique_leads,
@@ -67,29 +73,60 @@ function exportCSV(agents: any[], fromDate: string, toDate: string) {
     ];
   });
   const totalCalls = agents.reduce((s, e) => s + e.calls, 0);
-  const totalConn = agents.reduce((s, e) => s + e.connected, 0);
-  const totalTT = agents.reduce((s, e) => s + e.talk_time, 0);
-  const avgCR = totalCalls > 0 ? (totalConn / totalCalls * 100).toFixed(1) : 0;
-  const avgDurCSV = totalConn > 0 ? Math.round(agents.reduce((s,e) => s + (e.avg_duration??0)*e.connected,0)/totalConn) : 0;
-  const totalOut = agents.reduce((s,e)=>s+e.outgoing,0);
-  const totalIn = agents.reduce((s,e)=>s+e.incoming,0);
-  const totalProd = agents.reduce((s,e)=>s+e.productive,0);
-  const totalLeadsCSV = agents.reduce((s,e)=>s+(e.unique_leads??0),0);
-  const totalPts = agents.reduce((s,e)=>s+Math.round(e.calls+Math.round((e.talk_time??0)/60)),0);
-  const totalFake = agents.reduce((s,e)=>s+(e.fake_dials??0),0);
-  const totalNetPts = agents.reduce((s,e)=>s+Math.max(Math.round(e.calls+Math.round((e.talk_time??0)/60))-(e.fake_dials??0),0),0);
-  const summaryRow = [
-    "", "TOTAL - " + agents.length + " Agents", "", "", "", "",
-    totalCalls, totalOut, totalIn, totalConn,
-    avgCR, Math.round(totalTT/60), avgDurCSV,
-    totalProd, totalLeadsCSV, totalPts, totalFake, totalNetPts
-  ];
-  const csv = [headers, ...rows, summaryRow].map(r => r.join(",")).join("\n");
-  const blob = new Blob([csv], { type: "text/csv" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = `employees_${fromDate === toDate ? fromDate : fromDate + "_to_" + toDate}.csv`; a.click();
-  URL.revokeObjectURL(url);
+  const totalConn  = agents.reduce((s, e) => s + e.connected, 0);
+  const totalTT    = agents.reduce((s, e) => s + e.talk_time, 0);
+  const avgCR      = totalCalls > 0 ? (totalConn / totalCalls * 100).toFixed(1) : 0;
+  const avgDur     = totalConn > 0 ? Math.round(agents.reduce((s,e) => s + (e.avg_duration??0)*e.connected,0)/totalConn) : 0;
+  const totalOut   = agents.reduce((s,e)=>s+e.outgoing,0);
+  const totalIn    = agents.reduce((s,e)=>s+e.incoming,0);
+  const totalProd  = agents.reduce((s,e)=>s+e.productive,0);
+  const totalLeads = agents.reduce((s,e)=>s+(e.unique_leads??0),0);
+  const totalPts   = agents.reduce((s,e)=>s+Math.round(e.calls+Math.round((e.talk_time??0)/60)),0);
+  const totalFake  = agents.reduce((s,e)=>s+(e.fake_dials??0),0);
+  const totalNetPts= agents.reduce((s,e)=>s+Math.max(Math.round(e.calls+Math.round((e.talk_time??0)/60))-(e.fake_dials??0),0),0);
+  const summaryRow = ["", "TOTAL - " + agents.length + " Agents", "", "", "", "",
+    totalCalls, totalOut, totalIn, totalConn, avgCR, Math.round(totalTT/60), avgDur,
+    totalProd, totalLeads, totalPts, totalFake, totalNetPts];
+
+  const ws1 = XLSX.utils.aoa_to_sheet([headers, ...rows, summaryRow]);
+  XLSX.utils.book_append_sheet(wb, ws1, "Summary");
+
+  // Sheet 2: Date-wise full metrics
+  if (dailyData && Object.keys(dailyData).length > 0) {
+    // Get all unique dates sorted
+    const allDates = Array.from(new Set(
+      Object.values(dailyData as any).flatMap((d: any) => Object.keys(d))
+    )).sort() as string[];
+
+    const metrics = ["Calls","Outgoing","Incoming","Connected","Connect%","Talk(min)","Productive","FakeDials","NetPoints"];
+    const dateHeaders = ["Name", "Team Leader", "Date", ...metrics];
+    
+    const dateRows: any[] = [];
+    // Filter agents to only those in current filtered view
+    const visibleAgents = agents.map((e: any) => e.agent_name).filter(Boolean);
+    
+    visibleAgents.forEach((agentName: string) => {
+      const agentData = (dailyData as any)[agentName];
+      if (!agentData) return;
+      const tl = agents.find((e:any) => e.agent_name === agentName)?.team_leader ?? "";
+      
+      allDates.forEach((d: string) => {
+        const day = agentData[d];
+        if (!day) return;
+        dateRows.push([
+          agentName, tl, d,
+          day.calls, day.outgoing, day.incoming, day.connected,
+          day.connect_rate, day.talk_mins, day.productive,
+          day.fake_dials, day.net_points
+        ]);
+      });
+    });
+
+    const ws2 = XLSX.utils.aoa_to_sheet([dateHeaders, ...dateRows]);
+    XLSX.utils.book_append_sheet(wb, ws2, "Date-wise");
+  }
+
+  XLSX.writeFile(wb, `employees_${fromDate === toDate ? fromDate : fromDate + "_to_" + toDate}.xlsx`);
 }
 
 function calcScore(e: any) {
@@ -118,6 +155,20 @@ export default function Employees() {
 
   const { data: teamsData } = useTeams();
   const { data: teamLeadersData } = useTeamLeaders();
+  const { data: dailyBreakdown } = useQuery({
+    queryKey: ["daily-breakdown", dates, source, teamId, teamLeader],
+    queryFn: () => apiGet<any>("/employees/daily-breakdown", {
+      ...dates, source,
+      ...(teamId ? { team_id: teamId } : {}),
+      ...(teamLeader ? { team_leader: teamLeader } : {}),
+    } as any),
+    enabled: dates.from_date !== dates.to_date,
+  });
+
+  const { data: auditScores } = useQuery({
+    queryKey: ["audit-scores", dates],
+    queryFn: () => apiGet<any>("/audit/scores-by-agent", dates as any),
+  });
   const [attSort, setAttSort] = useState<"name"|"present"|"absent"|"points">("points");
   const [attSortDir, setAttSortDir] = useState<"asc"|"desc">("desc");
   const attData = useAttendance({ from_date: dates.from_date, to_date: dates.to_date, source, ...(teamId ? { team_id: teamId } : {}) });
@@ -245,7 +296,7 @@ export default function Employees() {
             {hasFilters && <span style={{ background: "var(--accent)", color: "white", borderRadius: 10, padding: "1px 6px", fontSize: 10, marginLeft: 2 }}>ON</span>}
           </button>
           {canExport && (
-            <button onClick={() => exportCSV(filtered, dates.from_date, dates.to_date)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, fontFamily: "inherit",
+            <button onClick={() => exportXLSX(filtered, dates.from_date, dates.to_date, attData.data, dailyBreakdown)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, fontFamily: "inherit",
               border: "1px solid var(--border)", background: "var(--card)", fontSize: 12, fontWeight: 600, color: "var(--muted)", cursor: "pointer" }}>
               <Download size={13} /> CSV
             </button>
@@ -400,6 +451,14 @@ export default function Employees() {
                         <td style={{ padding: "10px 12px", color: "var(--muted)" }}>{formatDuration(e.avg_duration ?? 0)}</td>
                         <td style={{ padding: "10px 12px", color: "var(--muted)" }}>{e.productive}</td>
                         <td style={{ padding: "10px 12px", color: "var(--muted)" }}>{formatNumber(e.unique_leads)}</td>
+                        <td style={{ padding: "10px 12px" }}>
+                          {(() => { const s = (auditScores as any)?.[e.agent_name ?? ""]; return s ? (
+                            <span style={{ fontWeight: 700, color: s.avg_audit_score >= 80 ? "#12B76A" : s.avg_audit_score >= 60 ? "#F79009" : "#EF4444" }}>
+                              {s.avg_audit_score}%
+                              <span style={{ fontSize: 10, color: "var(--faint)", marginLeft: 4 }}>({s.audit_count})</span>
+                            </span>
+                          ) : <span style={{ color: "var(--faint)", fontSize: 11 }}>—</span>; })()}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
