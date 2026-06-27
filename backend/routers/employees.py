@@ -81,7 +81,7 @@ async def leaderboard(
             MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
             MAX(start_time AT TIME ZONE 'Asia/Kolkata') AS last_call
         FROM {t}
-        LEFT JOIN users u ON u.name = {t}.agent_name AND u.is_active = true
+        LEFT JOIN users u ON LOWER(u.name) = LOWER({t}.agent_name) AND u.is_active = true
         LEFT JOIN users tl ON tl.id = u.reporting_to
         LEFT JOIN users mgr ON mgr.id = tl.reporting_to
         LEFT JOIN roles r ON r.id = u.role_id

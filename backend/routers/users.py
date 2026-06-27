@@ -1,7 +1,7 @@
 import auth
 from typing import Optional
 import asyncpg
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 import auth
 from deps import get_pool
@@ -48,8 +48,78 @@ async def list_users(pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depen
     """)
     return [dict(r) for r in rows]
 
+
+def send_welcome_email(name: str, email: str, password: str, role_name: str, login_url: str):
+    try:
+        import smtplib, os
+        from email.mime.multipart import MIMEMultipart
+        from email.mime.text import MIMEText
+        smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
+        smtp_port = int(os.getenv("SMTP_PORT", "587"))
+        smtp_user = os.getenv("SMTP_USER", "")
+        smtp_pass = os.getenv("SMTP_PASSWORD", "")
+        from_name = os.getenv("SMTP_FROM_NAME", "CallMatrix")
+        company = from_name.replace(" Reports", "").replace(" Report", "")
+        html = f"""<!DOCTYPE html>
+<html><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#f9fafb;font-family:Arial,sans-serif;">
+<div style="max-width:600px;margin:0 auto;padding:24px;">
+  <div style="background:linear-gradient(135deg,#6366F1,#8B5CF6);border-radius:12px 12px 0 0;padding:28px 32px;">
+    <p style="color:rgba(255,255,255,0.75);font-size:12px;font-weight:600;text-transform:uppercase;margin:0 0 6px;">Welcome to CallMatrix</p>
+    <h1 style="color:white;font-size:22px;font-weight:800;margin:0 0 4px;">Your Account is Ready!</h1>
+    <p style="color:rgba(255,255,255,0.8);font-size:14px;margin:0;">{company} · Sales Intelligence Platform</p>
+  </div>
+  <div style="background:white;border-radius:0 0 12px 12px;padding:32px;border:1px solid #e5e7eb;border-top:none;">
+    <p style="font-size:14px;color:#374151;margin:0 0 8px;">Dear <strong>{name}</strong>,</p>
+    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">Welcome to <strong>CallMatrix</strong>. Your account has been created. Here are your login credentials:</p>
+    <div style="background:#f5f3ff;border:2px solid #e0e7ff;border-radius:10px;padding:20px 24px;margin-bottom:24px;">
+      <h3 style="font-size:13px;font-weight:700;color:#6366F1;text-transform:uppercase;margin:0 0 16px;">Login Credentials</h3>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr style="border-bottom:1px solid #e0e7ff;"><td style="padding:8px 0;font-size:13px;color:#6b7280;width:35%;">Platform</td><td style="padding:8px 0;font-size:13px;color:#111827;font-weight:600;">CallMatrix - {company}</td></tr>
+        <tr style="border-bottom:1px solid #e0e7ff;"><td style="padding:8px 0;font-size:13px;color:#6b7280;">Your Role</td><td style="padding:8px 0;font-size:13px;color:#111827;font-weight:600;">{role_name}</td></tr>
+        <tr style="border-bottom:1px solid #e0e7ff;"><td style="padding:8px 0;font-size:13px;color:#6b7280;">Email</td><td style="padding:8px 0;font-size:13px;color:#111827;font-weight:600;">{email}</td></tr>
+        <tr><td style="padding:8px 0;font-size:13px;color:#6b7280;">Password</td><td style="padding:8px 0;font-size:13px;font-family:monospace;background:#f3f4f6;padding:4px 8px;border-radius:4px;font-weight:700;">{password}</td></tr>
+      </table>
+    </div>
+    <div style="text-align:center;margin-bottom:28px;">
+      <a href="{login_url}" style="display:inline-block;background:linear-gradient(135deg,#6366F1,#8B5CF6);color:white;text-decoration:none;padding:12px 32px;border-radius:8px;font-weight:700;font-size:15px;">Login to CallMatrix</a>
+      <p style="font-size:12px;color:#9ca3af;margin-top:8px;">{login_url}</p>
+    </div>
+    <div style="background:#f9fafb;border-radius:8px;padding:16px 20px;margin-bottom:16px;">
+      <h3 style="font-size:13px;font-weight:700;color:#111827;margin:0 0 12px;">How to get started:</h3>
+      <ol style="margin:0;padding-left:20px;color:#374151;font-size:13px;line-height:2;">
+        <li>Click the login button above</li>
+        <li>Enter your email and password</li>
+        <li>Change your password after first login</li>
+        <li>Your dashboard will reflect your role as <strong>{role_name}</strong></li>
+        <li>Use your <strong>exact registered name</strong> when making calls so your calls are tracked correctly</li>
+      </ol>
+    </div>
+    <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:14px 18px;margin-bottom:24px;">
+      <p style="font-size:13px;color:#92400e;margin:0;"><strong>Important:</strong> Your name in the system is <strong>"{name}"</strong>. Ensure it appears exactly the same in the calling platform.</p>
+    </div>
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid #e5e7eb;">
+      <p style="font-size:13px;color:#374151;margin:0;">If you have any issues, contact your administrator.</p>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:11px;color:#9ca3af;margin-top:16px;">This is an automated message from Sales Intelligence:CallMatrix · {company}</p>
+</div>
+</body></html>"""
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = f"Welcome to CallMatrix - Your Account is Ready | {company}"
+        msg["From"] = f"{from_name} <{smtp_user}>"
+        msg["To"] = email
+        msg.attach(MIMEText(html, "html"))
+        with smtplib.SMTP(smtp_host, smtp_port) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_pass)
+            server.sendmail(smtp_user, [email], msg.as_string())
+        print(f"Welcome email sent to {email}")
+    except Exception as e:
+        print(f"Welcome email error: {e}")
+
 @router.post("", status_code=201)
-async def create_user(body: UserCreate, pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depends(auth.get_current_user)):
+async def create_user(request: Request, body: UserCreate, pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depends(auth.get_current_user)):
     # Check duplicate name
     existing_name = await pool.fetchval("SELECT id FROM users WHERE LOWER(name) = LOWER($1)", body.name)
     if existing_name:
@@ -61,6 +131,20 @@ async def create_user(body: UserCreate, pool: asyncpg.Pool = Depends(get_pool), 
             VALUES ($1, $2, $3, $4, $5, $6, $7)
             RETURNING id, name, email, role_id, team_id, agent_number, is_active, created_at, reporting_to
         """, body.name, body.email, body.role_id, body.team_id, body.agent_number, pw_hash, body.reporting_to)
+
+        # Fetch role name for email
+        role_row = await pool.fetchrow("SELECT name FROM roles WHERE id = $1", body.role_id)
+        role_name = role_row["name"] if role_row else "User"
+        plain_password = body.password if body.password else "LearningShala@123"
+
+        # Send welcome email (non-blocking)
+        import asyncio
+        login_url = str(request.base_url).rstrip("/").replace(":8001", ":3001")
+        asyncio.get_event_loop().run_in_executor(
+            None, send_welcome_email,
+            body.name, body.email, plain_password, role_name, login_url
+        )
+
         return dict(row)
     except asyncpg.UniqueViolationError:
         raise HTTPException(status_code=409, detail="Email already exists")
