@@ -55724,3 +55724,14 @@ json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
 2026-06-27 07:15:19,936 INFO __main__ upserting to database
 2026-06-27 07:15:20,869 INFO db upserted 1693 records (15 dupes removed)
 2026-06-27 07:15:20,869 INFO __main__ done
+2026-06-27 07:30:02,411 INFO __main__ using permanent api key
+2026-06-27 07:30:02,415 INFO __main__ fetching records (window=20 min)
+2026-06-27 07:30:02,415 INFO client fetching 2026-06-27 12:40:02 -> 2026-06-27 13:00:02
+2026-06-27 07:30:03,824 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-27+12%3A40%3A02&to_date=2026-06-27+13%3A00%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-06-27 07:30:03,866 INFO client page=1 fetched=100 total=100
+2026-06-27 07:30:05,097 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-27+12%3A40%3A02&to_date=2026-06-27+13%3A00%3A02&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-06-27 07:30:05,125 INFO client page=2 fetched=100 total=200
+2026-06-27 07:30:06,004 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-27+12%3A40%3A02&to_date=2026-06-27+13%3A00%3A02&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-06-27 07:30:06,026 INFO client page=3 fetched=100 total=300
+2026-06-27 07:30:07,429 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-27+12%3A40%3A02&to_date=2026-06-27+13%3A00%3A02&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-06-27 07:30:07,453 INFO client page=4 fetched=100 total=400
