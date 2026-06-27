@@ -42,6 +42,13 @@ function AuditForm({ callInfo, editId, onClose, onSuccess }: { callInfo?: any; e
     queryFn: () => get("/audit/auditors"),
   });
 
+  // Pre-select all auditors by default
+  useEffect(() => {
+    if (auditorsList && (auditorsList as any[]).length > 0 && ccAuditors.length === 0) {
+      setCcAuditors((auditorsList as any[]).map((a: any) => a.email));
+    }
+  }, [auditorsList]);
+
   // Autofill agent email and TL email when agent_name is available
   useEffect(() => {
     if (form.agent_name) {

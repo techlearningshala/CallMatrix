@@ -235,7 +235,7 @@ def send_audit_email(agent_email: str, tl_email: str, data: dict):
     </div>
   </div>
 
-  <p style="text-align:center;font-size:11px;color:#9ca3af;margin-top:16px;">This is an automated audit report from CallMatrix · LearningShala</p>
+  <p style="text-align:center;font-size:11px;color:#9ca3af;margin-top:16px;">This is an automated audit report from Sales Intelligence:CallMatrix · LearningShala</p>
 </div>
 </body></html>"""
 
