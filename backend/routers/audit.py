@@ -731,3 +731,25 @@ async def get_scores_by_agent(
     """, *params)
 
     return {r["agent_name"]: {"avg_audit_score": float(r["avg_audit_score"] or 0), "audit_count": r["audit_count"]} for r in rows}
+
+
+@router.get("/audited-call-ids")
+async def get_audited_call_ids(
+    from_date: Optional[str] = Query(default=None),
+    to_date: Optional[str] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Get list of call_ids that have been audited."""
+    conditions = ["call_id IS NOT NULL", "call_id != ''"]
+    params = []
+    if from_date:
+        params.append(__import__("datetime").date.fromisoformat(from_date))
+        conditions.append(f"audit_date >= ${len(params)}")
+    if to_date:
+        params.append(__import__("datetime").date.fromisoformat(to_date))
+        conditions.append(f"audit_date <= ${len(params)}")
+    where = "WHERE " + " AND ".join(conditions)
+    rows = await pool.fetch(f"SELECT DISTINCT call_id FROM audit_submissions {where}", *params)
+    return [r["call_id"] for r in rows]
+

@@ -10,6 +10,8 @@ import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
 import { formatDuration, formatDate, formatNumber } from "../lib/utils";
 import AuditForm from "../components/AuditForm";
+import { useQuery } from "@tanstack/react-query";
+import { get as apiGet } from "../api/client";
 
 const PAGE_SIZE = 50;
 const SOURCE_OPTS: { value: Source; label: string }[] = [
@@ -41,9 +43,16 @@ export default function CallLog() {
   const [minTalkTime, setMinTalkTime] = useState("");
   const [maxTalkTime, setMaxTalkTime] = useState("");
   const [auditCall, setAuditCall] = useState<any>(null);
+  const [auditedCallIds, setAuditedCallIds] = useState<Set<string>>(new Set());
   const { data: perms } = usePermissions();
   const canViewPhone = perms?.calls?.view_phone ?? true;
   const canAudit = perms?.quality_audit?.edit ?? false;
+  const { data: auditedIds } = useQuery({
+    queryKey: ["audited-call-ids", dates],
+    queryFn: () => apiGet<string[]>("/audit/audited-call-ids", dates as any),
+    enabled: canAudit,
+  });
+  const allAuditedIds = new Set([...Array.from(auditedCallIds), ...(auditedIds ?? [])]);
   const { data: teamsData } = useTeams();
 
   const params = {
@@ -238,8 +247,8 @@ export default function CallLog() {
                     <td style={{ padding: "11px 16px" }}>
                       {c.status === "connected" && canAudit && (
                         <button onClick={() => setAuditCall(c)}
-                          style={{ padding: "3px 10px", borderRadius: 6, border: "1px solid var(--accent)", background: "var(--accent-soft)", color: "var(--accent)", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
-                          🎯 Audit
+                          style={{ padding: "3px 10px", borderRadius: 6, border: "none", background: allAuditedIds.has(c.call_id) ? "#12B76A" : "var(--accent)", color: "white", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                          {allAuditedIds.has(c.call_id) ? "✅ Audited" : "🎯 Audit"}
                         </button>
                       )}
                     </td>
@@ -285,7 +294,7 @@ export default function CallLog() {
                   date: auditCall.start_time?.split("T")[0],
                 }}
                 onClose={() => setAuditCall(null)}
-                onSuccess={() => setTimeout(() => setAuditCall(null), 2000)}
+                onSuccess={() => { setAuditedCallIds(prev => new Set(prev).add(auditCall.call_id)); setTimeout(() => setAuditCall(null), 2000); }}
               />
             </div>
           </div>
