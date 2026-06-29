@@ -248,7 +248,7 @@ def send_audit_email(agent_email: str, tl_email: str, data: dict):
 
         msg = MIMEMultipart("alternative")
         msg["Subject"] = f"Quality Audit · {agent_name} · {pct}% {'(ZT Fatal)' if zt_failed else score_label} · {idate}"
-        msg["From"] = f"{from_name} <{smtp_user}>"
+        msg["From"] = f"{auditor_name} via {from_name} <{smtp_user}>"
         msg["To"] = ", ".join(recipients)
         if cc_emails:
             msg["Cc"] = ", ".join(cc_emails)
@@ -349,6 +349,7 @@ async def submit_audit(
         "ctq_results": ctq,
         "zt_results": zt,
         "cc_emails": body.get("cc_emails", []) or [],
+        "client_number": body.get("client_number", ""),
     }
     asyncio.get_event_loop().run_in_executor(
         None, send_audit_email,
