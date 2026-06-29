@@ -370,6 +370,9 @@ async def daily_breakdown(
             ROUND(COUNT(*) FILTER (WHERE l.status = 'connected') * 100.0 / NULLIF(COUNT(*), 0), 1) AS connect_rate,
             COALESCE(SUM(l.talk_time), 0) AS talk_time,
             COUNT(*) FILTER (WHERE l.talk_time >= $3) AS productive,
+            MIN(l.start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
+            MAX(l.start_time AT TIME ZONE 'Asia/Kolkata') AS last_call,
+            (array_agg(l.start_time AT TIME ZONE 'Asia/Kolkata' ORDER BY l.start_time ASC))[2] AS second_call,
             {fake_filter}
         FROM {t} l
         WHERE (l.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
@@ -402,5 +405,34 @@ async def daily_breakdown(
             "productive": int(row["productive"]),
             "fake_dials": fake,
             "net_points": round(calls + talk_mins - fake, 1),
+            "first_call": str(row["first_call"]) if row["first_call"] else None,
+            "second_call": str(row["second_call"]) if row["second_call"] else None,
+            "last_call": str(row["last_call"]) if row["last_call"] else None,
         }
     return result
+
+
+@router.get("/second-calls")
+async def get_second_calls(
+    from_date: str = Query(...),
+    to_date: str = Query(...),
+    source: str = Query(default="all"),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Get second call time per agent efficiently using ROW_NUMBER."""
+    from datetime import date as _date
+    t = _source_table(source)
+    rows = await pool.fetch(f"""
+        SELECT agent_name, start_time AT TIME ZONE 'Asia/Kolkata' AS second_call
+        FROM (
+            SELECT agent_name, start_time,
+                   ROW_NUMBER() OVER (PARTITION BY agent_name ORDER BY start_time ASC) AS rn
+            FROM {t}
+            WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+            AND agent_name IS NOT NULL
+        ) ranked
+        WHERE rn = 2
+    """, _date.fromisoformat(from_date), _date.fromisoformat(to_date))
+    
+    return {r["agent_name"]: str(r["second_call"]) for r in rows}

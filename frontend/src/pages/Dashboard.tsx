@@ -4,9 +4,10 @@ import { PhoneIncoming, PhoneOutgoing, PhoneMissed, TrendingUp, Users, Clock, Ph
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
-import { useSummary, useComparison, useDailyActivity, useTopPerformers, useTeams, useHourlyActivity, useCallDistribution } from "../api/hooks";
+import { useSummary, useComparison, useDailyActivity, useTopPerformers, useTeams, useTeamLeaders, useHourlyActivity, useCallDistribution } from "../api/hooks";
 import type { Source } from "../api/hooks";
 import { useDateRange } from "../lib/useDateRange";
+import { useAuth } from "../lib/auth";
 import { formatDuration, formatNumber, pct } from "../lib/utils";
 import { useTheme } from "../lib/useTheme";
 import ActivityBoard from "./ActivityBoard";
@@ -208,10 +209,15 @@ export default function Dashboard() {
   const [toTime, setToTime] = useState("");
   const [timePreset, setTimePreset] = useState("All Day");
   const [teamId, setTeamId] = useState<number | undefined>(undefined);
+  const [teamLeader, setTeamLeader] = useState<string | undefined>(undefined);
+  const { user } = useAuth();
+  const roleLevel = Number((user as any)?.role_level ?? 5);
+  const canFilterTeam = roleLevel <= 3;
   const [activeTab, setActiveTab] = useState<"overview" | "analytics" | "activity">("overview");
 
   const timeParams: Record<string, string> = fromTime && toTime ? { from_time: fromTime, to_time: toTime } : {};
   const { data: teamsData } = useTeams();
+  const { data: teamLeadersData } = useTeamLeaders();
   const summary      = useSummary({ ...dates, ...timeParams }, source, teamId, callType);
   const comparison   = useComparison(source, timeParams, teamId, callType);
   const activity     = useDailyActivity(dates, source, teamId, callType);
@@ -224,7 +230,7 @@ export default function Dashboard() {
   const d = distribution.data;
 
   const applyTimePreset = (tp: typeof TIME_PRESETS[0]) => { setTimePreset(tp.label); setFromTime(tp.from); setToTime(tp.to); };
-  const handleReset = () => { setFromTime(""); setToTime(""); setTimePreset("All Day"); applyPreset("today"); setSource("all"); setTeamId(undefined); setCallType("all"); };
+  const handleReset = () => { setFromTime(""); setToTime(""); setTimePreset("All Day"); applyPreset("today"); setSource("all"); setTeamId(undefined); setTeamLeader(undefined); setCallType("all"); };
   const handleRefresh = () => { summary.refetch(); comparison.refetch(); activity.refetch(); performers.refetch(); hourly.refetch(); distribution.refetch(); };
 
   const donutData = d ? [{ name: "Incoming", value: d.incoming }, { name: "Outgoing", value: d.outgoing }, { name: "Not Connected", value: d.missed }] : [];
@@ -302,12 +308,19 @@ export default function Dashboard() {
             style={{ fontSize: 12, border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: "5px 8px", background: "var(--card)", color: "var(--ink)", outline: "none" }} />
         </div>
 
-        {/* Team selector */}
-        <select value={teamId ?? ""} onChange={e => setTeamId(e.target.value ? Number(e.target.value) : undefined)} style={selSt}>
-          <option value="">All Teams</option>
-          {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
-
+        {/* Team selector - visible to Admin/Manager only */}
+        {canFilterTeam && (
+          <select value={teamId ?? ""} onChange={e => setTeamId(e.target.value ? Number(e.target.value) : undefined)} style={selSt}>
+            <option value="">All Teams</option>
+            {(teamsData ?? []).map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        )}
+        {canFilterTeam && (
+          <select value={teamLeader ?? ""} onChange={e => setTeamLeader(e.target.value || undefined)} style={selSt}>
+            <option value="">All Team Leaders</option>
+            {(teamLeadersData ?? []).map((tl: any) => <option key={tl.name} value={tl.name}>{tl.name}</option>)}
+          </select>
+        )}
         <button onClick={handleRefresh} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 13px", borderRadius: "var(--r-md)", border: "1px solid var(--border)", background: "var(--card)", fontSize: 12.5, color: "var(--muted)", cursor: "pointer", fontFamily: "inherit", fontWeight: 500 }}>
           <RefreshCw size={13} /> Refresh
         </button>
@@ -579,7 +592,7 @@ export default function Dashboard() {
         </>
       )}
 
-      {activeTab === "activity" && <ActivityBoard source={source} teamId={teamId} dates={dates} />}
+      {activeTab === "activity" && <ActivityBoard source={source} teamId={teamId} teamLeader={teamLeader} dates={dates} />}
     </Layout>
   );
 }

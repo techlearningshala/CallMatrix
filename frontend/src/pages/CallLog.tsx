@@ -43,6 +43,7 @@ export default function CallLog() {
   const [auditCall, setAuditCall] = useState<any>(null);
   const { data: perms } = usePermissions();
   const canViewPhone = perms?.calls?.view_phone ?? true;
+  const canAudit = perms?.quality_audit?.edit ?? false;
   const { data: teamsData } = useTeams();
 
   const params = {
@@ -204,7 +205,7 @@ export default function CallLog() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--subtle)" }}>
-                  {["Employee", "Client", "Direction", "Status", "Date & Time", "Duration", "Talk Time", "Disposition", "Recording", "Audit"].map(h => (
+                  {["Employee", "Client", "Direction", "Status", "Date & Time", "Duration", "Talk Time", "Disposition", "Recording", ...(canAudit ? ["Audit"] : [])].map(h => (
                     <th key={h} style={{ padding: "10px 16px", fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "var(--faint)", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
                   ))}
                 </tr>
@@ -235,7 +236,7 @@ export default function CallLog() {
                       ) : <span style={{ color: "var(--faint)", fontSize: 11 }}>—</span>}
                     </td>
                     <td style={{ padding: "11px 16px" }}>
-                      {c.status === "connected" && (
+                      {c.status === "connected" && canAudit && (
                         <button onClick={() => setAuditCall(c)}
                           style={{ padding: "3px 10px", borderRadius: 6, border: "1px solid var(--accent)", background: "var(--accent-soft)", color: "var(--accent)", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
                           🎯 Audit
