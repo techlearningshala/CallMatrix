@@ -36,6 +36,7 @@ function AuditForm({ callInfo, editId, onClose, onSuccess }: { callInfo?: any; e
     return defaults;
   });
   const [submitting, setSubmitting] = useState(false);
+  const [showPriorityModal, setShowPriorityModal] = useState(false);
   const [ccAuditors, setCcAuditors] = useState<string[]>([]);
   const { data: auditorsList } = useQuery({
     queryKey: ["audit-auditors"],
@@ -103,6 +104,10 @@ function AuditForm({ callInfo, editId, onClose, onSuccess }: { callInfo?: any; e
   const sectionTitleSt: any = { fontSize: 14, fontWeight: 800, color: "var(--ink)", margin: "0 0 16px" };
 
   const handleSubmit = async () => {
+    if (!form.sales_priority) {
+      setShowPriorityModal(true);
+      return;
+    }
     setSubmitting(true);
     try {
       const payload = { ...form, scores, ctq_results: ctq, zt_results: zt, cc_emails: ccAuditors };
@@ -133,6 +138,20 @@ function AuditForm({ callInfo, editId, onClose, onSuccess }: { callInfo?: any; e
   );
 
   return (
+    <>
+      {showPriorityModal && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--card)", borderRadius: 16, padding: "28px 32px", maxWidth: 360, width: "90%", boxShadow: "0 20px 60px rgba(0,0,0,0.3)", textAlign: "center" }}>
+            <div style={{ fontSize: 40, marginBottom: 12 }}>⚠️</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: "var(--ink)", marginBottom: 8 }}>Sales Priority Required</div>
+            <div style={{ fontSize: 13, color: "var(--faint)", marginBottom: 24, lineHeight: 1.6 }}>Please select a Sales Priority (Hot, Warm, or Cold) before submitting the audit.</div>
+            <button onClick={() => setShowPriorityModal(false)}
+              style={{ padding: "10px 28px", borderRadius: 8, border: "none", background: "var(--accent)", color: "white", fontSize: 14, fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}>
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
     <div style={{ padding: "0 4px" }}>
       {/* Live Score */}
       <div style={{ background: pctColor + "15", border: `1px solid ${pctColor}30`, borderRadius: 12, padding: "14px 20px", marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -154,7 +173,7 @@ function AuditForm({ callInfo, editId, onClose, onSuccess }: { callInfo?: any; e
           <div><label style={labelSt}>Call Duration (sec)</label><input type="number" value={form.call_duration} onChange={e => setForm(f => ({ ...f, call_duration: e.target.value }))} style={inputSt} /></div>
           <div style={{ gridColumn: "1/-1" }}><label style={labelSt}>Audio Link</label><input type="text" value={form.audio_link} onChange={e => setForm(f => ({ ...f, audio_link: e.target.value }))} style={inputSt} placeholder="https://..." /></div>
           <div><label style={labelSt}>Sales Priority *</label>
-            <select value={form.sales_priority} onChange={e => setForm(f => ({ ...f, sales_priority: e.target.value }))} style={inputSt}>
+            <select value={form.sales_priority} onChange={e => setForm(f => ({ ...f, sales_priority: e.target.value }))} style={{ ...inputSt, borderColor: !form.sales_priority ? "#EF4444" : "var(--border)" }}>
               <option value="">— Select —</option>
               {(config?.sales_priority_options ?? []).map((o: string) => <option key={o} value={o}>{o}</option>)}
             </select>
@@ -265,6 +284,7 @@ function AuditForm({ callInfo, editId, onClose, onSuccess }: { callInfo?: any; e
         {submitting ? (editId ? "Updating..." : "Submitting...") : ztFailed ? "⚠️ Submit (ZT Fatal — Score = 0%)" : ctqFailed ? "⚠️ Submit (CTQ Fail — Score = 0%)" : editId ? `Update Audit — ${livePct}%` : `Submit Audit — ${livePct}%`}
       </button>
     </div>
+    </>
   );
 }
 

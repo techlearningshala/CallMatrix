@@ -57882,3 +57882,143 @@ json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
 2026-06-29 07:45:04,925 INFO __main__ upserting to database
 2026-06-29 07:45:05,058 INFO db upserted 248 records (0 dupes removed)
 2026-06-29 07:45:05,058 INFO __main__ done
+2026-06-29 08:00:01,243 INFO __main__ using permanent api key
+2026-06-29 08:00:01,243 INFO __main__ fetching records (window=20 min)
+2026-06-29 08:00:01,243 INFO client fetching 2026-06-29 13:10:01 -> 2026-06-29 13:30:01
+2026-06-29 08:00:01,775 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A10%3A01&to_date=2026-06-29+13%3A30%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-06-29 08:00:01,778 INFO client page=1 fetched=13 total=13
+2026-06-29 08:00:01,780 INFO __main__ transforming 13 records
+2026-06-29 08:00:01,823 INFO __main__ upserting to database
+2026-06-29 08:00:01,919 INFO db upserted 13 records (0 dupes removed)
+2026-06-29 08:00:01,920 INFO __main__ done
+2026-06-29 08:15:01,494 INFO __main__ using permanent api key
+2026-06-29 08:15:01,494 INFO __main__ fetching records (window=20 min)
+2026-06-29 08:15:01,494 INFO client fetching 2026-06-29 13:25:01 -> 2026-06-29 13:45:01
+2026-06-29 08:15:02,086 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A25%3A01&to_date=2026-06-29+13%3A45%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-06-29 08:15:02,089 INFO client page=1 fetched=34 total=34
+2026-06-29 08:15:02,090 INFO __main__ transforming 34 records
+2026-06-29 08:15:02,099 INFO __main__ upserting to database
+2026-06-29 08:15:02,141 INFO db upserted 34 records (0 dupes removed)
+2026-06-29 08:15:02,141 INFO __main__ done
+2026-06-29 08:30:01,308 INFO __main__ using permanent api key
+2026-06-29 08:30:01,309 INFO __main__ fetching records (window=20 min)
+2026-06-29 08:30:01,309 INFO client fetching 2026-06-29 13:40:01 -> 2026-06-29 14:00:01
+2026-06-29 08:30:02,782 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A40%3A01&to_date=2026-06-29+14%3A00%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-06-29 08:30:02,868 INFO client page=1 fetched=100 total=100
+2026-06-29 08:30:04,067 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A40%3A01&to_date=2026-06-29+14%3A00%3A01&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-06-29 08:30:04,077 INFO client page=2 fetched=100 total=200
+2026-06-29 08:30:05,319 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A40%3A01&to_date=2026-06-29+14%3A00%3A01&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-06-29 08:30:05,329 INFO client page=3 fetched=100 total=300
+2026-06-29 08:30:07,717 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A40%3A01&to_date=2026-06-29+14%3A00%3A01&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-06-29 08:30:07,727 INFO client page=4 fetched=100 total=400
+2026-06-29 08:30:09,286 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A40%3A01&to_date=2026-06-29+14%3A00%3A01&limit=100&page=5 "HTTP/1.1 200 OK"
+2026-06-29 08:30:09,295 INFO client page=5 fetched=100 total=500
+2026-06-29 08:30:10,107 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A40%3A01&to_date=2026-06-29+14%3A00%3A01&limit=100&page=6 "HTTP/1.1 200 OK"
+2026-06-29 08:30:10,114 INFO client page=6 fetched=100 total=600
+2026-06-29 08:30:11,425 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A40%3A01&to_date=2026-06-29+14%3A00%3A01&limit=100&page=7 "HTTP/1.1 200 OK"
+2026-06-29 08:30:11,432 INFO client page=7 fetched=100 total=700
+2026-06-29 08:30:12,090 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A40%3A01&to_date=2026-06-29+14%3A00%3A01&limit=100&page=8 "HTTP/1.1 200 OK"
+2026-06-29 08:30:12,091 INFO client page=8 fetched=19 total=719
+2026-06-29 08:30:12,091 INFO __main__ transforming 719 records
+2026-06-29 08:30:12,106 INFO __main__ upserting to database
+2026-06-29 08:30:12,469 INFO db upserted 710 records (9 dupes removed)
+2026-06-29 08:30:12,469 INFO __main__ done
+2026-06-29 08:45:01,414 INFO __main__ using permanent api key
+2026-06-29 08:45:01,414 INFO __main__ fetching records (window=20 min)
+2026-06-29 08:45:01,415 INFO client fetching 2026-06-29 13:55:01 -> 2026-06-29 14:15:01
+2026-06-29 08:45:02,525 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-06-29 08:45:02,551 INFO client page=1 fetched=100 total=100
+2026-06-29 08:45:03,449 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-06-29 08:45:03,459 INFO client page=2 fetched=100 total=200
+2026-06-29 08:45:04,874 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-06-29 08:45:04,882 INFO client page=3 fetched=100 total=300
+2026-06-29 08:45:05,653 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-06-29 08:45:05,663 INFO client page=4 fetched=100 total=400
+2026-06-29 08:45:06,797 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=5 "HTTP/1.1 200 OK"
+2026-06-29 08:45:06,809 INFO client page=5 fetched=100 total=500
+2026-06-29 08:45:07,941 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=6 "HTTP/1.1 200 OK"
+2026-06-29 08:45:07,950 INFO client page=6 fetched=100 total=600
+2026-06-29 08:45:08,757 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=7 "HTTP/1.1 200 OK"
+2026-06-29 08:45:08,764 INFO client page=7 fetched=100 total=700
+2026-06-29 08:45:09,963 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=8 "HTTP/1.1 200 OK"
+2026-06-29 08:45:09,970 INFO client page=8 fetched=100 total=800
+2026-06-29 08:45:11,189 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=9 "HTTP/1.1 200 OK"
+2026-06-29 08:45:11,196 INFO client page=9 fetched=100 total=900
+2026-06-29 08:45:12,644 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=10 "HTTP/1.1 200 OK"
+2026-06-29 08:45:12,653 INFO client page=10 fetched=100 total=1000
+2026-06-29 08:45:13,495 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=11 "HTTP/1.1 200 OK"
+2026-06-29 08:45:13,505 INFO client page=11 fetched=100 total=1100
+2026-06-29 08:45:14,178 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+13%3A55%3A01&to_date=2026-06-29+14%3A15%3A01&limit=100&page=12 "HTTP/1.1 200 OK"
+2026-06-29 08:45:14,183 INFO client page=12 fetched=74 total=1174
+2026-06-29 08:45:14,183 INFO __main__ transforming 1174 records
+2026-06-29 08:45:14,203 INFO __main__ upserting to database
+2026-06-29 08:45:14,781 INFO db upserted 1162 records (12 dupes removed)
+2026-06-29 08:45:14,781 INFO __main__ done
+2026-06-29 09:00:02,298 INFO __main__ using permanent api key
+2026-06-29 09:00:02,298 INFO __main__ fetching records (window=20 min)
+2026-06-29 09:00:02,298 INFO client fetching 2026-06-29 14:10:02 -> 2026-06-29 14:30:02
+2026-06-29 09:00:03,978 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-06-29 09:00:04,014 INFO client page=1 fetched=100 total=100
+2026-06-29 09:00:05,955 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-06-29 09:00:05,971 INFO client page=2 fetched=100 total=200
+2026-06-29 09:00:06,811 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-06-29 09:00:06,826 INFO client page=3 fetched=100 total=300
+2026-06-29 09:00:07,712 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-06-29 09:00:07,723 INFO client page=4 fetched=100 total=400
+2026-06-29 09:00:08,915 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=5 "HTTP/1.1 200 OK"
+2026-06-29 09:00:08,927 INFO client page=5 fetched=100 total=500
+2026-06-29 09:00:10,031 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=6 "HTTP/1.1 200 OK"
+2026-06-29 09:00:10,037 INFO client page=6 fetched=100 total=600
+2026-06-29 09:00:11,220 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=7 "HTTP/1.1 200 OK"
+2026-06-29 09:00:11,230 INFO client page=7 fetched=100 total=700
+2026-06-29 09:00:12,407 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=8 "HTTP/1.1 200 OK"
+2026-06-29 09:00:12,415 INFO client page=8 fetched=100 total=800
+2026-06-29 09:00:13,382 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=9 "HTTP/1.1 200 OK"
+2026-06-29 09:00:13,389 INFO client page=9 fetched=100 total=900
+2026-06-29 09:00:14,599 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=10 "HTTP/1.1 200 OK"
+2026-06-29 09:00:14,606 INFO client page=10 fetched=100 total=1000
+2026-06-29 09:00:15,476 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=11 "HTTP/1.1 200 OK"
+2026-06-29 09:00:15,489 INFO client page=11 fetched=100 total=1100
+2026-06-29 09:00:16,361 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=12 "HTTP/1.1 200 OK"
+2026-06-29 09:00:16,368 INFO client page=12 fetched=100 total=1200
+2026-06-29 09:00:16,901 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A10%3A02&to_date=2026-06-29+14%3A30%3A02&limit=100&page=13 "HTTP/1.1 200 OK"
+2026-06-29 09:00:16,904 INFO client page=13 fetched=52 total=1252
+2026-06-29 09:00:16,904 INFO __main__ transforming 1252 records
+2026-06-29 09:00:16,921 INFO __main__ upserting to database
+2026-06-29 09:00:17,484 INFO db upserted 1245 records (7 dupes removed)
+2026-06-29 09:00:17,485 INFO __main__ done
+2026-06-29 09:15:01,944 INFO __main__ using permanent api key
+2026-06-29 09:15:01,944 INFO __main__ fetching records (window=20 min)
+2026-06-29 09:15:01,944 INFO client fetching 2026-06-29 14:25:01 -> 2026-06-29 14:45:01
+2026-06-29 09:15:02,870 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=1 "HTTP/1.1 200 OK"
+2026-06-29 09:15:02,907 INFO client page=1 fetched=100 total=100
+2026-06-29 09:15:03,860 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=2 "HTTP/1.1 200 OK"
+2026-06-29 09:15:03,885 INFO client page=2 fetched=100 total=200
+2026-06-29 09:15:04,842 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=3 "HTTP/1.1 200 OK"
+2026-06-29 09:15:04,858 INFO client page=3 fetched=100 total=300
+2026-06-29 09:15:05,699 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=4 "HTTP/1.1 200 OK"
+2026-06-29 09:15:05,715 INFO client page=4 fetched=100 total=400
+2026-06-29 09:15:07,085 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=5 "HTTP/1.1 200 OK"
+2026-06-29 09:15:07,096 INFO client page=5 fetched=100 total=500
+2026-06-29 09:15:08,415 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=6 "HTTP/1.1 200 OK"
+2026-06-29 09:15:08,429 INFO client page=6 fetched=100 total=600
+2026-06-29 09:15:09,349 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=7 "HTTP/1.1 200 OK"
+2026-06-29 09:15:09,359 INFO client page=7 fetched=100 total=700
+2026-06-29 09:15:10,241 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=8 "HTTP/1.1 200 OK"
+2026-06-29 09:15:10,249 INFO client page=8 fetched=100 total=800
+2026-06-29 09:15:11,334 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=9 "HTTP/1.1 200 OK"
+2026-06-29 09:15:11,341 INFO client page=9 fetched=100 total=900
+2026-06-29 09:15:12,308 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=10 "HTTP/1.1 200 OK"
+2026-06-29 09:15:12,314 INFO client page=10 fetched=100 total=1000
+2026-06-29 09:15:13,350 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=11 "HTTP/1.1 200 OK"
+2026-06-29 09:15:13,357 INFO client page=11 fetched=100 total=1100
+2026-06-29 09:15:14,528 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=12 "HTTP/1.1 200 OK"
+2026-06-29 09:15:14,536 INFO client page=12 fetched=100 total=1200
+2026-06-29 09:15:15,857 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=13 "HTTP/1.1 200 OK"
+2026-06-29 09:15:15,868 INFO client page=13 fetched=100 total=1300
+2026-06-29 09:15:16,586 INFO httpx HTTP Request: GET https://api-smartflo.tatateleservices.com/v1/call/records?from_date=2026-06-29+14%3A25%3A01&to_date=2026-06-29+14%3A45%3A01&limit=100&page=14 "HTTP/1.1 200 OK"
+2026-06-29 09:15:16,588 INFO client page=14 fetched=55 total=1355
+2026-06-29 09:15:16,588 INFO __main__ transforming 1355 records
+2026-06-29 09:15:16,620 INFO __main__ upserting to database
+2026-06-29 09:15:17,204 INFO db upserted 1345 records (10 dupes removed)
+2026-06-29 09:15:17,205 INFO __main__ done

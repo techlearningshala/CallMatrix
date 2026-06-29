@@ -272,7 +272,7 @@ def _calc_score(scores: dict, ctq: dict, zt: dict):
 
 
 
-GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbzGPfTRD89ZcaIFnKI668LL5ZpmBuUAJ1CmR7_oACGXJeoeJpGUnb-zpuhE32hpF9QFLw/exec"
+GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbyuDz73KkWhdPRZxgJ_i7ndjmqLxt1_Dn3M7mXspdSOZxlXrs4DjvOGyCp2T1bn36ke/exec"
 
 async def sync_to_sheets(data: dict):
     """Append audit row to Google Sheet via Apps Script Web App."""
@@ -338,6 +338,7 @@ async def submit_audit(
         "agent_name": body.get("agent_name"),
         "auditor_name": _user["name"],
         "audit_date": str(date.today()),
+        "audit_timestamp": __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Asia/Kolkata")).strftime("%d/%m/%Y %H:%M:%S"),
         "interaction_date": body.get("interaction_date"),
         "sales_priority": body.get("sales_priority"),
         "feedback_text": body.get("feedback_text"),
@@ -359,6 +360,7 @@ async def submit_audit(
     sheets_data = {
         "interaction_date": body.get("interaction_date", ""),
         "audit_date": str(date.today()),
+        "audit_timestamp": __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Asia/Kolkata")).strftime("%d/%m/%Y %H:%M:%S"),
         "auditor_name": _user["name"],
         "agent_name": body.get("agent_name", ""),
         "agent_email": body.get("agent_email", ""),

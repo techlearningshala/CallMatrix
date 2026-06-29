@@ -62,6 +62,7 @@ export default function QualityAudit() {
   const [activeTab, setActiveTab] = useState<"submissions"|"agent-report">("submissions");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [editId, setEditId] = useState<number | null>(null);
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   const [expandedAgent, setExpandedAgent] = useState<string | null>(null);
   const [agentFilter, setAgentFilter] = useState("");
   const [page, setPage] = useState(1);
@@ -95,13 +96,14 @@ export default function QualityAudit() {
   });
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Delete this audit record? This cannot be undone.")) return;
     try {
       await apiDel(`/audit/submissions/${id}`);
       qc.invalidateQueries({ queryKey: ["audit-submissions"] });
       qc.invalidateQueries({ queryKey: ["audit-summary"] });
+      setDeleteId(null);
     } catch (e) {
       alert("Failed to delete audit");
+      setDeleteId(null);
     }
   };
 
@@ -322,7 +324,7 @@ export default function QualityAudit() {
                         </button>
                       )}
                       {canDelete && (
-                        <button onClick={() => handleDelete(s.id)}
+                        <button onClick={() => setDeleteId(s.id)}
                           style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #FECACA", background: "#FEF2F2", color: "#EF4444", fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}>
                           🗑
                         </button>
@@ -413,6 +415,26 @@ export default function QualityAudit() {
                   <div style={{ fontSize: 13, color: "var(--ink)", lineHeight: 1.6 }}>{detail.feedback_text}</div>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteId !== null && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--card)", borderRadius: 16, padding: "28px 32px", maxWidth: 380, width: "90%", boxShadow: "0 20px 60px rgba(0,0,0,0.3)", textAlign: "center" }}>
+            <div style={{ fontSize: 40, marginBottom: 12 }}>🗑️</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: "var(--ink)", marginBottom: 8 }}>Delete Audit Record?</div>
+            <div style={{ fontSize: 13, color: "var(--faint)", marginBottom: 24, lineHeight: 1.6 }}>This action cannot be undone. The audit record will be permanently deleted.</div>
+            <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+              <button onClick={() => setDeleteId(null)}
+                style={{ padding: "10px 24px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--card)", color: "var(--ink)", fontFamily: "inherit", cursor: "pointer", fontWeight: 600 }}>
+                Cancel
+              </button>
+              <button onClick={() => { if (deleteId !== null) handleDelete(deleteId); }}
+                style={{ padding: "10px 24px", borderRadius: 8, border: "none", background: "#EF4444", color: "white", fontFamily: "inherit", cursor: "pointer", fontWeight: 700 }}>
+                Delete
+              </button>
             </div>
           </div>
         </div>
