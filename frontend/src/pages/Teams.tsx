@@ -14,10 +14,11 @@ const ROLE_CONFIG: Record<number, { label: string; color: string; bg: string; ic
   3: { label: "Team Lead",   color: "#F79009", bg: "rgba(247,144,9,0.10)",  icon: Shield },
   4: { label: "Agent",       color: "var(--muted)", bg: "var(--subtle)",    icon: User   },
   5: { label: "Operations",  color: "#10B981", bg: "rgba(16,185,129,0.10)", icon: Shield },
+  8: { label: "Cross Auditor", color: "#9333EA", bg: "rgba(147,51,234,0.10)", icon: Shield },
 };
 
 function RoleBadge({ roleId, roleName }: { roleId: number; roleName: string }) {
-  const cfg = ROLE_CONFIG[roleId] ?? ROLE_CONFIG[4];
+  const cfg = ROLE_CONFIG[roleId] ?? Object.values(ROLE_CONFIG).find(c => c.label === roleName) ?? { ...ROLE_CONFIG[4], label: roleName ?? ROLE_CONFIG[4].label };
   return <span style={{ fontSize: 11.5, fontWeight: 700, padding: "3px 10px", borderRadius: 20, background: cfg.bg, color: cfg.color }}>{cfg.label || roleName}</span>;
 }
 
