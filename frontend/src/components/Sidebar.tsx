@@ -9,6 +9,7 @@ const ALL_LINKS = [
   { to: "/employees",   icon: Users,           label: "Employees",    permKey: "employees"    },
   { to: "/missed-calls",icon: PhoneMissed,     label: "Missed Calls", permKey: "missed_calls" },
   { to: "/quality-audit",icon: Star,            label: "Quality Audit", permKey: "quality_audit" },
+  { to: "/cross-audit",  icon: Star,            label: "Cross Audit",   permKey: "cross_audit"   },
   { to: "/calls",       icon: PhoneCall,       label: "Call Log",     permKey: "calls"        },
   { to: "/leads",       icon: BookUser,        label: "Leads",        permKey: "leads"        },
   { to: "/teams",       icon: UsersRound,      label: "Teams",        permKey: "teams"        },

@@ -756,3 +756,359 @@ async def get_audited_call_ids(
     rows = await pool.fetch(f"SELECT DISTINCT call_id FROM audit_submissions {where}", *params)
     return [r["call_id"] for r in rows]
 
+
+
+# ============== CROSS AUDIT MODULE ==============
+
+async def _check_cross_audit_access(user: dict, pool: asyncpg.Pool):
+    row = await pool.fetchrow(
+        "SELECT can_view FROM role_permissions WHERE role_id = $1 AND page = 'cross_audit'",
+        int(user.get("role_id", 0))
+    )
+    if not row or not row["can_view"]:
+        raise HTTPException(status_code=403, detail="No access to cross audit")
+
+
+@router.get("/cross-audit/pending")
+async def get_pending_cross_audits(
+    from_date: Optional[str] = Query(default=None),
+    to_date: Optional[str] = Query(default=None),
+    agent_name: Optional[str] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """List completed audits available for cross-auditing (not yet cross-audited)."""
+    await _check_cross_audit_access(_user, pool)
+    filters, params = [], []
+    if from_date:
+        params.append(date.fromisoformat(from_date))
+        filters.append(f"a.audit_date >= ${len(params)}")
+    if to_date:
+        params.append(date.fromisoformat(to_date))
+        filters.append(f"a.audit_date <= ${len(params)}")
+    if agent_name:
+        params.append(f"%{agent_name}%")
+        filters.append(f"a.agent_name ILIKE ${len(params)}")
+
+    where = ("WHERE " + " AND ".join(filters)) if filters else ""
+
+    rows = await pool.fetch(f"""
+        SELECT a.id, a.agent_name, a.auditor_name, a.audit_date, a.percentage,
+               a.zt_failed, a.sales_priority, a.client_number,
+               (SELECT COUNT(*) FROM cross_audit_submissions c WHERE c.original_audit_id = a.id) AS cross_audit_count
+        FROM audit_submissions a
+        {where}
+        ORDER BY a.audit_date DESC, a.id DESC
+        LIMIT 200
+    """, *params)
+    return [dict(r) for r in rows]
+
+
+@router.get("/cross-audit/{original_id}/detail")
+async def get_cross_audit_detail(
+    original_id: int,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Get original audit details for side-by-side cross-audit review."""
+    await _check_cross_audit_access(_user, pool)
+    row = await pool.fetchrow("SELECT * FROM audit_submissions WHERE id = $1", original_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Original audit not found")
+    return dict(row)
+
+
+
+
+def send_cross_audit_email(original_auditor_email: str, data: dict):
+    """Notify original auditor about a cross-audit review of their work."""
+    try:
+        import smtplib, os
+        from email.mime.multipart import MIMEMultipart
+        from email.mime.text import MIMEText
+
+        smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
+        smtp_port = int(os.getenv("SMTP_PORT", "587"))
+        smtp_user = os.getenv("SMTP_USER", "")
+        smtp_pass = os.getenv("SMTP_PASSWORD", "")
+        from_name = os.getenv("SMTP_FROM_NAME", "Quality Audit Team")
+
+        if not original_auditor_email or "@" not in original_auditor_email:
+            print(f"Cross-audit email skipped: no valid email for original auditor")
+            return
+
+        dev = data.get("overall_deviation", 0)
+        dev_color = "#EF4444" if dev > 20 else "#F79009" if dev > 10 else "#12B76A"
+        dev_label = "High Deviation" if dev > 20 else "Moderate Deviation" if dev > 10 else "Consistent"
+
+        html = f"""<!DOCTYPE html>
+<html><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#f9fafb;font-family:Arial,sans-serif;">
+<div style="max-width:600px;margin:0 auto;padding:24px;">
+  <div style="background:linear-gradient(135deg,#6366F1,#8B5CF6);border-radius:12px 12px 0 0;padding:28px 32px;">
+    <p style="color:rgba(255,255,255,0.75);font-size:12px;font-weight:600;text-transform:uppercase;margin:0 0 6px;">Cross Audit Review</p>
+    <h1 style="color:white;font-size:22px;font-weight:800;margin:0 0 4px;">Your Audit Has Been Cross-Reviewed</h1>
+    <p style="color:rgba(255,255,255,0.8);font-size:14px;margin:0;">{data.get("agent_name","")} &middot; Cross-Auditor: {data.get("cross_auditor_name","")}</p>
+  </div>
+  <div style="background:white;border-radius:0 0 12px 12px;padding:32px;border:1px solid #e5e7eb;border-top:none;">
+    <p style="font-size:14px;color:#374151;margin:0 0 24px;">A cross-audit review has been completed on one of your quality audit submissions. Please review the deviation below.</p>
+
+    <div style="display:flex;gap:12px;margin-bottom:24px;">
+      <div style="flex:1;background:#f9fafb;border-radius:10px;padding:16px;text-align:center;">
+        <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;margin:0 0 6px;">Your Score</p>
+        <p style="font-size:24px;font-weight:800;color:#111827;margin:0;">{data.get("original_percentage",0)}%</p>
+      </div>
+      <div style="flex:1;background:#f9fafb;border-radius:10px;padding:16px;text-align:center;">
+        <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;margin:0 0 6px;">Cross-Audit Score</p>
+        <p style="font-size:24px;font-weight:800;color:#111827;margin:0;">{data.get("cross_percentage",0)}%</p>
+      </div>
+    </div>
+
+    <div style="background:{dev_color}15;border:2px solid {dev_color}30;border-radius:10px;padding:18px;text-align:center;margin-bottom:24px;">
+      <p style="font-size:12px;font-weight:700;color:{dev_color};text-transform:uppercase;margin:0 0 6px;">Overall Deviation</p>
+      <p style="font-size:32px;font-weight:800;color:{dev_color};margin:0;">{dev}%</p>
+      <p style="font-size:12px;color:{dev_color};margin:6px 0 0;font-weight:600;">{dev_label}</p>
+    </div>
+
+    {f'<div style="background:#f9fafb;border-radius:8px;padding:16px 18px;margin-bottom:20px;"><p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;margin:0 0 8px;">Reviewer Remarks</p><p style="font-size:13px;color:#111827;line-height:1.6;margin:0;">{data.get("remarks","")}</p></div>' if data.get("remarks") else ""}
+
+    <p style="font-size:13px;color:#6b7280;margin:0;">This review helps maintain consistency across the Quality Audit team. If you have questions about this deviation, reach out to your Cross-Audit reviewer or Super Admin.</p>
+  </div>
+  <p style="text-align:center;font-size:11px;color:#9ca3af;margin-top:16px;">This is an automated message from Sales Intelligence:CallMatrix &middot; LearningShala</p>
+</div>
+</body></html>"""
+
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = f"Cross-Audit Review · {data.get('agent_name','')} · {dev}% Deviation"
+        msg["From"] = f"{data.get('cross_auditor_name','')} via {from_name} <{smtp_user}>"
+        msg["To"] = original_auditor_email
+        msg.attach(MIMEText(html, "html"))
+
+        with smtplib.SMTP(smtp_host, smtp_port) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_pass)
+            server.sendmail(smtp_user, [original_auditor_email], msg.as_string())
+        print(f"Cross-audit email sent to {original_auditor_email}")
+    except Exception as e:
+        print(f"Cross-audit email error: {e}")
+
+@router.post("/cross-audit/submit")
+async def submit_cross_audit(
+    body: dict,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Submit a cross-audit review with deviation calculation."""
+    perm_row = await pool.fetchrow(
+        "SELECT can_edit FROM role_permissions WHERE role_id = $1 AND page = 'cross_audit'",
+        int(_user.get("role_id", 0))
+    )
+    if not perm_row or not perm_row["can_edit"]:
+        raise HTTPException(status_code=403, detail="No edit access to cross audit")
+
+    original_id = body.get("original_audit_id")
+    original = await pool.fetchrow("SELECT * FROM audit_submissions WHERE id = $1", original_id)
+    if not original:
+        raise HTTPException(status_code=404, detail="Original audit not found")
+
+    cross_scores = body.get("cross_scores", {})
+    cross_ctq = body.get("cross_ctq_results", {})
+    cross_zt = body.get("cross_zt_results", {})
+
+    cross_total, cross_max, cross_pct, cross_zt_failed = _calc_score(cross_scores, cross_ctq, cross_zt)
+
+    # Per-parameter deviation
+    original_scores = original["scores"]
+    if isinstance(original_scores, str):
+        original_scores = json.loads(original_scores)
+    deviation_per_param = {}
+    for p in SCORED_PARAMETERS:
+        pid = p["id"]
+        orig_val = float(original_scores.get(pid, 0) or 0)
+        cross_val = float(cross_scores.get(pid, 0) or 0)
+        deviation_per_param[pid] = round(abs(orig_val - cross_val), 2)
+
+    overall_deviation = round(abs(float(original["percentage"]) - cross_pct), 2)
+
+    row = await pool.fetchrow("""
+        INSERT INTO cross_audit_submissions (
+            original_audit_id, cross_auditor_id, cross_auditor_name, original_auditor_name,
+            agent_name, cross_scores, cross_ctq_results, cross_zt_results,
+            cross_total_score, cross_percentage, cross_zt_failed,
+            deviation_per_param, overall_deviation, remarks
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+        RETURNING id, overall_deviation, cross_percentage
+    """,
+        original_id, int(_user["sub"]), _user["name"], original["auditor_name"],
+        original["agent_name"], json.dumps(cross_scores), json.dumps(cross_ctq), json.dumps(cross_zt),
+        cross_total, cross_pct, cross_zt_failed,
+        json.dumps(deviation_per_param), overall_deviation, body.get("remarks", "")
+    )
+
+    # Notify the original auditor via email (non-blocking)
+    auditor_row = await pool.fetchrow("SELECT email FROM users WHERE name = $1 LIMIT 1", original["auditor_name"])
+    if auditor_row and auditor_row["email"]:
+        import asyncio
+        email_data = {
+            "agent_name": original["agent_name"],
+            "cross_auditor_name": _user["name"],
+            "original_percentage": float(original["percentage"]),
+            "cross_percentage": cross_pct,
+            "overall_deviation": overall_deviation,
+            "remarks": body.get("remarks", ""),
+        }
+        asyncio.get_event_loop().run_in_executor(None, send_cross_audit_email, auditor_row["email"], email_data)
+
+    return dict(row)
+
+
+@router.get("/cross-audit/my-reviews")
+async def get_my_cross_audits(
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """List cross-audits done by the current cross-auditor."""
+    await _check_cross_audit_access(_user, pool)
+    rows = await pool.fetch("""
+        SELECT c.*, a.agent_name AS orig_agent_name, a.audit_date AS orig_audit_date, a.percentage AS orig_percentage, a.zt_failed AS orig_zt_failed, a.percentage AS orig_percentage, a.zt_failed AS orig_zt_failed
+        FROM cross_audit_submissions c
+        LEFT JOIN audit_submissions a ON a.id = c.original_audit_id
+        WHERE c.cross_auditor_id = $1
+        ORDER BY c.created_at DESC
+    """, int(_user["sub"]))
+    return [dict(r) for r in rows]
+
+
+@router.get("/cross-audit/deviation-report")
+async def get_deviation_report(
+    from_date: Optional[str] = Query(default=None),
+    to_date: Optional[str] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Auditor deviation report - shows which auditors over/under-score consistently."""
+    await _check_cross_audit_access(_user, pool)
+    role_level = _user.get("role_level", 5)
+
+    filters, params = [], []
+    if from_date:
+        params.append(date.fromisoformat(from_date))
+        filters.append(f"c.created_at::date >= ${len(params)}")
+    if to_date:
+        params.append(date.fromisoformat(to_date))
+        filters.append(f"c.created_at::date <= ${len(params)}")
+
+    # Original auditors can only see their own deviation (view-only)
+    if role_level not in (1, 7):  # not Super Admin, not Cross Auditor
+        params.append(_user["name"])
+        filters.append(f"c.original_auditor_name = ${len(params)}")
+
+    where = ("WHERE " + " AND ".join(filters)) if filters else ""
+
+    rows = await pool.fetch(f"""
+        SELECT
+            c.original_auditor_name AS auditor_name,
+            COUNT(*) AS cross_audit_count,
+            ROUND(AVG(c.overall_deviation), 2) AS avg_deviation,
+            ROUND(AVG(a.percentage), 2) AS avg_original_score,
+            ROUND(AVG(c.cross_percentage), 2) AS avg_cross_score,
+            CASE
+                WHEN AVG(a.percentage) > AVG(c.cross_percentage) THEN 'over-scoring'
+                WHEN AVG(a.percentage) < AVG(c.cross_percentage) THEN 'under-scoring'
+                ELSE 'consistent'
+            END AS tendency
+        FROM cross_audit_submissions c
+        LEFT JOIN audit_submissions a ON a.id = c.original_audit_id
+        {where}
+        GROUP BY c.original_auditor_name
+        ORDER BY avg_deviation DESC
+    """, *params)
+    return [dict(r) for r in rows]
+
+
+@router.get("/cross-audit/{cross_id}/edit-detail")
+async def get_cross_audit_edit_detail(
+    cross_id: int,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Get cross-audit submission for editing, along with original audit."""
+    await _check_cross_audit_access(_user, pool)
+    cross = await pool.fetchrow("SELECT * FROM cross_audit_submissions WHERE id = $1", cross_id)
+    if not cross:
+        raise HTTPException(status_code=404, detail="Cross audit not found")
+    original = await pool.fetchrow("SELECT * FROM audit_submissions WHERE id = $1", cross["original_audit_id"])
+    result = dict(cross)
+    result["original"] = dict(original) if original else None
+    return result
+
+
+@router.put("/cross-audit/{cross_id}")
+async def update_cross_audit(
+    cross_id: int,
+    body: dict,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Update an existing cross-audit submission."""
+    perm_row = await pool.fetchrow(
+        "SELECT can_edit FROM role_permissions WHERE role_id = $1 AND page = 'cross_audit'",
+        int(_user.get("role_id", 0))
+    )
+    if not perm_row or not perm_row["can_edit"]:
+        raise HTTPException(status_code=403, detail="No edit access to cross audit")
+
+    existing = await pool.fetchrow("SELECT * FROM cross_audit_submissions WHERE id = $1", cross_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Cross audit not found")
+
+    original = await pool.fetchrow("SELECT * FROM audit_submissions WHERE id = $1", existing["original_audit_id"])
+
+    cross_scores = body.get("cross_scores", {})
+    cross_ctq = body.get("cross_ctq_results", {})
+    cross_zt = body.get("cross_zt_results", {})
+
+    cross_total, cross_max, cross_pct, cross_zt_failed = _calc_score(cross_scores, cross_ctq, cross_zt)
+
+    original_scores = original["scores"]
+    if isinstance(original_scores, str):
+        original_scores = json.loads(original_scores)
+    deviation_per_param = {}
+    for p in SCORED_PARAMETERS:
+        pid = p["id"]
+        orig_val = float(original_scores.get(pid, 0) or 0)
+        cross_val = float(cross_scores.get(pid, 0) or 0)
+        deviation_per_param[pid] = round(abs(orig_val - cross_val), 2)
+
+    overall_deviation = round(abs(float(original["percentage"]) - cross_pct), 2)
+
+    row = await pool.fetchrow("""
+        UPDATE cross_audit_submissions
+        SET cross_scores=$1, cross_ctq_results=$2, cross_zt_results=$3,
+            cross_total_score=$4, cross_percentage=$5, cross_zt_failed=$6,
+            deviation_per_param=$7, overall_deviation=$8, remarks=$9, updated_at=NOW()
+        WHERE id=$10
+        RETURNING id, overall_deviation, cross_percentage
+    """,
+        json.dumps(cross_scores), json.dumps(cross_ctq), json.dumps(cross_zt),
+        cross_total, cross_pct, cross_zt_failed,
+        json.dumps(deviation_per_param), overall_deviation, body.get("remarks", ""), cross_id
+    )
+    return dict(row)
+
+
+@router.delete("/cross-audit/{cross_id}")
+async def delete_cross_audit(
+    cross_id: int,
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    """Delete a cross-audit submission."""
+    perm_row = await pool.fetchrow(
+        "SELECT can_edit FROM role_permissions WHERE role_id = $1 AND page = 'cross_audit'",
+        int(_user.get("role_id", 0))
+    )
+    if not perm_row or not perm_row["can_edit"]:
+        raise HTTPException(status_code=403, detail="No edit access to cross audit")
+    await pool.execute("DELETE FROM cross_audit_submissions WHERE id = $1", cross_id)
+    return {"status": "deleted"}

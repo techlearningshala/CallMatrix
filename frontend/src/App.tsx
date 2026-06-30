@@ -13,6 +13,7 @@ import Reports from "./pages/Reports";
 import ResetPassword from "./pages/ResetPassword";
 import MissedCalls from "./pages/MissedCalls";
 import QualityAudit from "./pages/QualityAudit";
+import CrossAudit from "./pages/CrossAudit";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFound from "./pages/NotFound";
 import Spinner from "./components/Spinner";
@@ -35,6 +36,7 @@ function AppRoutes() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/missed-calls" element={<ErrorBoundary><Guard><MissedCalls /></Guard></ErrorBoundary>} />
       <Route path="/quality-audit" element={<ErrorBoundary><Guard><QualityAudit /></Guard></ErrorBoundary>} />
+      <Route path="/cross-audit" element={<ErrorBoundary><Guard><CrossAudit /></Guard></ErrorBoundary>} />
       <Route path="/" element={<ErrorBoundary><Guard><Dashboard /></Guard></ErrorBoundary>} />
       <Route path="/employees" element={<ErrorBoundary><Guard><Employees /></Guard></ErrorBoundary>} />
       <Route path="/calls" element={<ErrorBoundary><Guard><CallLog /></Guard></ErrorBoundary>} />

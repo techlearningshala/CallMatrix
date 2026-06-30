@@ -40561,3 +40561,100 @@ For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/St
 2026-06-30 05:45:04,176 INFO __main__ upserting to database
 2026-06-30 05:45:04,342 INFO callyzer_db callyzer: upserted 150 records
 2026-06-30 05:45:04,344 INFO __main__ === done ===
+2026-06-30 06:00:02,213 INFO __main__ === Callyzer live sync started ===
+2026-06-30 06:00:02,213 INFO __main__ window: 2026-06-30 11:10:02 -> 2026-06-30 11:30:02
+2026-06-30 06:00:02,213 INFO callyzer_client callyzer: fetching 2026-06-30 11:10:02 -> 2026-06-30 11:30:02 (unix: 1782798002 -> 1782799202)
+2026-06-30 06:00:02,947 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 06:00:02,953 INFO callyzer_client callyzer: page=1 fetched=100 total=100/188
+2026-06-30 06:00:05,530 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 06:00:05,532 INFO callyzer_client callyzer: page=2 fetched=88 total=188/188
+2026-06-30 06:00:05,533 INFO __main__ transforming 188 records
+2026-06-30 06:00:05,557 INFO __main__ upserting to database
+2026-06-30 06:00:05,854 INFO callyzer_db callyzer: upserted 188 records
+2026-06-30 06:00:05,854 INFO __main__ === done ===
+2026-06-30 06:15:01,211 INFO __main__ === Callyzer live sync started ===
+2026-06-30 06:15:01,211 INFO __main__ window: 2026-06-30 11:25:01 -> 2026-06-30 11:45:01
+2026-06-30 06:15:01,211 INFO callyzer_client callyzer: fetching 2026-06-30 11:25:01 -> 2026-06-30 11:45:01 (unix: 1782798901 -> 1782800101)
+2026-06-30 06:15:01,679 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 06:15:01,680 INFO callyzer_client callyzer: page=1 fetched=100 total=100/201
+2026-06-30 06:15:04,002 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 06:15:04,006 INFO callyzer_client callyzer: page=2 fetched=100 total=200/202
+2026-06-30 06:15:06,200 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 06:15:06,201 INFO callyzer_client callyzer: page=3 fetched=2 total=202/202
+2026-06-30 06:15:06,201 INFO __main__ transforming 202 records
+2026-06-30 06:15:06,209 INFO __main__ upserting to database
+2026-06-30 06:15:06,423 INFO callyzer_db callyzer: upserted 202 records
+2026-06-30 06:15:06,423 INFO __main__ === done ===
+2026-06-30 06:30:02,401 INFO __main__ === Callyzer live sync started ===
+2026-06-30 06:30:02,401 INFO __main__ window: 2026-06-30 11:40:02 -> 2026-06-30 12:00:02
+2026-06-30 06:30:02,402 INFO callyzer_client callyzer: fetching 2026-06-30 11:40:02 -> 2026-06-30 12:00:02 (unix: 1782799802 -> 1782801002)
+2026-06-30 06:30:03,016 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 06:30:03,020 INFO callyzer_client callyzer: page=1 fetched=100 total=100/161
+2026-06-30 06:30:05,281 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 06:30:05,283 INFO callyzer_client callyzer: page=2 fetched=62 total=162/162
+2026-06-30 06:30:05,284 INFO __main__ transforming 162 records
+2026-06-30 06:30:05,292 INFO __main__ upserting to database
+2026-06-30 06:30:05,459 INFO callyzer_db callyzer: upserted 162 records
+2026-06-30 06:30:05,459 INFO __main__ === done ===
+2026-06-30 06:45:01,803 INFO __main__ === Callyzer live sync started ===
+2026-06-30 06:45:01,803 INFO __main__ window: 2026-06-30 11:55:01 -> 2026-06-30 12:15:01
+2026-06-30 06:45:01,803 INFO callyzer_client callyzer: fetching 2026-06-30 11:55:01 -> 2026-06-30 12:15:01 (unix: 1782800701 -> 1782801901)
+2026-06-30 06:45:02,135 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 06:45:02,137 INFO callyzer_client callyzer: page=1 fetched=100 total=100/177
+2026-06-30 06:45:04,411 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 06:45:04,413 INFO callyzer_client callyzer: page=2 fetched=80 total=180/180
+2026-06-30 06:45:04,413 INFO __main__ transforming 180 records
+2026-06-30 06:45:04,419 INFO __main__ upserting to database
+2026-06-30 06:45:04,573 INFO callyzer_db callyzer: upserted 180 records
+2026-06-30 06:45:04,573 INFO __main__ === done ===
+2026-06-30 07:00:02,099 INFO __main__ === Callyzer live sync started ===
+2026-06-30 07:00:02,099 INFO __main__ window: 2026-06-30 12:10:02 -> 2026-06-30 12:30:02
+2026-06-30 07:00:02,099 INFO callyzer_client callyzer: fetching 2026-06-30 12:10:02 -> 2026-06-30 12:30:02 (unix: 1782801602 -> 1782802802)
+2026-06-30 07:00:03,436 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 07:00:03,439 INFO callyzer_client callyzer: page=1 fetched=100 total=100/167
+2026-06-30 07:00:06,462 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 07:00:06,463 INFO callyzer_client callyzer: page=2 fetched=68 total=168/168
+2026-06-30 07:00:06,463 INFO __main__ transforming 168 records
+2026-06-30 07:00:06,470 INFO __main__ upserting to database
+2026-06-30 07:00:06,671 INFO callyzer_db callyzer: upserted 168 records
+2026-06-30 07:00:06,671 INFO __main__ === done ===
+2026-06-30 07:15:01,470 INFO __main__ === Callyzer live sync started ===
+2026-06-30 07:15:01,470 INFO __main__ window: 2026-06-30 12:25:01 -> 2026-06-30 12:45:01
+2026-06-30 07:15:01,470 INFO callyzer_client callyzer: fetching 2026-06-30 12:25:01 -> 2026-06-30 12:45:01 (unix: 1782802501 -> 1782803701)
+2026-06-30 07:15:01,848 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 07:15:01,850 INFO callyzer_client callyzer: page=1 fetched=100 total=100/169
+2026-06-30 07:15:04,110 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 07:15:04,111 INFO callyzer_client callyzer: page=2 fetched=69 total=169/169
+2026-06-30 07:15:04,112 INFO __main__ transforming 169 records
+2026-06-30 07:15:04,118 INFO __main__ upserting to database
+2026-06-30 07:15:04,284 INFO callyzer_db callyzer: upserted 169 records
+2026-06-30 07:15:04,285 INFO __main__ === done ===
+2026-06-30 07:30:01,838 INFO __main__ === Callyzer live sync started ===
+2026-06-30 07:30:01,838 INFO __main__ window: 2026-06-30 12:40:01 -> 2026-06-30 13:00:01
+2026-06-30 07:30:01,838 INFO callyzer_client callyzer: fetching 2026-06-30 12:40:01 -> 2026-06-30 13:00:01 (unix: 1782803401 -> 1782804601)
+2026-06-30 07:30:02,430 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 07:30:02,433 INFO callyzer_client callyzer: page=1 fetched=100 total=100/147
+2026-06-30 07:30:04,686 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 07:30:04,687 INFO callyzer_client callyzer: page=2 fetched=47 total=147/147
+2026-06-30 07:30:04,687 INFO __main__ transforming 147 records
+2026-06-30 07:30:04,697 INFO __main__ upserting to database
+2026-06-30 07:30:04,866 INFO callyzer_db callyzer: upserted 147 records
+2026-06-30 07:30:04,867 INFO __main__ === done ===
+2026-06-30 07:45:01,772 INFO __main__ === Callyzer live sync started ===
+2026-06-30 07:45:01,772 INFO __main__ window: 2026-06-30 12:55:01 -> 2026-06-30 13:15:01
+2026-06-30 07:45:01,772 INFO callyzer_client callyzer: fetching 2026-06-30 12:55:01 -> 2026-06-30 13:15:01 (unix: 1782804301 -> 1782805501)
+2026-06-30 07:45:02,195 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 07:45:02,197 INFO callyzer_client callyzer: page=1 fetched=71 total=71/71
+2026-06-30 07:45:02,198 INFO __main__ transforming 71 records
+2026-06-30 07:45:02,202 INFO __main__ upserting to database
+2026-06-30 07:45:02,311 INFO callyzer_db callyzer: upserted 71 records
+2026-06-30 07:45:02,312 INFO __main__ === done ===
+2026-06-30 08:00:01,353 INFO __main__ === Callyzer live sync started ===
+2026-06-30 08:00:01,354 INFO __main__ window: 2026-06-30 13:10:01 -> 2026-06-30 13:30:01
+2026-06-30 08:00:01,354 INFO callyzer_client callyzer: fetching 2026-06-30 13:10:01 -> 2026-06-30 13:30:01 (unix: 1782805201 -> 1782806401)
+2026-06-30 08:00:01,727 INFO httpx HTTP Request: POST https://api1.callyzer.co/api/v2.1/call-log/history "HTTP/1.1 200 "
+2026-06-30 08:00:01,728 INFO callyzer_client callyzer: page=1 fetched=20 total=20/20
+2026-06-30 08:00:01,728 INFO __main__ transforming 20 records
+2026-06-30 08:00:01,731 INFO __main__ upserting to database
+2026-06-30 08:00:01,766 INFO callyzer_db callyzer: upserted 20 records
+2026-06-30 08:00:01,767 INFO __main__ === done ===
