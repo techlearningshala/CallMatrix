@@ -67,6 +67,8 @@ def send_audit_email(agent_email: str, tl_email: str, data: dict):
 
         pct        = data.get("percentage", 0)
         zt_failed  = data.get("zt_failed", False)
+        ctq_results_check = data.get("ctq_results", {})
+        ctq_failed = any(v == "fail" for v in ctq_results_check.values())
         agent_name = data.get("agent_name", "Agent")
         auditor_name = data.get("auditor_name", "Auditor")
         audit_date = data.get("audit_date", "")
@@ -82,8 +84,8 @@ def send_audit_email(agent_email: str, tl_email: str, data: dict):
         ctq        = data.get("ctq_results", {})
         zt         = data.get("zt_results", {})
 
-        score_color = "#EF4444" if zt_failed or pct < 60 else "#F79009" if pct < 80 else "#12B76A"
-        score_label = "ZT Fatal" if zt_failed else "Needs Improvement" if pct < 60 else "Good" if pct < 80 else "Excellent"
+        score_color = "#EF4444" if zt_failed or ctq_failed or pct < 60 else "#F79009" if pct < 80 else "#12B76A"
+        score_label = "ZT Fatal" if zt_failed else "CTQ Fail" if ctq_failed else "Needs Improvement" if pct < 60 else "Good" if pct < 80 else "Excellent"
 
         # Format duration
         dur_mins = int((call_duration or 0) // 60)
@@ -187,7 +189,7 @@ def send_audit_email(agent_email: str, tl_email: str, data: dict):
     <!-- Score Banner -->
     <div style="background:{score_color}15;border:2px solid {score_color}30;border-radius:10px;padding:20px;text-align:center;margin-bottom:28px;">
       <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:{score_color};margin:0 0 6px;">Overall Quality Score</p>
-      <p style="font-size:48px;font-weight:800;color:{score_color};margin:0;line-height:1;">{"0% (ZT Fatal)" if zt_failed else f"{pct}%"}</p>
+      <p style="font-size:48px;font-weight:800;color:{score_color};margin:0;line-height:1;">{"0% (ZT Fatal)" if zt_failed else "0% (CTQ Fail)" if ctq_failed else f"{pct}%"}</p>
       <p style="font-size:13px;color:{score_color};margin:6px 0 0;font-weight:600;">{score_label} &nbsp;·&nbsp; {total}/{max_s} points</p>
     </div>
 
@@ -247,7 +249,7 @@ def send_audit_email(agent_email: str, tl_email: str, data: dict):
         all_recipients = recipients + cc_emails
 
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = f"Quality Audit · {agent_name} · {pct}% {'(ZT Fatal)' if zt_failed else score_label} · {idate}"
+        msg["Subject"] = f"Quality Audit · {agent_name} · {pct}% {'(ZT Fatal)' if zt_failed else '(CTQ Fail)' if ctq_failed else score_label} · {idate}"
         msg["From"] = f"{auditor_name} via {from_name} <{smtp_user}>"
         msg["To"] = ", ".join(recipients)
         if cc_emails:
@@ -264,8 +266,9 @@ def send_audit_email(agent_email: str, tl_email: str, data: dict):
 
 def _calc_score(scores: dict, ctq: dict, zt: dict):
     zt_failed = any(v == "fail" for v in zt.values())
-    if zt_failed:
-        return 0, MAX_SCORE, 0.0, True
+    ctq_failed = any(v == "fail" for v in ctq.values())
+    if zt_failed or ctq_failed:
+        return 0, MAX_SCORE, 0.0, zt_failed
     total = sum(float(scores.get(p["id"], 0) or 0) for p in SCORED_PARAMETERS)
     pct = round((total / MAX_SCORE) * 100, 2) if MAX_SCORE > 0 else 0
     return round(total, 2), MAX_SCORE, pct, False
