@@ -15,7 +15,7 @@ import { get as apiGet } from "../api/client";
 
 const PAGE_SIZE = 50;
 const SOURCE_OPTS: { value: Source; label: string }[] = [
-  { value: "all",      label: "All"      },
+  { value: "all", label: "All" },
   { value: "smartflo", label: "Smartflo" },
   { value: "callyzer", label: "Callyzer" },
 ];
@@ -45,7 +45,7 @@ export default function CallLog() {
   const [auditCall, setAuditCall] = useState<any>(null);
   const [auditedCallIds, setAuditedCallIds] = useState<Set<string>>(new Set());
   const { data: perms } = usePermissions();
-  const canViewPhone = perms?.calls?.view_phone ?? true;
+  const canViewPhone = perms?.calls?.view_phone ?? false;
   const canAudit = perms?.quality_audit?.edit ?? false;
   const { data: auditedIds } = useQuery({
     queryKey: ["audited-call-ids", dates],
@@ -62,8 +62,8 @@ export default function CallLog() {
     ...(direction && { direction }),
     ...(status && { status }),
   };
-  const { data, isLoading } = useCalls({ 
-    ...params, 
+  const { data, isLoading } = useCalls({
+    ...params,
     ...(teamId ? { team_id: teamId } : {}),
     ...(minDuration ? { min_duration: minDuration } : {}),
     ...(maxDuration ? { max_duration: maxDuration } : {}),
@@ -74,9 +74,9 @@ export default function CallLog() {
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1;
 
   const statCards = data ? [
-    { label: "Total",        value: formatNumber(data.stats.total),          cls: "accent-card-blue"  },
-    { label: "Connected",    value: formatNumber(data.stats.connected),       cls: "accent-card-green" },
-    { label: "Avg Duration", value: formatDuration(data.stats.avg_duration),  cls: "accent-card-amber" },
+    { label: "Total", value: formatNumber(data.stats.total), cls: "accent-card-blue" },
+    { label: "Connected", value: formatNumber(data.stats.connected), cls: "accent-card-green" },
+    { label: "Avg Duration", value: formatDuration(data.stats.avg_duration), cls: "accent-card-amber" },
   ] : [];
 
   return (
@@ -169,10 +169,12 @@ export default function CallLog() {
             <option value="missed">Missed</option>
           </select>
           <button onClick={() => setShowFilters(f => !f)}
-            style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, fontFamily: "inherit",
+            style={{
+              display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, fontFamily: "inherit",
               border: `1px solid ${showFilters ? "var(--accent)" : "var(--border)"}`,
               background: showFilters ? "var(--accent-soft)" : "var(--card)", fontSize: 12, fontWeight: 600,
-              color: showFilters ? "var(--accent)" : "var(--muted)", cursor: "pointer" }}>
+              color: showFilters ? "var(--accent)" : "var(--muted)", cursor: "pointer"
+            }}>
             ⚙ Filters {(minDuration || maxDuration || minTalkTime || maxTalkTime) ? "●" : ""}
           </button>
         </div>
@@ -226,7 +228,8 @@ export default function CallLog() {
                     onMouseLeave={e => (e.currentTarget.style.background = "")}>
                     <td style={{ padding: "11px 16px", fontWeight: 700, color: "var(--ink)", whiteSpace: "nowrap" }}>{c.agent_name ?? "—"}</td>
                     <td style={{ padding: "11px 16px", color: "var(--muted)", fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>
-                      {canViewPhone ? (c.client_number ?? "—") : maskPhone(c.client_number)}
+                      {/* {canViewPhone ? (c.client_number ?? "—") : maskPhone(c.client_number)} */}
+                      {c.client_number ? maskPhone(c.client_number) : "—"}
                     </td>
                     <td style={{ padding: "11px 16px" }}><Badge text={c.direction} /></td>
                     <td style={{ padding: "11px 16px" }}><Badge text={c.status} /></td>
@@ -237,9 +240,11 @@ export default function CallLog() {
                     <td style={{ padding: "11px 16px" }}>
                       {c.recording_url ? (
                         <a href={c.recording_url} target="_blank" rel="noopener noreferrer"
-                          style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600,
+                          style={{
+                            display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600,
                             color: "var(--accent)", textDecoration: "none", padding: "3px 8px",
-                            borderRadius: 6, border: "1px solid var(--accent)", background: "var(--accent-soft)" }}>
+                            borderRadius: 6, border: "1px solid var(--accent)", background: "var(--accent-soft)"
+                          }}>
                           ▶ Play
                         </a>
                       ) : <span style={{ color: "var(--faint)", fontSize: 11 }}>—</span>}
