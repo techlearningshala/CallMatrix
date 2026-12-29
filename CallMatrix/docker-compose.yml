@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: callyser
+      POSTGRES_USER: callyser
+      POSTGRES_PASSWORD: callyser
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - callyser_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U callyser"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://callyser:callyser@db:5432/callyser
+      PRODUCTIVE_THRESHOLD: "60"
+      SKIP_AUTH: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  callyser_db_data:

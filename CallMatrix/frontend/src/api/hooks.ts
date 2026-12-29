@@ -1,0 +1,171 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { get, post, del } from "./client";
+
+export type Source = "all" | "smartflo" | "callyzer";
+
+export interface DateParams { from_date: string; to_date: string; [key: string]: string | number | undefined; }
+
+export const useSummary = (dates: DateParams, source: Source = "all", teamId?: number) =>
+  useQuery({ queryKey: ["summary", dates, source, teamId], queryFn: () => get<Summary>("/dashboard/summary", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string | number>) });
+
+export const useComparison = (source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number) =>
+  useQuery({ queryKey: ["comparison", source, timeParams, teamId], queryFn: () => get<Comparison>("/dashboard/comparison", { source, ...timeParams, ...(teamId ? { team_id: String(teamId) } : {}) }) });
+
+export const useDailyActivity = (dates: DateParams, source: Source = "all", teamId?: number) =>
+  useQuery({ queryKey: ["daily-activity", dates, source, teamId], queryFn: () => get<DailyActivity[]>("/dashboard/daily-activity", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string | number>) });
+
+export const useTopPerformers = (dates: DateParams, source: Source = "all", teamId?: number) =>
+  useQuery({ queryKey: ["top-performers", dates, source, teamId], queryFn: () => get<Performer[]>("/dashboard/top-performers", { ...dates, source, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string | number>) });
+
+export const useEmployees = (dates: DateParams, source: Source = "all", teamId?: number) =>
+  useQuery({ queryKey: ["employees", dates, source, teamId], queryFn: () => get<Employee[]>("/employees", { ...dates, source, ...(teamId ? { team_id: teamId } : {}) } as Record<string, string | number>) });
+
+export const useCalls = (params: CallParams & DateParams & { team_id?: number }) =>
+  useQuery({
+    queryKey: ["calls", params],
+    queryFn: () => get<CallsResponse>("/calls", params as unknown as Record<string, string | number>),
+  });
+
+export const useLeads = (params: LeadParams & DateParams) =>
+  useQuery({
+    queryKey: ["leads", params],
+    queryFn: () => get<LeadsResponse>("/leads", params as unknown as Record<string, string | number>),
+  });
+
+export const useTeams = () =>
+  useQuery({ queryKey: ["teams"], queryFn: () => get<Team[]>("/teams") });
+
+export const useCreateTeam = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name: string; parent_id?: number | null; description?: string | null }) => post("/teams", body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["teams"] }),
+  });
+};
+
+export const useDeleteTeam = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => del(`/teams/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["teams"] }),
+  });
+};
+
+export const useAddMember = (teamId: number) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { agent_number: string; agent_name: string }) =>
+      post(`/teams/${teamId}/members`, body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["teams"] }),
+  });
+};
+
+export const useRemoveMember = (teamId: number) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (agentName: string) =>
+      del(`/teams/${teamId}/members/${encodeURIComponent(agentName)}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["teams"] }),
+  });
+};
+
+export const useTargets = () =>
+  useQuery({ queryKey: ["targets"], queryFn: () => get<Target[]>("/settings/targets") });
+
+export const useSetTarget = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { target_type: string; value: number; team_id?: number }) =>
+      post("/settings/targets", body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["targets"] }),
+  });
+};
+
+export const useBlacklist = () =>
+  useQuery({ queryKey: ["blacklist"], queryFn: () => get<BlacklistEntry[]>("/settings/blacklist") });
+
+export const useAddBlacklist = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { phone_number: string; reason?: string }) =>
+      post("/settings/blacklist", body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["blacklist"] }),
+  });
+};
+
+export const useRemoveBlacklist = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (phone: string) => del(`/settings/blacklist/${encodeURIComponent(phone)}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["blacklist"] }),
+  });
+};
+
+// ── Types ──────────────────────────────────────────────────────────────────────
+
+export interface Summary {
+  total_calls: number; incoming: number; outgoing: number;
+  connected: number; missed: number; talk_time_seconds: number;
+  incoming_duration: number; outgoing_duration: number;
+  productive_calls: number; active_agents: number; connect_rate: number;
+}
+
+export interface PeriodStats {
+  period: { from: string; to: string };
+  total_calls: number; call_duration: number;
+  incoming: number; incoming_duration: number;
+  outgoing: number; outgoing_duration: number; missed: number;
+  connected: number; productive: number;
+  avg_outbound_duration: number; unique_clients: number;
+}
+
+export interface Comparison { today: PeriodStats; yesterday: PeriodStats; last_week: PeriodStats; }
+
+export interface DailyActivity { day: string; outgoing: number; incoming: number; }
+
+export interface Performer {
+  agent_name: string | null; agent_number: string | null;
+  calls: number; connected: number; connect_rate: number;
+  talk_time: number; avg_duration: number; productive: number; leads: number;
+}
+
+export interface Employee {
+  agent_name: string | null; agent_number: string | null;
+  calls: number; outgoing: number; incoming: number;
+  connected: number; connect_rate: number; talk_time: number;
+  avg_duration: number; productive: number; unique_leads: number; active_days: number;
+}
+
+export interface CallRecord {
+  call_id: string; agent_name: string | null; agent_number: string | null;
+  client_number: string; direction: string; status: string;
+  disposition: string | null; start_time: string;
+  call_duration: number; talk_time: number;
+  campaign_name: string | null; recording_url: string | null;
+}
+
+export interface CallsStats { total: number; connected: number; avg_duration: number; }
+export interface CallsResponse { stats: CallsStats; total: number; page: number; limit: number; results: CallRecord[]; }
+export interface CallParams { page?: number; limit?: number; search?: string; direction?: string; status?: string; }
+
+export interface LeadRecord {
+  client_number: string; calls: number; connected: number;
+  talk_time: number; avg_duration: number; reps: number;
+  first_contact: string; last_contact: string;
+}
+
+export interface LeadsSummary { total_leads: number; avg_talk_time: number; avg_calls_per_lead: number; multi_rep_leads: number; }
+export interface LeadsResponse { summary: LeadsSummary; total: number; page: number; limit: number; results: LeadRecord[]; }
+export interface LeadParams { page?: number; limit?: number; search?: string; }
+
+export interface TeamMember { agent_number: string; agent_name: string | null; }
+export interface Team { id: number; name: string; members: TeamMember[]; }
+
+export interface Target { id: number; team_id: number | null; target_type: string; value: number; }
+export interface BlacklistEntry { phone_number: string; reason: string | null; created_at: string; }
+
+export const useHourlyActivity = (dates: DateParams, source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number) =>
+  useQuery({ queryKey: ["hourly-activity", dates, source, timeParams, teamId], queryFn: () => get<any[]>("/dashboard/hourly-activity", { ...dates, source, ...timeParams, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string>) });
+
+export const useCallDistribution = (dates: DateParams, source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number) =>
+  useQuery({ queryKey: ["call-distribution", dates, source, timeParams, teamId], queryFn: () => get<any>("/dashboard/call-distribution", { ...dates, source, ...timeParams, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string>) });

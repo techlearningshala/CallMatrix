@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: callyser-ingestion-nightly
+  namespace: callyser
+spec:
+  # 2 AM IST = 8:30 PM UTC (IST = UTC+5:30)
+  schedule: "30 20 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      # Nightly job is allowed more retries and time
+      backoffLimit: 3
+      activeDeadlineSeconds: 7200   # 2-hour hard limit
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backfill
+              image: callyser/ingestion:latest
+              # Reconcile yesterday — catches any calls that arrived late
+              command:
+                - python
+                - backfill.py
+                - "--from"
+                - "$(date -d 'yesterday' +%Y-%m-%d)"
+                - "--to"
+                - "$(date -d 'yesterday' +%Y-%m-%d)"
+              envFrom:
+                - secretRef:
+                    name: callyser-secrets
+              resources:
+                requests:
+                  cpu: "200m"
+                  memory: "256Mi"
+                limits:
+                  cpu: "1000m"
+                  memory: "512Mi"

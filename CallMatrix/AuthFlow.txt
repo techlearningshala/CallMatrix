@@ -1,0 +1,203 @@
+Authentication Using Tokens
+Welcome! Here you will have access to all the resources necessary to build an application successfully.
+
+At its core, Tata Cloud Telephony uses JWTs to provide RESTful access to its resources.
+
+Here are some specific resources and guides to get you started in a jiffy!
+
+📘
+About Access Tokens
+
+Permanent Access Token: You need to contact Tata cloud telephony support for unlimited access token.
+Short-Lived Token: Herein, you can access a 1-hour valid token using server-side JWT assertion.
+Note: The token does not contain any information about the user and only contains authorization information for running an API.
+Requesting a Token
+
+You can request the token in the following manner:
+
+Generate Token
+
+curl --request POST \
+  --url https://api-smartflo.tatateleservices.com/v1/auth/login \
+  --header 'Accept: application/json' \
+  --header 'Content-Type: application/json' \
+  --data '{"email":"email@example.com","password":"password"}'
+The below video illustrates the token fetching mechanism to get a short-lived token.
+
+
+Let's understand the Request and Response Variables in detail.
+
+Request Variables (Body Params)
+
+You can retrieve the access token by entering the below-mentioned values in the Request Variables:
+
+Variable	Description	Data Type
+email	The login ID of the client.	String
+password	The password of the client.	String
+Response Variables
+
+When the Request Variables are parsed, you will get Response Variables in return. They will contain the unique access token which can be used for running an API.
+The response variables are as following:
+
+Variables	Description	Data Type
+success	The token generate status.	Boolean
+access_token	The generated access token. Copy this code and use it in all your APIs which ask for authorization.	String
+token_type	The type of the token generated.	String
+expires_in	The time for which the token is valid.	Number
+Using the API Token
+
+Once you have the access token, refer to the video to learn how to run an API using the token.
+
+
+Refreshing a Token
+
+The short-lived tokens have a lifetime of 60 minutes, after which you will have to request a refresh token, like in the example shown below.
+
+Refresh Token
+
+curl --request POST \
+  --url https://api-smartflo.tatateleservices.com/v1/auth/refresh \
+  --header 'Accept: application/json' \
+  --header 'Authorization: yourtokengoeshere'
+
+  Generate a Token
+POST
+https://api-smartflo.tatateleservices.com/v1/auth/login
+
+
+This API allows you to generate an authentication token.
+Recent Requests
+
+Log in to see full request history
+TIME	STATUS	USER AGENT	
+Make a request to see history.
+
+Requesting a Token
+
+You can request the token in the following manner:
+
+Generate Token
+
+curl --request POST \
+  --url https://api-smartflo.tatateleservices.com/v1/auth/login \
+  --header 'Accept: application/json' \
+  --header 'Content-Type: application/json' \
+  --data '{"email":"email@example.com","password":"password"}'
+Let's understand the Request and Response Variables in detail.
+
+Request Variables (Body Params)
+
+You can retrieve the access token by entering the below-mentioned values in the Request Variables:
+
+Variable	Description	Data Type
+email	The login ID of the client.	String
+password	The password of the client.	String
+Response Variables
+
+When the Request Variables are parsed, you will get Response Variables in return. They will contain the unique access token which can be used for running an API.
+The response variables are as following:
+
+Variables	Description	Data Type
+success	Indicates the status of the token generation. The value of this parameter will be either True or False	Boolean
+access_token	The generated access token. Copy this code and use it in all your APIs requesting authorization.	String
+token_type	The type of the token generated (Bearer)	String
+expires_in	The time (Seconds) for which the token is valid.	Number
+number_of_days_left	Indicates how many days remain before your password expires, based on the 90-day password reset policy.	Number
+json
+
+Success Respone
+
+{
+""success"": true,
+""access_token"": ""eyJ0eXAiOiJKV1XXXXXXXXXXXXy_geJMxZywZb9v6M0igZkKTuys8"",
+""token_type"": ""bearer"",
+""expires_in"": 3600,
+""number_of_days_left"": 30
+}
+json
+
+Failed Responses
+
+{
+"success": false,
+"message": "The username or password is incorrect.",
+"login_failed_count": 1
+}
+
+OR
+
+{
+"success": false,
+"message": "Invalid credentials"
+}
+
+Body Params
+email
+string
+Enter Login id of the account
+password
+string
+enter password of the account
+
+Response
+
+200
+
+
+Refresh a Token
+POST
+https://api-smartflo.tatateleservices.com/v1/auth/refresh
+
+
+This API allows you to refresh an authentication token.
+Recent Requests
+
+Log in to see full request history
+TIME	STATUS	USER AGENT	
+Make a request to see history.
+
+Refreshing a Token
+
+The short-lived tokens have a lifetime of 60 minutes, after which you will have to request a refresh token, like in the example shown below.
+
+Refresh Token
+
+curl --request POST \
+  --url https://api-smartflo.tatateleservices.com/v1/auth/refresh \
+  --header 'Accept: application/json' \
+  --header 'Authorization: yourtokengoeshere'
+JSON
+
+Success Response
+
+{
+"success": true,
+"access_token": "eyJ0eXAiOiJKV1XXXXXXg5cWP0",
+"token_type": "bearer",
+"expires_in": 3600,
+"number_of_days_left": 0
+}
+JSON
+
+Failed Respone
+
+{
+"success": false,
+"message": "Invalid token provided"
+}
+
+Headers
+Authorization
+string
+required
+
+Responses
+
+
+200
+200
+
+
+
+400
+400

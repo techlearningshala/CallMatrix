@@ -1,0 +1,186 @@
+from typing import Optional
+
+import asyncpg
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+import auth
+from deps import DateRange, get_pool
+
+router = APIRouter()
+
+_NO_BLACKLIST = "client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)"
+
+
+def _source_table(source: str) -> str:
+    if source == "smartflo":
+        return "calls"
+    if source == "callyzer":
+        return "callyzer_calls"
+    return "unified_calls"
+
+
+def _blacklist(source: str) -> str:
+    if source == "callyzer":
+        return "1=1"
+    return _NO_BLACKLIST
+
+
+@router.get("")
+async def leaderboard(
+    dates: DateRange = Depends(),
+    search: Optional[str] = Query(default=None),
+    campaign: Optional[str] = Query(default=None),
+    sort_by: str = Query(default="calls"),
+    productive_threshold: int = Query(default=60),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    team_filter = "AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = %d AND agent_name IS NOT NULL)" % team_id if team_id else ""
+    team_filter = f"AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = {team_id} AND agent_name IS NOT NULL)" if team_id else ""
+    valid_sorts = {"calls", "talk_time", "connect_rate", "productive", "unique_leads"}
+    order = sort_by if sort_by in valid_sorts else "calls"
+    t     = _source_table(source)
+
+    # campaign filter only applies to smartflo (callyzer has no campaign_name)
+    campaign_filter = "AND ($5::text IS NULL OR campaign_name = $5)" if source == "smartflo" else ""
+
+    sql = f"""
+        SELECT
+            agent_name,
+            STRING_AGG(DISTINCT agent_number, ', ') AS agent_number,
+            COUNT(*) AS calls,
+            COUNT(*) FILTER (WHERE direction = 'outbound') AS outgoing,
+            COUNT(*) FILTER (WHERE direction = 'inbound') AS incoming,
+            COUNT(*) FILTER (WHERE status = 'connected') AS connected,
+            ROUND(COUNT(*) FILTER (WHERE status = 'connected') * 100.0 / NULLIF(COUNT(*), 0), 1) AS connect_rate,
+            COALESCE(SUM(talk_time), 0) AS talk_time,
+            ROUND(AVG(call_duration) FILTER (WHERE status = 'connected')) AS avg_duration,
+            COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
+            COUNT(DISTINCT client_number) AS unique_leads,
+            COUNT(DISTINCT start_time::date) AS active_days,
+            MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
+            MAX(start_time AT TIME ZONE 'Asia/Kolkata') AS last_call
+        FROM {t}
+        WHERE start_time::date BETWEEN $1 AND $2
+          AND {_blacklist(source)}
+          AND ($4::text IS NULL OR LOWER(agent_name) LIKE '%' || LOWER($4) || '%')
+          {campaign_filter}
+          {team_filter}
+        GROUP BY agent_name
+        ORDER BY {order} DESC
+    """
+
+    if source == "smartflo":
+        rows = await pool.fetch(sql, dates.from_date, dates.to_date, productive_threshold, search, campaign)
+    else:
+        rows = await pool.fetch(sql, dates.from_date, dates.to_date, productive_threshold, search)
+
+    return [dict(r) for r in rows]
+
+
+@router.get("/{agent_number}/profile")
+async def employee_profile(
+    agent_number: str,
+    dates: DateRange = Depends(),
+    productive_threshold: int = Query(default=60),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    t   = _source_table(source)
+    sql = f"""
+        SELECT
+            agent_name,
+            STRING_AGG(DISTINCT agent_number, ', ') AS agent_number,
+            COUNT(*) AS total_calls,
+            COUNT(*) FILTER (WHERE direction = 'outbound') AS outgoing,
+            COUNT(*) FILTER (WHERE direction = 'inbound') AS incoming,
+            COUNT(*) FILTER (WHERE status = 'missed') AS missed,
+            COUNT(*) FILTER (WHERE status = 'connected') AS connected,
+            ROUND(COUNT(*) FILTER (WHERE status = 'connected') * 100.0 / NULLIF(COUNT(*), 0), 1) AS connect_rate,
+            COALESCE(SUM(talk_time), 0) AS talk_time,
+            ROUND(AVG(call_duration) FILTER (WHERE status = 'connected')) AS avg_duration,
+            COUNT(*) FILTER (WHERE talk_time > $3) AS productive,
+            COUNT(DISTINCT client_number) AS unique_leads,
+            COUNT(DISTINCT start_time::date) AS active_days,
+            MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
+            MAX(start_time AT TIME ZONE 'Asia/Kolkata') AS last_call
+        FROM {t}
+        WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
+          AND start_time::date BETWEEN $2 AND $4
+          AND {_blacklist(source)}
+        GROUP BY agent_name
+    """
+    row = await pool.fetchrow(sql, agent_number, dates.from_date, productive_threshold, dates.to_date)
+    if not row:
+        raise HTTPException(status_code=404, detail="Employee not found")
+    teams = await pool.fetch(
+        "SELECT t.id, t.name FROM teams t JOIN team_members tm ON t.id = tm.team_id WHERE tm.agent_number = $1",
+        agent_number,
+    )
+    return {**dict(row), "teams": [dict(t) for t in teams]}
+
+
+@router.get("/{agent_number}/activity")
+async def employee_activity(
+    agent_number: str,
+    dates: DateRange = Depends(),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    t   = _source_table(source)
+    sql = f"""
+        SELECT
+            start_time::date AS day,
+            COUNT(*) FILTER (WHERE direction = 'outbound') AS outgoing,
+            COUNT(*) FILTER (WHERE direction = 'inbound') AS incoming,
+            COUNT(*) FILTER (WHERE status = 'connected') AS connected
+        FROM {t}
+        WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
+          AND start_time::date BETWEEN $2 AND $3
+          AND {_blacklist(source)}
+        GROUP BY day
+        ORDER BY day
+    """
+    rows = await pool.fetch(sql, agent_number, dates.from_date, dates.to_date)
+    return [dict(r) for r in rows]
+
+
+@router.get("/{agent_number}/calls")
+async def employee_calls(
+    agent_number: str,
+    dates: DateRange = Depends(),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, le=100),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    t      = _source_table(source)
+    offset = (page - 1) * limit
+    sql    = f"""
+        SELECT
+            call_id, client_number, direction, status, disposition,
+            start_time, call_duration, talk_time, recording_url
+        FROM {t}
+        WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
+          AND start_time::date BETWEEN $2 AND $3
+          AND {_blacklist(source)}
+        ORDER BY start_time DESC
+        LIMIT $4 OFFSET $5
+    """
+    rows      = await pool.fetch(sql, agent_number, dates.from_date, dates.to_date, limit, offset)
+    total_sql = f"""
+        SELECT COUNT(*) FROM {t}
+        WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
+          AND start_time::date BETWEEN $2 AND $3
+          AND {_blacklist(source)}
+    """
+    total = await pool.fetchval(total_sql, agent_number, dates.from_date, dates.to_date)
+    return {"total": total, "page": page, "limit": limit, "results": [dict(r) for r in rows]}

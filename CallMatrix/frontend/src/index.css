@@ -1,0 +1,341 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #F8F7F4;
+  --bg-card: #FFFFFF;
+  --bg-hover: #F1F0ED;
+  --bg-subtle: #F8FAFC;
+  --border: #E5E4DF;
+  --text-ink: #1A1A2E;
+  --text-muted: #64748B;
+  --text-faint: #94A3B8;
+  --accent-soft: rgba(255, 107, 157, 0.10);
+  --accent-glow: rgba(255, 107, 157, 0.20);
+  --positive-soft: rgba(16, 185, 129, 0.10);
+  --negative-soft: rgba(239, 68, 68, 0.10);
+}
+
+body.dark-mode {
+  --bg: #252B3B;
+  --bg-card: #2D3142;
+  --bg-hover: #353B52;
+  --bg-subtle: #2A3045;
+  --border: #3D4461;
+  --text-ink: #F1F5F9;
+  --text-muted: #94A3B8;
+  --text-faint: #64748B;
+  --accent-soft: rgba(255, 20, 147, 0.15);
+  --accent-glow: rgba(255, 20, 147, 0.25);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* Apply dark bg to all white/light elements */
+body.dark-mode [style*="background: white"],
+body.dark-mode [style*="background:white"],
+body.dark-mode [style*="background: #FFFFFF"],
+body.dark-mode [style*="background: rgb(255, 255, 255)"] {
+  background: var(--bg-card) !important;
+}
+
+body.dark-mode [style*="background: #FAFAFA"],
+body.dark-mode [style*="background: #F8FAFC"],
+body.dark-mode [style*="background: #F8F7F4"] {
+  background: var(--bg-subtle) !important;
+}
+
+body.dark-mode [style*="background: #F1F5F9"],
+body.dark-mode [style*="background: #F3F4F6"],
+body.dark-mode [style*="background: #EFF6FF"] {
+  background: var(--bg-hover) !important;
+}
+
+body.dark-mode [style*="color: #0F172A"],
+body.dark-mode [style*="color: #1A1A2E"],
+body.dark-mode [style*="color: #334155"],
+body.dark-mode [style*="color: #1E293B"] {
+  color: var(--text-ink) !important;
+}
+
+body.dark-mode [style*="color: #475569"],
+body.dark-mode [style*="color: #64748B"] {
+  color: var(--text-muted) !important;
+}
+
+body.dark-mode [style*="color: #94A3B8"],
+body.dark-mode [style*="color: #CBD5E1"] {
+  color: var(--text-faint) !important;
+}
+
+body.dark-mode [style*="border"][style*="#E2E8F0"],
+body.dark-mode [style*="border"][style*="#F1F5F9"],
+body.dark-mode [style*="border"][style*="#E5E4DF"],
+body.dark-mode [style*="border"][style*="#F8FAFC"] {
+  border-color: var(--border) !important;
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background: var(--bg-subtle) !important;
+  color: var(--text-ink) !important;
+  border-color: var(--border) !important;
+}
+
+body.dark-mode .bg-white { background: var(--bg-card) !important; }
+body.dark-mode .bg-canvas { background: var(--bg) !important; }
+body.dark-mode .border-line { border-color: var(--border) !important; }
+body.dark-mode .text-ink { color: var(--text-ink) !important; }
+body.dark-mode .text-muted { color: var(--text-muted) !important; }
+body.dark-mode .text-faint { color: var(--text-faint) !important; }
+body.dark-mode .hover\:bg-hover:hover { background: var(--bg-hover) !important; }
+
+/* Blanket dark mode for all remaining white/light backgrounds */
+body.dark-mode * {
+  border-color: var(--border) !important;
+}
+
+body.dark-mode div,
+body.dark-mode td,
+body.dark-mode th,
+body.dark-mode tr,
+body.dark-mode section,
+body.dark-mode article,
+body.dark-mode header,
+body.dark-mode nav,
+body.dark-mode main,
+body.dark-mode aside {
+  background-color: inherit;
+}
+
+body.dark-mode [style*="background"] {
+  --white-replace: var(--bg-card);
+}
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--border); }
+::-webkit-scrollbar-thumb { background: var(--text-faint); border-radius: 2px; }
+
+.data-table tbody tr { transition: background 150ms ease; }
+.data-table tbody tr:hover { background: var(--bg-hover); }
+
+/* Force dark backgrounds */
+body.dark-mode [style*="background: white"],
+body.dark-mode [style*="background: #fff"],
+body.dark-mode [style*="background: #FFF"],
+body.dark-mode [style*="background: rgb(255,255,255)"],
+body.dark-mode [style*='background: "white"'] { background: #1A1D27 !important; }
+
+body.dark-mode [style*="background: #FAFAFA"],
+body.dark-mode [style*="background: #F8FAFC"],
+body.dark-mode [style*="background: #F8F7F4"],
+body.dark-mode [style*="background: #F1F5F9"],
+body.dark-mode [style*="background: #F3F4F6"],
+body.dark-mode [style*="background: #FAFBFC"] { background: #22263A !important; }
+
+body.dark-mode [style*="background: #1E293B"] { background: #0F1117 !important; }
+
+/* Force text colors */
+body.dark-mode [style*="color: #0F172A"],
+body.dark-mode [style*="color: #1A1A2E"],
+body.dark-mode [style*="color: #334155"],
+body.dark-mode [style*="color: #1E293B"] { color: #F1F5F9 !important; }
+
+body.dark-mode [style*="color: #475569"],
+body.dark-mode [style*="color: #64748B"] { color: #94A3B8 !important; }
+
+/* Force borders */
+body.dark-mode [style*="border-bottom: 1px solid #F"],
+body.dark-mode [style*="border-bottom: 1.5px solid #E"],
+body.dark-mode [style*="border: 1px solid #E"],
+body.dark-mode [style*="border: 1.5px solid #E"] { border-color: #2A2D3E !important; }
+
+/* Inputs */
+body.dark-mode input,
+body.dark-mode select { background: #1E2235 !important; color: #F1F5F9 !important; border-color: #2A2D3E !important; }
+
+/* Override with softer dark colors */
+body.dark-mode [style*="background: white"],
+body.dark-mode [style*="background: #fff"],
+body.dark-mode [style*="background: #FFF"],
+body.dark-mode [style*='background: "white"'] { background: #2D3142 !important; }
+
+body.dark-mode [style*="background: #FAFAFA"],
+body.dark-mode [style*="background: #F8FAFC"],
+body.dark-mode [style*="background: #F8F7F4"],
+body.dark-mode [style*="background: #F1F5F9"],
+body.dark-mode [style*="background: #F3F4F6"] { background: #353B52 !important; }
+
+body.dark-mode [style*="background: #1E293B"] { background: #252B3B !important; }
+
+body.dark-mode [style*="color: #0F172A"],
+body.dark-mode [style*="color: #1A1A2E"],
+body.dark-mode [style*="color: #334155"],
+body.dark-mode [style*="color: #1E293B"] { color: #E2E8F0 !important; }
+
+body.dark-mode [style*="color: #475569"],
+body.dark-mode [style*="color: #64748B"] { color: #A0AEC0 !important; }
+
+body.dark-mode [style*="border-bottom: 1px solid #F"],
+body.dark-mode [style*="border-bottom: 1.5px solid #E"],
+body.dark-mode [style*="border: 1px solid #E"],
+body.dark-mode [style*="border: 1.5px solid #E"] { border-color: #3D4461 !important; }
+
+body.dark-mode input,
+body.dark-mode select { background: #353B52 !important; color: #E2E8F0 !important; border-color: #3D4461 !important; }
+
+body.dark-mode .bg-white { background: #2D3142 !important; }
+body.dark-mode .bg-canvas { background: #252B3B !important; }
+body.dark-mode .border-line { border-color: #3D4461 !important; }
+body.dark-mode .text-ink { color: #E2E8F0 !important; }
+body.dark-mode .text-muted { color: #A0AEC0 !important; }
+body.dark-mode .text-faint { color: #718096 !important; }
+body.dark-mode .hover\:bg-hover:hover { background: #353B52 !important; }
+
+/* Target alternating white rows specifically */
+body.dark-mode [style*="background: white"],
+body.dark-mode [style*="background:white"],
+body.dark-mode [style*='background: "white"'],
+body.dark-mode [style*="background-color: white"] { 
+  background: #2D3142 !important; 
+  color: #E2E8F0 !important;
+}
+
+/* Period comparison today card dark header */
+body.dark-mode [style*="background: #1E293B"] { 
+  background: #1A2035 !important; 
+}
+
+/* Tables alternating rows */
+body.dark-mode tr:nth-child(even) td { background: #353B52 !important; }
+body.dark-mode tr:nth-child(odd) td { background: #2D3142 !important; }
+body.dark-mode th { background: #353B52 !important; color: #A0AEC0 !important; }
+
+/* Fix remaining white cards in period comparison */
+body.dark-mode [style*="background: #F8FAFC"],
+body.dark-mode [style*="background: #F1F5F9"],
+body.dark-mode [style*="background: #FAFAFA"],
+body.dark-mode [style*="background: #F8F7F4"],
+body.dark-mode [style*="background: #F3F4F6"],
+body.dark-mode [style*="background: #EFF6FF"],
+body.dark-mode [style*="background: #FFF7ED"],
+body.dark-mode [style*="background: #F0FDF4"],
+body.dark-mode [style*="background: #FEF2F2"],
+body.dark-mode [style*="background: #FFFBEB"],
+body.dark-mode [style*="background: #FFF0F7"],
+body.dark-mode [style*="background: #FFF1F2"],
+body.dark-mode [style*="background: #F5F3FF"] {
+  background: #353B52 !important;
+}
+
+/* Fix white text on dark headers becoming invisible */
+body.dark-mode [style*="background: #1E293B"] { background: #1A2035 !important; }
+body.dark-mode [style*="background: #0F172A"] { background: #1A2035 !important; }
+
+/* Fix badge backgrounds */
+body.dark-mode [style*="background: #F0FDF4"] { background: rgba(16,185,129,0.15) !important; }
+body.dark-mode [style*="background: #FEF2F2"] { background: rgba(239,68,68,0.15) !important; }
+body.dark-mode [style*="background: #EFF6FF"] { background: rgba(59,130,246,0.15) !important; }
+body.dark-mode [style*="background: #F5F3FF"] { background: rgba(124,58,237,0.15) !important; }
+body.dark-mode [style*="background: #FFFBEB"] { background: rgba(245,158,11,0.15) !important; }
+body.dark-mode [style*="background: #FFF0F7"] { background: rgba(255,20,147,0.15) !important; }
+
+/* Period comparison cards - yesterday and last week */
+body.dark-mode [style*="background: white"] { background: #2D3142 !important; }
+body.dark-mode [style*='background: "white"'] { background: #2D3142 !important; }
+body.dark-mode [style*="backgroundColor: white"] { background: #2D3142 !important; }
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media (max-width: 768px) {
+
+  /* Dashboard filters - stack vertically */
+  .dash-controls {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .dash-controls > * {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* Source + time toggles wrap */
+  .filter-toggle {
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+  }
+
+  /* Period comparison - stack vertically */
+  .period-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Call breakdown - stack vertically */
+  .breakdown-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* KPI cards - 2 per row on mobile */
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  /* Inbound/Outbound/Outcomes - stack */
+  .ioo-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Hide time pickers on mobile, show only presets */
+  .time-pickers {
+    display: none !important;
+  }
+
+  /* Tables - horizontal scroll */
+  .table-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* Reduce padding */
+  .lg\:p-8 {
+    padding: 1rem !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Tabs - scrollable on mobile */
+  .tab-row {
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* Date filter - compact */
+  .date-filter-wrap {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+
+  /* Analytics cards - stack */
+  .analytics-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Detailed summary - 2 col on mobile */
+  .detail-summary-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}

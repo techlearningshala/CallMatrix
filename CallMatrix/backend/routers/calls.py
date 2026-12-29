@@ -1,0 +1,115 @@
+from typing import Optional
+
+import asyncpg
+from fastapi import APIRouter, Depends, Query
+
+import auth
+from deps import DateRange, get_pool
+
+router = APIRouter()
+
+_NO_BLACKLIST = "client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)"
+
+
+def _source_table(source: str) -> str:
+    if source == "smartflo":
+        return "calls"
+    if source == "callyzer":
+        return "callyzer_calls"
+    return "unified_calls"
+
+
+def _blacklist(source: str) -> str:
+    if source == "callyzer":
+        return "1=1"
+    return _NO_BLACKLIST
+
+
+@router.get("")
+async def call_log(
+    dates: DateRange = Depends(),
+    agent: Optional[str] = Query(default=None),
+    direction: Optional[str] = Query(default=None),
+    status: Optional[str] = Query(default=None),
+    search: Optional[str] = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=50, le=200),
+    source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
+    team_id: Optional[int] = Query(default=None),
+    pool: asyncpg.Pool = Depends(get_pool),
+    _user: dict = Depends(auth.get_current_user),
+):
+    offset = (page - 1) * limit
+    t = _source_table(source)
+    bl = _blacklist(source)
+    team_filter = f"AND agent_name IN (SELECT agent_name FROM team_members WHERE team_id = {team_id} AND agent_name IS NOT NULL)" if team_id else ""
+
+    rows = await pool.fetch(
+        f"""
+        SELECT
+            call_id, agent_name, agent_number, client_number,
+            direction, status, disposition,
+            start_time, call_duration, talk_time,
+            recording_url
+        FROM {t}
+        WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          AND {bl}
+          AND ($3::text IS NULL OR agent_number = $3)
+          AND ($4::text IS NULL OR direction = $4)
+          AND ($5::text IS NULL OR status = $5)
+          AND (
+              $6::text IS NULL
+              OR agent_name    ILIKE '%' || $6 || '%'
+              OR client_number ILIKE '%' || $6 || '%'
+          )
+        ORDER BY start_time DESC
+        LIMIT $7 OFFSET $8
+        """,
+        dates.from_date, dates.to_date, agent, direction, status, search, limit, offset,
+    )
+
+    total = await pool.fetchval(
+        f"""
+        SELECT COUNT(*) FROM {t}
+        WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          AND {bl}
+          AND ($3::text IS NULL OR agent_number = $3)
+          AND ($4::text IS NULL OR direction = $4)
+          AND ($5::text IS NULL OR status = $5)
+          AND (
+              $6::text IS NULL
+              OR agent_name    ILIKE '%' || $6 || '%'
+              OR client_number ILIKE '%' || $6 || '%'
+          )
+        """,
+        dates.from_date, dates.to_date, agent, direction, status, search,
+    )
+
+    stats = await pool.fetchrow(
+        f"""
+        SELECT
+            COUNT(*)                                           AS total,
+            COUNT(*) FILTER (WHERE status = 'connected')      AS connected,
+            ROUND(AVG(call_duration))                         AS avg_duration
+        FROM {t}
+        WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          AND {bl}
+          AND ($3::text IS NULL OR agent_number = $3)
+          AND ($4::text IS NULL OR direction = $4)
+          AND ($5::text IS NULL OR status = $5)
+          AND (
+              $6::text IS NULL
+              OR agent_name    ILIKE '%' || $6 || '%'
+              OR client_number ILIKE '%' || $6 || '%'
+          )
+        """,
+        dates.from_date, dates.to_date, agent, direction, status, search,
+    )
+
+    return {
+        "stats": dict(stats),
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "results": [dict(r) for r in rows],
+    }
