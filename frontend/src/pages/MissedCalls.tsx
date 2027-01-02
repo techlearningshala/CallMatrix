@@ -4,6 +4,7 @@ import { Search, Download, ChevronDown, ChevronUp, Phone, PhoneIncoming, PhoneMi
 import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import DateFilter from "../components/DateFilter";
+import { get as apiGet } from "../api/client";
 import { useDateRange } from "../lib/useDateRange";
 import { useTeams } from "../api/hooks";
 import type { Source } from "../api/hooks";
@@ -99,7 +100,7 @@ function LogsModal({ clientNumber, fromDate, toDate, source, onClose, canViewPho
 }
 
 export default function MissedCalls() {
-  const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
+  const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate, timeWindow, setTimeWindow } = useDateRange("today");
   const [source, setSource] = useState<Source>("all");
   const [statusFilter, setStatusFilter] = useState("");
   const [search, setSearch] = useState("");
@@ -115,7 +116,7 @@ export default function MissedCalls() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["missed-calls", dates, source, statusFilter, teamLeader],
-    queryFn: () => fetch(`${API}/missed-calls?from_date=${dates.from_date}&to_date=${dates.to_date}&source=${source}${statusFilter ? `&status_filter=${statusFilter}` : ""}${teamLeader ? `&team_leader=${encodeURIComponent(teamLeader)}` : ""}`, { headers: authHeaders() }).then(r => r.json()),
+    queryFn: () => apiGet<any>("/missed-calls", { ...dates, source, ...(statusFilter ? { status_filter: statusFilter } : {}), ...(teamLeader ? { team_leader: teamLeader } : {}) } as Record<string, string>),
     staleTime: 60000,
   });
 
@@ -153,9 +154,12 @@ export default function MissedCalls() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>📞 Missed Call Report</h1>
-          <p style={{ fontSize: 13, color: "var(--muted)", margin: "3px 0 0" }}>Inbound missed calls and callback tracking</p>
+          <p style={{ fontSize: 13, color: "var(--muted)", margin: "3px 0 0" }}>
+            Inbound missed calls and callback tracking
+            {timeWindow.from_time && " · Callbacks use the selected dates."}
+          </p>
         </div>
-        <DateFilter preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
+        <DateFilter timeWindow={timeWindow} onTimeWindow={setTimeWindow} preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
       </div>
 
       {/* Summary Cards */}

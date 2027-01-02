@@ -93,7 +93,7 @@ export default function Leads() {
       setExportProgress(0);
     }
   }
-  const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
+  const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate, timeWindow, setTimeWindow } = useDateRange("today");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [source, setSource] = useState<Source>("all");
@@ -165,7 +165,7 @@ export default function Leads() {
           <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--ink)", margin: 0, letterSpacing: "-0.5px" }}>Lead Engagement</h1>
           <p style={{ fontSize: 13, color: "var(--muted)", margin: "3px 0 0" }}>Track how leads are being contacted</p>
         </div>
-        <DateFilter preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
+        <DateFilter timeWindow={timeWindow} onTimeWindow={(window => { setTimeWindow(window); setPage(1); })} preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
       </div>
 
       {/* Tabs */}

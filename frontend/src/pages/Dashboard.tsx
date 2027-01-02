@@ -17,12 +17,6 @@ const SOURCE_OPTS: { value: Source; label: string }[] = [
   { value: "smartflo", label: "Smartflo"    },
   { value: "callyzer", label: "Callyzer"    },
 ];
-const TIME_PRESETS = [
-  { label: "All Day",   from: "",      to: ""      },
-  { label: "Morning",   from: "09:00", to: "11:59" },
-  { label: "Afternoon", from: "12:00", to: "16:59" },
-  { label: "Evening",   from: "17:00", to: "19:59" },
-];
 const COMP_ROWS = [
   { label: "Total Calls",          key: "total_calls",           fmt: "num" },
   { label: "Call Duration",        key: "call_duration",          fmt: "dur" },
@@ -105,9 +99,9 @@ function ToggleGroup({ options, value, onChange }: { options: { value: string; l
   );
 }
 
-function SourceBreakdownCard({ dates, timeParams, teamId }: { dates: any; timeParams: any; teamId?: number }) {
-  const sf = useCallDistribution(dates, "smartflo", timeParams, teamId);
-  const cy = useCallDistribution(dates, "callyzer", timeParams, teamId);
+function SourceBreakdownCard({ dates, timeParams, teamId, callType }: { dates: any; timeParams: any; teamId?: number; callType: string }) {
+  const sf = useCallDistribution(dates, "smartflo", timeParams, teamId, callType);
+  const cy = useCallDistribution(dates, "callyzer", timeParams, teamId, callType);
   const sources = [
     { name: "Smartflo", color: "#FF1493", data: sf.data, loading: sf.isLoading },
     { name: "Callyzer", color: "#2563EB", data: cy.data, loading: cy.isLoading },
@@ -159,9 +153,9 @@ function SourceBreakdownCard({ dates, timeParams, teamId }: { dates: any; timePa
 }
 
 
-function BreakdownPieCard({ dates, timeParams, teamId, donutData }: { dates: any; timeParams: any; teamId?: number; donutData: any[] }) {
-  const sf = useCallDistribution(dates, "smartflo", timeParams, teamId);
-  const cy = useCallDistribution(dates, "callyzer", timeParams, teamId);
+function BreakdownPieCard({ dates, timeParams, teamId, donutData, callType }: { dates: any; timeParams: any; teamId?: number; donutData: any[]; callType: string }) {
+  const sf = useCallDistribution(dates, "smartflo", timeParams, teamId, callType);
+  const cy = useCallDistribution(dates, "callyzer", timeParams, teamId, callType);
   const sources = [
     { name: "Smartflo", color: "#FF1493", bg: "rgba(255,20,147,0.07)", border: "rgba(255,20,147,0.20)", data: sf.data, loading: sf.isLoading },
     { name: "Callyzer", color: "#2563EB", bg: "rgba(37,99,235,0.07)",  border: "rgba(37,99,235,0.20)",  data: cy.data, loading: cy.isLoading },
@@ -201,13 +195,10 @@ function BreakdownPieCard({ dates, timeParams, teamId, donutData }: { dates: any
 }
 
 export default function Dashboard() {
-  const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
+  const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate, timeWindow, setTimeWindow, timeParams } = useDateRange("today");
   const { dark } = useTheme();
   const [source, setSource] = useState<Source>("all");
   const [callType, setCallType] = useState("all");
-  const [fromTime, setFromTime] = useState("");
-  const [toTime, setToTime] = useState("");
-  const [timePreset, setTimePreset] = useState("All Day");
   const [teamId, setTeamId] = useState<number | undefined>(undefined);
   const [teamLeader, setTeamLeader] = useState<string | undefined>(undefined);
   const { user } = useAuth();
@@ -215,22 +206,20 @@ export default function Dashboard() {
   const canFilterTeam = roleLevel <= 3;
   const [activeTab, setActiveTab] = useState<"overview" | "analytics" | "activity">("overview");
 
-  const timeParams: Record<string, string> = fromTime && toTime ? { from_time: fromTime, to_time: toTime } : {};
   const { data: teamsData } = useTeams();
   const { data: teamLeadersData } = useTeamLeaders();
   const summary      = useSummary({ ...dates, ...timeParams }, source, teamId, callType);
   const comparison   = useComparison(source, timeParams, teamId, callType);
   const activity     = useDailyActivity(dates, source, teamId, callType);
   const performers   = useTopPerformers(dates, source, teamId, callType);
-  const hourly       = useHourlyActivity(dates, source, timeParams, teamId);
-  const distribution = useCallDistribution(dates, source, timeParams, teamId);
+  const hourly       = useHourlyActivity(dates, source, timeParams, teamId, callType);
+  const distribution = useCallDistribution(dates, source, timeParams, teamId, callType);
 
   const s = summary.data;
   const c = comparison.data;
   const d = distribution.data;
 
-  const applyTimePreset = (tp: typeof TIME_PRESETS[0]) => { setTimePreset(tp.label); setFromTime(tp.from); setToTime(tp.to); };
-  const handleReset = () => { setFromTime(""); setToTime(""); setTimePreset("All Day"); applyPreset("today"); setSource("all"); setTeamId(undefined); setTeamLeader(undefined); setCallType("all"); };
+  const handleReset = () => { setTimeWindow({ from_time: "", to_time: "" }); applyPreset("today"); setSource("all"); setTeamId(undefined); setTeamLeader(undefined); setCallType("all"); };
   const handleRefresh = () => { summary.refetch(); comparison.refetch(); activity.refetch(); performers.refetch(); hourly.refetch(); distribution.refetch(); };
 
   const donutData = d ? [{ name: "Incoming", value: d.incoming }, { name: "Outgoing", value: d.outgoing }, { name: "Not Connected", value: d.missed }] : [];
@@ -259,7 +248,7 @@ export default function Dashboard() {
           <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--ink)", margin: 0, letterSpacing: "-0.5px" }}>Dashboard</h1>
           <p style={{ fontSize: 13, color: "var(--muted)", margin: "3px 0 0" }}>Sales Intelligence</p>
         </div>
-        <DateFilter preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
+        <DateFilter timeWindow={timeWindow} onTimeWindow={setTimeWindow} preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
       </div>
 
       {/* Controls */}
@@ -281,32 +270,6 @@ export default function Dashboard() {
             ))}
           </div>
         )}
-
-        {/* Time of day presets */}
-        <div style={{ display: "flex", gap: 2, background: "var(--subtle)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: 3 }}>
-          {TIME_PRESETS.map(tp => {
-            const active = timePreset === tp.label;
-            return (
-              <button key={tp.label} onClick={() => applyTimePreset(tp)} style={{
-                padding: "5px 13px", borderRadius: 8, border: "none",
-                fontSize: 12.5, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
-                background: active ? "var(--card)" : "transparent",
-                color: active ? "var(--ink)" : "var(--muted)",
-                boxShadow: active ? "var(--shadow-xs)" : "none",
-                transition: "all 110ms",
-              }}>{tp.label}</button>
-            );
-          })}
-        </div>
-
-        {/* Custom time pickers */}
-        <div className="time-pickers" style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <input type="time" value={fromTime} onChange={e => { setFromTime(e.target.value); setTimePreset("Custom"); }}
-            style={{ fontSize: 12, border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: "5px 8px", background: "var(--card)", color: "var(--ink)", outline: "none" }} />
-          <span style={{ fontSize: 12, color: "var(--faint)" }}>–</span>
-          <input type="time" value={toTime} onChange={e => { setToTime(e.target.value); setTimePreset("Custom"); }}
-            style={{ fontSize: 12, border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: "5px 8px", background: "var(--card)", color: "var(--ink)", outline: "none" }} />
-        </div>
 
         {/* Team selector - visible to Admin/Manager only */}
         {canFilterTeam && (
@@ -349,8 +312,8 @@ export default function Dashboard() {
           {/* Source breakdown */}
           {source === "all" && d && (
             <div className="breakdown-grid" style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 16, marginBottom: 24 }}>
-              <BreakdownPieCard dates={dates} timeParams={timeParams} teamId={teamId} donutData={donutData} />
-              <SourceBreakdownCard dates={dates} timeParams={timeParams} teamId={teamId} />
+              <BreakdownPieCard dates={dates} timeParams={timeParams} teamId={teamId} donutData={donutData} callType={callType} />
+              <SourceBreakdownCard dates={dates} timeParams={timeParams} teamId={teamId} callType={callType} />
             </div>
           )}
 

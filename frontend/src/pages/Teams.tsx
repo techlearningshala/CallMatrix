@@ -4,7 +4,9 @@ import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import { useTeams, useCreateTeam, useDeleteTeam, useAddMember, useRemoveMember } from "../api/hooks";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { get, post, del } from "../api/client";
+import { get, post, put, del } from "../api/client";
+import { GroupPicker, useCustomGroups } from "../components/GroupPicker";
+import { useAuth } from "../lib/auth";
 
 const ROLE_CONFIG: Record<number, { label: string; color: string; bg: string; icon: any }> = {
   1: { label: "Super Admin", color: "#7C3AED", bg: "rgba(124,58,237,0.10)", icon: Crown  },
@@ -31,10 +33,7 @@ function useCreateUser() {
 function useUpdateUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body }: { id: number; body: any }) =>
-      fetch(`${import.meta.env.VITE_API_URL ?? "http://72.61.251.36:8001"}/users/${id}`, {
-        method: "PUT", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("cm_token")}` }, body: JSON.stringify(body)
-      }).then(r => r.json()),
+    mutationFn: ({ id, body }: { id: number; body: any }) => put(`/users/${id}`, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["users"] })
   });
 }
@@ -66,6 +65,10 @@ function ConfirmModal({ message, onConfirm, onCancel }: { message: string; onCon
 }
 
 function UserModal({ teams, roles, user, allUsers, onClose }: { teams: any[]; roles: any[]; user?: any; allUsers: any[]; onClose: () => void }) {
+  const { user: currentUser } = useAuth();
+  const canManageGroups = currentUser?.role_level === 1 || currentUser?.role_level === 2;
+  const groups = useCustomGroups(canManageGroups);
+  const [groupIds, setGroupIds] = useState<number[]>(user?.group_ids ?? []);
   const [form, setForm] = useState({
     name: user?.name ?? "", email: user?.email ?? "",
     role_id: user?.role_id ?? 4, team_id: user?.team_id ?? "",
@@ -79,12 +82,17 @@ function UserModal({ teams, roles, user, allUsers, onClose }: { teams: any[]; ro
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setError("");
-    const body = { ...form, role_id: Number(form.role_id), team_id: form.team_id ? Number(form.team_id) : null, reporting_to: form.reporting_to ? Number(form.reporting_to) : null };
+    const body: Record<string, unknown> = { ...form, role_id: Number(form.role_id), team_id: form.team_id ? Number(form.team_id) : null, reporting_to: form.reporting_to ? Number(form.reporting_to) : null,
+      ...(canManageGroups && groups.isSuccess ? { group_ids: groupIds } : {}) };
+    if (isEdit) {
+      if (body.team_id === (user.team_id ?? null)) delete body.team_id;
+      if (body.reporting_to === (user.reporting_to ?? null)) delete body.reporting_to;
+    }
     try {
       if (isEdit) await update.mutateAsync({ id: user.id, body });
       else await create.mutateAsync(body);
       onClose();
-    } catch (err: any) { setError("Failed to save. Please try again."); }
+    } catch { setError("Failed to save. Please try again."); }
   }
 
   const lbl: React.CSSProperties = { fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.07em" };
@@ -101,6 +109,7 @@ function UserModal({ teams, roles, user, allUsers, onClose }: { teams: any[]; ro
               <div><label style={lbl}>Role *</label><select style={{ ...inputStyle, marginTop: 6 }} value={form.role_id} onChange={e => setForm(f => ({ ...f, role_id: Number(e.target.value) }))}>{roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
               <div><label style={lbl}>Team</label><select style={{ ...inputStyle, marginTop: 6 }} value={form.team_id} onChange={e => setForm(f => ({ ...f, team_id: e.target.value }))}><option value="">No Team</option>{teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
             </div>
+            {canManageGroups && <GroupPicker groups={groups.data ?? []} selected={groupIds} setSelected={setGroupIds} loading={groups.isPending} error={groups.isError} />}
             <div><label style={lbl}>Agent Phone</label><input style={{ ...inputStyle, marginTop: 6 }} placeholder="+91XXXXXXXXXX" value={form.agent_number} onChange={e => setForm(f => ({ ...f, agent_number: e.target.value }))} /></div>
             <div>
               <label style={lbl}>Reporting To</label>
@@ -122,7 +131,7 @@ function UserModal({ teams, roles, user, allUsers, onClose }: { teams: any[]; ro
           <div style={{ display: "flex", gap: 8, marginTop: 22, justifyContent: "flex-end", alignItems: "center" }}>
             {error && <p style={{ fontSize: 12, color: "var(--red)", flex: 1 }}>{error}</p>}
             <button type="button" onClick={onClose} style={{ padding: "8px 18px", borderRadius: "var(--r-md)", border: "1px solid var(--border)", background: "var(--subtle)", fontSize: 13, color: "var(--muted)", cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>Cancel</button>
-            <button type="submit" disabled={create.isPending || update.isPending} style={{ padding: "8px 20px", borderRadius: "var(--r-md)", border: "none", background: "var(--accent)", color: "white", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+            <button type="submit" disabled={create.isPending || update.isPending || (canManageGroups && !groups.isSuccess)} style={{ padding: "8px 20px", borderRadius: "var(--r-md)", border: "none", background: "var(--accent)", color: "white", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
               {isEdit ? "Save Changes" : "Add User"}
             </button>
           </div>
@@ -313,6 +322,8 @@ function TeamCard({ team, allTeams, users, onEdit, onConfirm }: { team: any; all
 }
 
 export default function Teams() {
+  const { user: currentUser } = useAuth();
+  const canManageUsers = currentUser?.role_level === 1 || currentUser?.role_level === 2;
   const { data: teams, isLoading } = useTeams();
   const { data: roles } = useRoles();
   const { data: users } = useUsers();
@@ -345,10 +356,10 @@ export default function Teams() {
           <p style={{ fontSize: 13, color: "var(--muted)", margin: "3px 0 0" }}>Manage org structure, roles and permissions</p>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={() => { setEditingUser(null); setShowUserModal(true); }}
+          {canManageUsers && <button onClick={() => { setEditingUser(null); setShowUserModal(true); }}
             style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: "var(--r-md)", border: "1px solid var(--border)", background: "var(--card)", fontSize: 13, fontWeight: 700, color: "var(--ink)", cursor: "pointer", fontFamily: "inherit" }}>
             <UserPlus size={14} /> Add User
-          </button>
+          </button>}
           <button onClick={() => { setEditingTeam(null); setShowTeamModal(true); }}
             style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", borderRadius: "var(--r-md)", border: "none", background: "var(--accent)", color: "white", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", boxShadow: "0 4px 14px rgba(255,20,147,0.30)" }}>
             <Plus size={14} /> Create Team
@@ -419,14 +430,14 @@ export default function Teams() {
                       </span>
                     </td>
                     <td style={tdStyle}>
-                      <div style={{ display: "flex", gap: 6 }}>
+                      {canManageUsers && <div style={{ display: "flex", gap: 6 }}>
                         <button onClick={() => { setEditingUser(u); setShowUserModal(true); }}
                           style={{ fontSize: 12, fontWeight: 600, padding: "4px 12px", borderRadius: "var(--r-sm)", border: "1px solid var(--border)", background: "var(--subtle)", color: "var(--ink)", cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 4 }}>
                           <Pencil size={10} /> Edit
                         </button>
                         <button onClick={() => showConfirm(`Remove "${u.name}"?`, () => deleteUser.mutate(u.id))}
                           style={{ fontSize: 12, fontWeight: 600, padding: "4px 12px", borderRadius: "var(--r-sm)", border: "1px solid rgba(240,68,56,0.20)", background: "var(--red-soft)", color: "var(--red)", cursor: "pointer", fontFamily: "inherit" }}>Remove</button>
-                      </div>
+                      </div>}
                     </td>
                   </tr>
                 ))}

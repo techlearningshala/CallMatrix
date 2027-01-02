@@ -1,18 +1,17 @@
 import permissions
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 from typing import Optional
 
 import asyncpg
 from fastapi import APIRouter, Depends, Query
 
 import auth
-from deps import DateRange, get_pool
+from deps import DateRange, IST, TimeWindow, get_pool
 
 router = APIRouter()
 
 _NO_BLACKLIST = "client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)"
 _IST_DATE     = "(start_time AT TIME ZONE 'Asia/Kolkata')::date"
-_IST_TIME     = "(start_time AT TIME ZONE 'Asia/Kolkata')::time"
 
 
 def _source_table(source: str) -> str:
@@ -29,14 +28,11 @@ def _blacklist(source: str) -> str:
     return _NO_BLACKLIST
 
 
-def _time_filter(from_time: Optional[str], to_time: Optional[str]) -> str:
-    if from_time and to_time:
-        return f"AND {_IST_TIME} BETWEEN '{from_time}' AND '{to_time}'"
-    return ""
-
-def _call_type_filter(call_type: str) -> str:
+def _call_type_filter(call_type: Optional[str], source: str) -> str:
     if not call_type or call_type == "all":
         return ""
+    if source == "callyzer":
+        return "AND 1=0"
     safe = call_type.replace("'", "''")
     return f"AND call_type = '{safe}'"
 
@@ -51,16 +47,14 @@ async def summary(
     dates: DateRange = Depends(),
     productive_threshold: int = Query(default=60),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
-    from_time: Optional[str] = Query(default=None, description="HH:MM start time"),
-    to_time: Optional[str] = Query(default=None, description="HH:MM end time"),
     team_id: Optional[int] = Query(default=None),
     call_type: Optional[str] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t = _source_table(source)
-    tf = _time_filter(from_time, to_time)
-    ctf = _call_type_filter(call_type)
+    tf = dates.sql()
+    ctf = _call_type_filter(call_type, source)
     # Apply role-based access control
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     teamf = permissions.build_hierarchy_filter(agent_names, team_id)
@@ -95,9 +89,9 @@ async def summary(
 
 @router.get("/comparison")
 async def comparison(
+    window: TimeWindow = Depends(),
+    call_type: Optional[str] = Query(default=None),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
-    from_time: Optional[str] = Query(default=None),
-    to_time: Optional[str] = Query(default=None),
     team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
@@ -105,11 +99,12 @@ async def comparison(
     t               = _source_table(source)
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     teamf = permissions.build_hierarchy_filter(agent_names, team_id)
-    today           = date.today()
+    today           = datetime.now(IST).date()
     yesterday       = today - timedelta(days=1)
     last_week_start = today - timedelta(days=today.weekday() + 7)
     last_week_end   = last_week_start + timedelta(days=6)
-    tf              = _time_filter(from_time, to_time)
+    tf              = window.sql()
+    ctf             = _call_type_filter(call_type, source)
 
     periods = {
         "today":     (today, today),
@@ -137,6 +132,7 @@ async def comparison(
             WHERE {_IST_DATE} BETWEEN $1 AND $2
               AND {_blacklist(source)}
               {tf}
+              {ctf}
               {teamf}
             """,
             from_d, to_d,
@@ -152,15 +148,15 @@ async def comparison(
 @router.get("/daily-activity")
 async def daily_activity(
     dates: DateRange = Depends(),
+    call_type: Optional[str] = Query(default=None),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
-    from_time: Optional[str] = Query(default=None),
-    to_time: Optional[str] = Query(default=None),
     team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t  = _source_table(source)
-    tf = _time_filter(from_time, to_time)
+    tf = dates.sql()
+    ctf = _call_type_filter(call_type, source)
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     teamf = permissions.build_hierarchy_filter(agent_names, team_id)
     rows = await pool.fetch(
@@ -173,6 +169,7 @@ async def daily_activity(
         WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_blacklist(source)}
           {tf}
+          {ctf}
           {teamf}
         GROUP BY day
         ORDER BY day
@@ -185,17 +182,17 @@ async def daily_activity(
 @router.get("/top-performers")
 async def top_performers(
     dates: DateRange = Depends(),
+    call_type: Optional[str] = Query(default=None),
     limit: int = Query(default=10, le=50),
     productive_threshold: int = Query(default=60),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
-    from_time: Optional[str] = Query(default=None),
-    to_time: Optional[str] = Query(default=None),
     team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t  = _source_table(source)
-    tf = _time_filter(from_time, to_time)
+    tf = dates.sql()
+    ctf = _call_type_filter(call_type, source)
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     teamf = permissions.build_hierarchy_filter(agent_names, team_id)
     rows = await pool.fetch(
@@ -217,6 +214,7 @@ async def top_performers(
         WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_blacklist(source)}
           {tf}
+          {ctf}
           {teamf}
         GROUP BY agent_name
         ORDER BY calls DESC
@@ -235,6 +233,7 @@ async def teams_summary(
     _user: dict = Depends(auth.get_current_user),
 ):
     t    = _source_table(source)
+    tf = dates.sql('c.start_time')
     rows = await pool.fetch(
         f"""
         SELECT
@@ -251,6 +250,7 @@ async def teams_summary(
         LEFT JOIN {t} c
             ON  c.agent_number = tm.agent_number
             AND (c.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+            {tf}
             AND c.client_number NOT IN (SELECT phone_number FROM blacklisted_numbers)
         GROUP BY t.id, t.name
         ORDER BY calls DESC
@@ -263,15 +263,15 @@ async def teams_summary(
 @router.get("/hourly-activity")
 async def hourly_activity(
     dates: DateRange = Depends(),
+    call_type: Optional[str] = Query(default=None),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
-    from_time: Optional[str] = Query(default=None),
-    to_time: Optional[str] = Query(default=None),
     team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t  = _source_table(source)
-    tf = _time_filter(from_time, to_time)
+    tf = dates.sql()
+    ctf = _call_type_filter(call_type, source)
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     teamf = permissions.build_hierarchy_filter(agent_names, team_id)
     rows = await pool.fetch(
@@ -286,6 +286,7 @@ async def hourly_activity(
         WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_blacklist(source)}
           {tf}
+          {ctf}
           {teamf}
         GROUP BY hour
         ORDER BY hour
@@ -306,15 +307,15 @@ async def hourly_activity(
 @router.get("/call-distribution")
 async def call_distribution(
     dates: DateRange = Depends(),
+    call_type: Optional[str] = Query(default=None),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
-    from_time: Optional[str] = Query(default=None),
-    to_time: Optional[str] = Query(default=None),
     team_id: Optional[int] = Query(default=None),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
 ):
     t  = _source_table(source)
-    tf = _time_filter(from_time, to_time)
+    tf = dates.sql()
+    ctf = _call_type_filter(call_type, source)
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     teamf = permissions.build_hierarchy_filter(agent_names, team_id)
     row = await pool.fetchrow(
@@ -335,6 +336,7 @@ async def call_distribution(
         WHERE {_IST_DATE} BETWEEN $1 AND $2
           AND {_blacklist(source)}
           {tf}
+          {ctf}
           {teamf}
         """,
         dates.from_date, dates.to_date,

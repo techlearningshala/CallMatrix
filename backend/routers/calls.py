@@ -51,7 +51,9 @@ async def call_log(
     bl = _blacklist(source)
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     team_filter = permissions.build_hierarchy_filter(agent_names, team_id)
-    ctf = f"AND call_type = '{call_type}'" if call_type else ""
+    ctf = "AND call_type = '" + call_type.replace("'", "''") + "'" if call_type else ""
+    if call_type and source == "callyzer":
+        ctf = "AND 1=0"
     rec_filter = "AND recording_url IS NOT NULL AND recording_url != ''" if has_recording == 'yes' else "AND (recording_url IS NULL OR recording_url = '')" if has_recording == 'no' else ""
     dur_filter = ""
     if min_duration: dur_filter += f" AND call_duration >= {min_duration}"
@@ -78,6 +80,7 @@ async def call_log(
               OR client_number ILIKE '%' || $6 || '%'
           )
           {team_filter}
+          {dates.sql()}
           {ctf}
           {dur_filter}
           {rec_filter}
@@ -101,6 +104,7 @@ async def call_log(
               OR client_number ILIKE '%' || $6 || '%'
           )
           {team_filter}
+          {dates.sql()}
           {ctf}
           {dur_filter}
           {rec_filter}
@@ -126,6 +130,7 @@ async def call_log(
               OR client_number ILIKE '%' || $6 || '%'
           )
           {team_filter}
+          {dates.sql()}
           {ctf}
           {dur_filter}
           {rec_filter}

@@ -2,7 +2,7 @@ import asyncpg
 import auth
 import logging
 from fastapi import APIRouter, Depends, Query
-from deps import get_pool
+from deps import TimeWindow, get_pool
 from typing import Optional
 import permissions
 
@@ -11,6 +11,7 @@ log = logging.getLogger(__name__)
 
 @router.get("")
 async def missed_calls_summary(
+    window: TimeWindow = Depends(),
     from_date: str = Query(...),
     to_date: str = Query(...),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
@@ -73,6 +74,7 @@ async def missed_calls_summary(
             WHERE direction = 'inbound'
             AND status = 'missed'
             AND (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+            {window.sql()}
             {src_cond}
         ),
         callbacks AS (

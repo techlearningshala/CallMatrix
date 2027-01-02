@@ -77,7 +77,7 @@ async def leaderboard(
             MAX(mgr.name) AS manager,
             
             MAX(r.name) AS role_name,
-            COUNT(DISTINCT start_time::date) AS active_days,
+            COUNT(DISTINCT (start_time AT TIME ZONE 'Asia/Kolkata')::date) AS active_days,
             MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
             MAX(start_time AT TIME ZONE 'Asia/Kolkata') AS last_call
         FROM {t}
@@ -85,7 +85,8 @@ async def leaderboard(
         LEFT JOIN users tl ON tl.id = u.reporting_to
         LEFT JOIN users mgr ON mgr.id = tl.reporting_to
         LEFT JOIN roles r ON r.id = u.role_id
-        WHERE start_time::date BETWEEN $1 AND $2
+        WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          {dates.sql()}
           AND {_blacklist(source)}
           AND ($4::text IS NULL OR LOWER(agent_name) LIKE '%' || LOWER($4) || '%')
           {campaign_filter}
@@ -140,14 +141,19 @@ async def employee_profile(
             MAX(mgr.name) AS manager,
             
             MAX(r.name) AS role_name,
-            COUNT(DISTINCT start_time::date) AS active_days,
+            COUNT(DISTINCT (start_time AT TIME ZONE 'Asia/Kolkata')::date) AS active_days,
             MIN(start_time AT TIME ZONE 'Asia/Kolkata') AS first_call,
             MAX(start_time AT TIME ZONE 'Asia/Kolkata') AS last_call
         FROM {t}
-        WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
-          AND start_time::date BETWEEN $2 AND $4
+        LEFT JOIN users u ON LOWER(u.name) = LOWER({t}.agent_name) AND u.is_active = true
+        LEFT JOIN users tl ON tl.id = u.reporting_to
+        LEFT JOIN users mgr ON mgr.id = tl.reporting_to
+        LEFT JOIN roles r ON r.id = u.role_id
+        WHERE {t}.agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
+          AND (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $2 AND $4
+          {dates.sql()}
           AND {_blacklist(source)}
-        GROUP BY agent_name
+        GROUP BY {t}.agent_name
     """
     row = await pool.fetchrow(sql, agent_number, dates.from_date, productive_threshold, dates.to_date)
     if not row:
@@ -171,13 +177,14 @@ async def employee_activity(
     t   = _source_table(source)
     sql = f"""
         SELECT
-            start_time::date AS day,
+            (start_time AT TIME ZONE 'Asia/Kolkata')::date AS day,
             COUNT(*) FILTER (WHERE direction = 'outbound') AS outgoing,
             COUNT(*) FILTER (WHERE direction = 'inbound') AS incoming,
             COUNT(*) FILTER (WHERE status = 'connected') AS connected
         FROM {t}
         WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
-          AND start_time::date BETWEEN $2 AND $3
+          AND (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $2 AND $3
+          {dates.sql()}
           AND {_blacklist(source)}
         GROUP BY day
         ORDER BY day
@@ -205,7 +212,8 @@ async def employee_calls(
             start_time, call_duration, talk_time, recording_url
         FROM {t}
         WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
-          AND start_time::date BETWEEN $2 AND $3
+          AND (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $2 AND $3
+          {dates.sql()}
           AND {_blacklist(source)}
         ORDER BY start_time DESC
         LIMIT $4 OFFSET $5
@@ -214,7 +222,8 @@ async def employee_calls(
     total_sql = f"""
         SELECT COUNT(*) FROM {t}
         WHERE agent_name = (SELECT agent_name FROM {t} WHERE agent_number = $1 LIMIT 1)
-          AND start_time::date BETWEEN $2 AND $3
+          AND (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $2 AND $3
+          {dates.sql()}
           AND {_blacklist(source)}
     """
     total = await pool.fetchval(total_sql, agent_number, dates.from_date, dates.to_date)
@@ -222,8 +231,7 @@ async def employee_calls(
 
 @router.get("/attendance")
 async def attendance(
-    from_date: str = Query(...),
-    to_date: str = Query(...),
+    dates: DateRange = Depends(),
     source: str = Query(default="all", enum=["all", "smartflo", "callyzer"]),
     team_id: Optional[int] = Query(default=None),
     search: Optional[str] = Query(default=None),
@@ -234,8 +242,7 @@ async def attendance(
     agent_names = await permissions.get_visible_agent_names(_user, pool)
     team_filter = permissions.build_hierarchy_filter(agent_names, team_id)
 
-    from_date = from_date if hasattr(from_date, "toordinal") else __import__("datetime").date.fromisoformat(from_date)
-    to_date = to_date if hasattr(to_date, "toordinal") else __import__("datetime").date.fromisoformat(to_date)
+    from_date, to_date = dates.from_date, dates.to_date
     rows = await pool.fetch(f"""
         SELECT
             agent_name,
@@ -243,7 +250,8 @@ async def attendance(
             COUNT(*)                                        AS calls,
             COALESCE(SUM(talk_time), 0) / 60.0             AS talk_minutes
         FROM {t}
-        WHERE start_time::date BETWEEN $1 AND $2
+        WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          {dates.sql()}
           AND {_NO_BLACKLIST}
           AND agent_name IS NOT NULL
           AND ($3::text IS NULL OR LOWER(agent_name) LIKE '%' || LOWER($3) || '%')
@@ -314,7 +322,7 @@ async def get_team_leaders(
         # Manager - only team leads reporting to them
         rows = await pool.fetch("""
             SELECT id, name FROM users
-            WHERE reporting_to =  AND is_active = true
+            WHERE reporting_to = $1 AND is_active = true
             AND role_id IN (SELECT id FROM roles WHERE level = 4)
             ORDER BY name
         """, user_id)
@@ -326,8 +334,7 @@ async def get_team_leaders(
 
 @router.get("/daily-breakdown")
 async def daily_breakdown(
-    from_date: str = Query(...),
-    to_date: str = Query(...),
+    dates: DateRange = Depends(),
     source: str = Query(default="all"),
     team_id: Optional[int] = Query(default=None),
     team_leader: Optional[str] = Query(default=None),
@@ -376,13 +383,14 @@ async def daily_breakdown(
             {fake_filter}
         FROM {t} l
         WHERE (l.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          {dates.sql('l.start_time')}
           AND {bl}
           AND l.agent_name IS NOT NULL
           {team_filter}
           {search_filter}
         GROUP BY l.agent_name, call_date
         ORDER BY l.agent_name, call_date
-    """, _date.fromisoformat(from_date), _date.fromisoformat(to_date),
+    """, dates.from_date, dates.to_date,
         int(__import__("os").getenv("PRODUCTIVE_THRESHOLD", "60")))
 
     # Restructure into agent -> date -> metrics
@@ -414,8 +422,7 @@ async def daily_breakdown(
 
 @router.get("/second-calls")
 async def get_second_calls(
-    from_date: str = Query(...),
-    to_date: str = Query(...),
+    dates: DateRange = Depends(),
     source: str = Query(default="all"),
     pool: asyncpg.Pool = Depends(get_pool),
     _user: dict = Depends(auth.get_current_user),
@@ -431,8 +438,9 @@ async def get_second_calls(
             FROM {t}
             WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
             AND agent_name IS NOT NULL
+            {dates.sql()}
         ) ranked
         WHERE rn = 2
-    """, _date.fromisoformat(from_date), _date.fromisoformat(to_date))
+    """, dates.from_date, dates.to_date)
     
     return {r["agent_name"]: str(r["second_call"]) for r in rows}

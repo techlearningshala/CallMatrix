@@ -28,7 +28,7 @@ const selSt: React.CSSProperties = {
 };
 
 export default function CallLog() {
-  const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
+  const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate, timeWindow, setTimeWindow } = useDateRange("today");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [direction, setDirection] = useState("");
@@ -87,7 +87,7 @@ export default function CallLog() {
           <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--ink)", margin: 0, letterSpacing: "-0.5px" }}>Call Log</h1>
           <p style={{ fontSize: 13, color: "var(--muted)", margin: "3px 0 0" }}>Browse all CDR records</p>
         </div>
-        <DateFilter preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
+        <DateFilter timeWindow={timeWindow} onTimeWindow={(window => { setTimeWindow(window); setPage(1); })} preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
       </div>
 
       {/* Source tabs */}

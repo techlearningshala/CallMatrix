@@ -101,6 +101,7 @@ async def lead_engagement(
         FROM {t} l
         LEFT JOIN crm_contacts c ON c.phone_plain = REPLACE(l.client_number, '+', '')
         WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          {dates.sql('l.start_time')}
           AND {bl}
           AND ($3::text IS NULL OR REPLACE(l.client_number, '+', '') ILIKE '%' || $3 || '%')
           {team_filter}
@@ -121,6 +122,7 @@ async def lead_engagement(
             FROM {t} l
             LEFT JOIN crm_contacts c ON c.phone_plain = REPLACE(l.client_number, '+', '')
             WHERE (l.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          {dates.sql('l.start_time')}
               AND {bl}
               AND ($3::text IS NULL OR REPLACE(l.client_number, '+', '') ILIKE '%' || $3 || '%')
               {team_filter}
@@ -149,6 +151,7 @@ async def lead_engagement(
             FROM {t} l
             LEFT JOIN crm_contacts c ON c.phone_plain = REPLACE(l.client_number, '+', '')
             WHERE (l.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          {dates.sql('l.start_time')}
               AND {bl}
               AND ($3::text IS NULL OR REPLACE(l.client_number, '+', '') ILIKE '%' || $3 || '%')
               {team_filter}
@@ -199,6 +202,7 @@ async def lead_engagement_stats(
             FROM {t} l
             {crm_join}
             WHERE (l.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          {dates.sql('l.start_time')}
               AND {bl}
               {team_filter}
               {crm_filter}
@@ -240,6 +244,7 @@ async def lead_engagement_stats(
             FROM {t} l
             {crm_join}
             WHERE (l.start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          {dates.sql('l.start_time')}
               AND {bl}
               {team_filter}
               {crm_filter}

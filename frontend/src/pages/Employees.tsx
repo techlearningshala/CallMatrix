@@ -146,7 +146,7 @@ function calcScore(e: any) {
 }
 
 export default function Employees() {
-  const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate } = useDateRange("today");
+  const { preset, dates, fromDate, toDate, applyPreset, setFromDate, setToDate, timeWindow, setTimeWindow } = useDateRange("today");
   const [search, setSearch] = useState("");
   const [source, setSource] = useState<Source>("all");
   const [tab, setTab] = useState<Tab>("Leaderboard");
@@ -174,11 +174,11 @@ export default function Employees() {
 
   const { data: auditScores } = useQuery({
     queryKey: ["audit-scores", dates],
-    queryFn: () => apiGet<any>("/audit/scores-by-agent", dates as any),
+    queryFn: () => apiGet<any>("/audit/scores-by-agent", { from_date: dates.from_date, to_date: dates.to_date }),
   });
   const [attSort, setAttSort] = useState<"name"|"present"|"absent"|"points">("points");
   const [attSortDir, setAttSortDir] = useState<"asc"|"desc">("desc");
-  const attData = useAttendance({ from_date: dates.from_date, to_date: dates.to_date, source, ...(teamId ? { team_id: teamId } : {}) });
+  const attData = useAttendance({ ...dates, source, ...(teamId ? { team_id: teamId } : {}) });
   const { user } = useAuth();
   const { data: perms } = usePermissions();
   const roleLevel = (user as any)?.role_level ?? 5;
@@ -254,7 +254,7 @@ export default function Employees() {
           <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--ink)", margin: 0, letterSpacing: "-0.5px" }}>Employees</h1>
           <p style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>Performance metrics, scorecard, and analytics</p>
         </div>
-        <DateFilter preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
+        <DateFilter timeWindow={timeWindow} onTimeWindow={setTimeWindow} preset={preset} fromDate={fromDate} toDate={toDate} onPreset={applyPreset} onFromDate={setFromDate} onToDate={setToDate} />
       </div>
 
       {/* Controls */}
@@ -654,6 +654,11 @@ export default function Employees() {
           {/* Attendance Tab */}
           {tab === "Attendance" && (
             <>
+            {timeWindow.from_time && (
+              <p style={{ fontSize: 12, color: "var(--muted)" }}>
+                Attendance points use calls in the selected window against the daily 320-point threshold.
+              </p>
+            )}
             <div style={{ display: "flex", gap: 8, marginTop: 12, marginBottom: 8, alignItems: "center", flexWrap: "wrap" }}>
               <span style={{ fontSize: 12, color: "var(--faint)", fontWeight: 600 }}>Sort by:</span>
               {([{k:"points",l:"Points"},{k:"present",l:"✅ Present"},{k:"absent",l:"❌ Absent"},{k:"name",l:"Name"}] as const).map(s => (

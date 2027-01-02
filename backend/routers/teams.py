@@ -145,7 +145,8 @@ async def campaign_performance(
             COUNT(DISTINCT agent_number)                                    AS agents,
             COUNT(DISTINCT client_number)                                   AS unique_leads
         FROM calls
-        WHERE start_time::date BETWEEN $1 AND $2
+        WHERE (start_time AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2
+          {dates.sql()}
           AND campaign_name IS NOT NULL
           AND {_NO_BLACKLIST}
         GROUP BY campaign_name

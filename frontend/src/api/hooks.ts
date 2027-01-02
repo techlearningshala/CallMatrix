@@ -164,11 +164,11 @@ export interface Team { id: number; name: string; members: TeamMember[]; }
 export interface Target { id: number; team_id: number | null; target_type: string; value: number; }
 export interface BlacklistEntry { phone_number: string; reason: string | null; created_at: string; }
 
-export const useHourlyActivity = (dates: DateParams, source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number) =>
-  useQuery({ queryKey: ["hourly-activity", dates, source, timeParams, teamId], queryFn: () => get<any[]>("/dashboard/hourly-activity", { ...dates, source, ...timeParams, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string>) });
+export const useHourlyActivity = (dates: DateParams, source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number, callType = "all") =>
+  useQuery({ queryKey: ["hourly-activity", dates, source, timeParams, teamId, callType], queryFn: () => get<any[]>("/dashboard/hourly-activity", { ...dates, source, ...timeParams, ...(teamId ? { team_id: String(teamId) } : {}), ...(callType !== "all" ? { call_type: callType } : {}) } as Record<string, string>) });
 
-export const useCallDistribution = (dates: DateParams, source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number) =>
-  useQuery({ queryKey: ["call-distribution", dates, source, timeParams, teamId], queryFn: () => get<any>("/dashboard/call-distribution", { ...dates, source, ...timeParams, ...(teamId ? { team_id: String(teamId) } : {}) } as Record<string, string>) });
+export const useCallDistribution = (dates: DateParams, source: Source = "all", timeParams: Record<string, string> = {}, teamId?: number, callType = "all") =>
+  useQuery({ queryKey: ["call-distribution", dates, source, timeParams, teamId, callType], queryFn: () => get<any>("/dashboard/call-distribution", { ...dates, source, ...timeParams, ...(teamId ? { team_id: String(teamId) } : {}), ...(callType !== "all" ? { call_type: callType } : {}) } as Record<string, string>) });
 
 export interface PagePermission { view: boolean; export: boolean; edit: boolean; view_phone?: boolean; }
 export interface Permissions { [page: string]: PagePermission; }

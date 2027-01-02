@@ -4,9 +4,10 @@ import Layout from "../components/Layout";
 import Spinner from "../components/Spinner";
 import { useTargets, useSetTarget, useBlacklist, useAddBlacklist, useRemoveBlacklist, useTeams, useAllPermissions } from "../api/hooks";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { get, post, del } from "../api/client";
+import { get, post, put, del } from "../api/client";
 import { formatDate } from "../lib/utils";
 import { useAuth } from "../lib/auth";
+import { GroupPicker, useCustomGroups } from "../components/GroupPicker";
 
 const TARGET_TYPES = [
   { label: "Daily Calls",        key: "daily_calls",       unit: "calls", hint: "Total calls per agent per day" },
@@ -33,12 +34,7 @@ function useCreateUser() {
 function useUpdateUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body }: { id: number; body: any }) =>
-      fetch(`${import.meta.env.VITE_API_URL ?? "http://72.61.251.36:8001"}/users/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("cm_token")}` },
-        body: JSON.stringify(body)
-      }).then(r => r.json()),
+    mutationFn: ({ id, body }: { id: number; body: any }) => put(`/users/${id}`, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["users"] })
   });
 }
@@ -55,6 +51,10 @@ const inp: React.CSSProperties = {
 };
 
 function UserModal({ user, roles, teams, allUsers, onClose }: { user?: any; roles: any[]; teams: any[]; allUsers: any[]; onClose: () => void }) {
+  const { user: currentUser } = useAuth();
+  const canManageGroups = currentUser?.role_level === 1 || currentUser?.role_level === 2;
+  const groups = useCustomGroups(canManageGroups);
+  const [groupIds, setGroupIds] = useState<number[]>(user?.group_ids ?? []);
   const [form, setForm] = useState({
     name: user?.name ?? "", email: user?.email ?? "",
     role_id: user?.role_id ?? 4, team_id: user?.team_id ?? "",
@@ -69,7 +69,12 @@ function UserModal({ user, roles, teams, allUsers, onClose }: { user?: any; role
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setError("");
-    const body: any = { ...form, role_id: Number(form.role_id), team_id: form.team_id ? Number(form.team_id) : null, reporting_to: form.reporting_to ? Number(form.reporting_to) : null };
+    const body: any = { ...form, role_id: Number(form.role_id), team_id: form.team_id ? Number(form.team_id) : null, reporting_to: form.reporting_to ? Number(form.reporting_to) : null,
+      ...(canManageGroups && groups.isSuccess ? { group_ids: groupIds } : {}) };
+    if (isEdit) {
+      if (body.team_id === (user.team_id ?? null)) delete body.team_id;
+      if (body.reporting_to === (user.reporting_to ?? null)) delete body.reporting_to;
+    }
     if (!body.password) delete body.password;
     try {
       if (isEdit) await update.mutateAsync({ id: user.id, body });
@@ -104,6 +109,7 @@ function UserModal({ user, roles, teams, allUsers, onClose }: { user?: any; role
                 </select>
               </div>
             </div>
+            {canManageGroups && <GroupPicker groups={groups.data ?? []} selected={groupIds} setSelected={setGroupIds} loading={groups.isPending} error={groups.isError} />}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div><label style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.07em" }}>Mobile Number</label><input style={{ ...inp, marginTop: 6 }} placeholder="+91XXXXXXXXXX" value={form.agent_number} onChange={e => setForm(f => ({ ...f, agent_number: e.target.value }))} /></div>
               <div><label style={{ fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.07em" }}>{isEdit ? "New Password" : "Password *"}</label>
@@ -133,7 +139,7 @@ function UserModal({ user, roles, teams, allUsers, onClose }: { user?: any; role
           {error && <p style={{ fontSize: 12, color: "var(--red)", marginTop: 10, padding: "8px 12px", background: "var(--red-soft)", borderRadius: "var(--r-md)", border: "1px solid rgba(240,68,56,0.20)" }}>{error}</p>}
           <div style={{ display: "flex", gap: 8, marginTop: 22, justifyContent: "flex-end" }}>
             <button type="button" onClick={onClose} style={{ padding: "8px 18px", borderRadius: "var(--r-md)", border: "1px solid var(--border)", background: "var(--subtle)", fontSize: 13, color: "var(--muted)", cursor: "pointer", fontFamily: "inherit", fontWeight: 600 }}>Cancel</button>
-            <button type="submit" disabled={create.isPending || update.isPending} style={{ padding: "8px 20px", borderRadius: "var(--r-md)", border: "none", background: "var(--accent)", color: "white", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+            <button type="submit" disabled={create.isPending || update.isPending || (canManageGroups && !groups.isSuccess)} style={{ padding: "8px 20px", borderRadius: "var(--r-md)", border: "none", background: "var(--accent)", color: "white", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
               {isEdit ? "Save Changes" : "Add User"}
             </button>
           </div>

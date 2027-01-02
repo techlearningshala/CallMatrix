@@ -5,8 +5,13 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 import auth
 from deps import get_pool
+from custom_groups import require_group_admin, set_user_groups
 
 router = APIRouter()
+
+def require_user_admin(user: dict) -> None:
+    if user.get("role_level") not in (1, 2):
+        raise HTTPException(status_code=403, detail="Admin access required for user management")
 
 class UserCreate(BaseModel):
     name: str
@@ -16,6 +21,7 @@ class UserCreate(BaseModel):
     agent_number: Optional[str] = None
     reporting_to: Optional[int] = None
     password: Optional[str] = None
+    group_ids: Optional[list[int]] = None
 
 class UserUpdate(BaseModel):
     name: Optional[str] = None
@@ -24,9 +30,9 @@ class UserUpdate(BaseModel):
     team_id: Optional[int] = None
     agent_number: Optional[str] = None
     is_active: Optional[bool] = None
-    password: Optional[str] = None
     reporting_to: Optional[int] = None
     password: Optional[str] = None
+    group_ids: Optional[list[int]] = None
 
 @router.get("/roles")
 async def list_roles(pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depends(auth.get_current_user)):
@@ -39,7 +45,9 @@ async def list_users(pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depen
         SELECT u.id, u.name, u.email, u.agent_number, u.is_active, u.created_at, u.reporting_to,
                r.id as role_id, r.name as role_name, r.level as role_level,
                t.id as team_id, t.name as team_name,
-               m.name as reporting_to_name
+               m.name as reporting_to_name,
+               ARRAY(SELECT gm.group_id FROM custom_group_members gm
+                     WHERE gm.user_id = u.id ORDER BY gm.group_id) AS group_ids
         FROM users u
         JOIN roles r ON u.role_id = r.id
         LEFT JOIN teams t ON u.team_id = t.id
@@ -120,17 +128,23 @@ def send_welcome_email(name: str, email: str, password: str, role_name: str, log
 
 @router.post("", status_code=201)
 async def create_user(request: Request, body: UserCreate, pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depends(auth.get_current_user)):
+    require_user_admin(_user)
+    if body.group_ids is not None:
+        require_group_admin(_user)
     # Check duplicate name
     existing_name = await pool.fetchval("SELECT id FROM users WHERE LOWER(name) = LOWER($1)", body.name)
     if existing_name:
         raise HTTPException(status_code=409, detail=f"User with name '{body.name}' already exists")
     try:
         pw_hash = auth.hash_password(body.password if body.password else "LearningShala@123")
-        row = await pool.fetchrow("""
-            INSERT INTO users (name, email, role_id, team_id, agent_number, password_hash, reporting_to)
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
-            RETURNING id, name, email, role_id, team_id, agent_number, is_active, created_at, reporting_to
-        """, body.name, body.email, body.role_id, body.team_id, body.agent_number, pw_hash, body.reporting_to)
+        async with pool.acquire() as conn:
+            async with conn.transaction():
+                row = await conn.fetchrow("""
+                    INSERT INTO users (name, email, role_id, team_id, agent_number, password_hash, reporting_to)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7)
+                    RETURNING id, name, email, role_id, team_id, agent_number, is_active, created_at, reporting_to
+                """, body.name, body.email, body.role_id, body.team_id, body.agent_number, pw_hash, body.reporting_to)
+                await set_user_groups(conn, row["id"], body.group_ids)
 
         # Fetch role name for email
         role_row = await pool.fetchrow("SELECT name FROM roles WHERE id = $1", body.role_id)
@@ -151,27 +165,38 @@ async def create_user(request: Request, body: UserCreate, pool: asyncpg.Pool = D
 
 @router.put("/{user_id}")
 async def update_user(user_id: int, body: UserUpdate, pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depends(auth.get_current_user)):
+    require_user_admin(_user)
+    if body.group_ids is not None:
+        require_group_admin(_user)
     existing = await pool.fetchrow("SELECT * FROM users WHERE id = $1", user_id)
     if not existing:
         raise HTTPException(status_code=404, detail="User not found")
     pw_hash = auth.hash_password(body.password) if hasattr(body, "password") and body.password else None
-    row = await pool.fetchrow("""
-        UPDATE users SET
-            name          = COALESCE($1, name),
-            email         = COALESCE($2, email),
-            role_id       = COALESCE($3, role_id),
-            team_id       = COALESCE($4, team_id),
-            agent_number  = COALESCE($5, agent_number),
-            is_active     = COALESCE($6, is_active),
-            password_hash = CASE WHEN $8::text IS NOT NULL THEN $8::text ELSE password_hash END,
-            reporting_to  = $9
-        WHERE id = $7
-        RETURNING id, name, email, role_id, team_id, agent_number, is_active, reporting_to
-    """, body.name, body.email, body.role_id, body.team_id, body.agent_number, body.is_active, user_id, pw_hash, body.reporting_to)
+    fields_set = body.model_fields_set if hasattr(body, "model_fields_set") else body.__fields_set__
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            row = await conn.fetchrow("""
+                UPDATE users SET
+                    name          = COALESCE($1, name),
+                    email         = COALESCE($2, email),
+                    role_id       = COALESCE($3, role_id),
+                    team_id       = CASE WHEN $11::boolean THEN $4::int ELSE team_id END,
+                    agent_number  = COALESCE($5, agent_number),
+                    is_active     = COALESCE($6, is_active),
+                    password_hash = CASE WHEN $8::text IS NOT NULL THEN $8::text ELSE password_hash END,
+                    reporting_to  = CASE WHEN $10::boolean THEN $9::int ELSE reporting_to END
+                WHERE id = $7
+                RETURNING id, name, email, role_id, team_id, agent_number, is_active, reporting_to
+            """, body.name, body.email, body.role_id, body.team_id, body.agent_number, body.is_active,
+                user_id, pw_hash, body.reporting_to, "reporting_to" in fields_set, "team_id" in fields_set)
+            if not row:
+                raise HTTPException(status_code=404, detail="User not found")
+            await set_user_groups(conn, user_id, body.group_ids)
     return dict(row)
 
 @router.delete("/{user_id}", status_code=204)
 async def delete_user(user_id: int, pool: asyncpg.Pool = Depends(get_pool), _user: dict = Depends(auth.get_current_user)):
+    require_user_admin(_user)
     result = await pool.execute("DELETE FROM users WHERE id = $1", user_id)
     if result == "DELETE 0":
         raise HTTPException(status_code=404, detail="User not found")
@@ -230,7 +255,7 @@ async def update_permission(
         VALUES ($1, $2, $3, $4, $5, $6)
         ON CONFLICT (role_id, page) DO UPDATE SET
             can_view = $3, can_export = $4, can_edit = $5, can_view_phone = $6
-    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False), body.get("view_phone", True))
+    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False), body.get("view_phone", False))
     return {"status": "updated"}
 
 @router.get("/permissions")
@@ -287,7 +312,7 @@ async def update_permission(
         VALUES ($1, $2, $3, $4, $5, $6)
         ON CONFLICT (role_id, page) DO UPDATE SET
             can_view = $3, can_export = $4, can_edit = $5, can_view_phone = $6
-    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False), body.get("view_phone", True))
+    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False), body.get("view_phone", False))
     return {"status": "updated"}
 
 @router.get("/permissions")
@@ -345,5 +370,5 @@ async def update_permission(
         VALUES ($1, $2, $3, $4, $5, $6)
         ON CONFLICT (role_id, page) DO UPDATE SET
             can_view = $3, can_export = $4, can_edit = $5, can_view_phone = $6
-    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False), body.get("view_phone", True))
+    """, role_id, page, body.get("view", False), body.get("export", False), body.get("edit", False), body.get("view_phone", False))
     return {"status": "updated"}
